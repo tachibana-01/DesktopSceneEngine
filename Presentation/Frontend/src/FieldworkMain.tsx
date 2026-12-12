@@ -99,6 +99,8 @@ function IndexDivider({onWidth,min,maxFraction}:{min:number;maxFraction:number;o
 }
 
 const bandSize='(min-width:1040px)';
+// Each Main window owns one document. Keep its print across edits and layout changes.
+const orbitPrint = Math.random() < .5 ? 'skyline' : 'stargazer';
 export function FieldworkMain(props:Props) {
   const {snapshot,state,model,onMenu,onSelect,onPlay}=props, t=useSessionText();
   const facts=snapshotDisplayFacts(snapshot), doc=snapshot.audioEffects.documentIncarnation, lists=state.project.playlists;
@@ -245,7 +247,7 @@ export function FieldworkMain(props:Props) {
     }/>
     <main className={'ed-page'+(focused?' ed-focus':grid?' ed-grid':bands?' ed-bands':'')} style={{'--strip-ratio':sceneWidth/sceneHeight} as CSSProperties}>
     <div className="ed-mobile"><button className="fw-btn" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{t('Playlists and properties')}</button></div>
-    <div className="ed-layout" style={indexWidth===null?undefined:{'--ed-chosen-width':indexWidth+'px'} as CSSProperties}><aside id="ed-project-index" className={'ed-index'+(expanded?' open':'')}>
+    <div className="ed-layout" style={indexWidth===null?undefined:{'--ed-chosen-width':indexWidth+'px'} as CSSProperties}><aside id="ed-project-index" data-orbit-print={bands ? orbitPrint : undefined} className={'ed-index'+(expanded?' open':'')}>
       <div className="ed-block-title"><h2><FIcon name="layers"/>{t('Playlists')} <small>{pad(lists.length)}</small></h2><div className="ed-list-actions"><Policy scope="project" label="Project sequence policy" value={state.project.playlistMode} onChange={v=>props.onMode(null,v)} disabled={disabled}/><Tool label={t('Add Playlist')} glyph="plus" run={props.onAddPlaylist} iconOnly disabled={disabled}/></div></div>
       <div className="ed-list" aria-label={t('Project Playlists')}>{lists.map((list,n)=><div key={list.id} data-entity-id={list.id} className={'ed-list-row playlist-entity'+(p?.id===list.id?' chosen':'')} onContextMenu={contextMenu('playlist',list.id)}>
         <button className="ed-pick-list" type="button" {...orderLists(list.id,n)} disabled={disabled} aria-pressed={p?.id===list.id} title={list.alias}
