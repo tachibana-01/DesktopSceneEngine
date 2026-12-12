@@ -23,12 +23,6 @@
   --t-seam:linear-gradient(115deg,#e80e42 0 40%,#ffc625 40% 60%,#345fff 60%);
   --t-label:"ORACLE RED BULL RACING"; --t-art-bg:#060f27;
 }
-:root[data-theme=miku] {
-  --t-bg:#e5f6f6; --t-panel:#f8fdfd; --t-raised:#fff; --t-text:#163b47; --t-muted:#506d78; --t-rule:#b8dadf;
-  --t-accent:#007a7b; --t-action:#007e81; --t-on-action:#fff; --t-selected:#cef3ed; --t-radius:14px; --t-warm:#bc326e;
-  --t-seam:linear-gradient(95deg,#18cdbb,#65d9ed 68%,#f69acb 92%);
-  --t-label:"HATSUNE MIKU   /   01"; --t-art-bg:#f6ffff;
-}
 :root:where([data-theme]) {
   --t-head:"Bahnschrift","Segoe UI Variable","Microsoft YaHei UI",sans-serif;
   --t-type:"Segoe UI Variable","Microsoft YaHei UI",sans-serif;
@@ -51,7 +45,6 @@
 }
 :root[data-theme] .title-bar .fieldwork-brand { color:inherit; border-color:var(--t-rule) }
 :root[data-theme] .title-bar .fieldwork-brand img { filter: grayscale(1); }
-:root[data-theme=miku] .title-bar .fieldwork-brand img {filter:none}
 :root[data-theme] .title-bar :is(.fl-role,.window-control){color:var(--t-muted);border-color:var(--t-rule)}
 :root[data-theme] .title-bar .window-control[data-chrome-hovered=true] {background:var(--t-over); color:var(--t-text)}
 :root[data-theme] .title-bar .window-control--close[data-chrome-hovered=true] {background:#cb2441; color:white}
@@ -61,14 +54,12 @@
 }
 :root[data-theme=marlboro] .title-bar .fl-role::after{font:bold 18px Georgia;letter-spacing:-.06em;color:var(--t-text)}
 :root[data-theme=ferrari] .title-bar .fl-role::after,:root[data-theme=redbull] .title-bar .fl-role::after{font-style:italic}
-:root[data-theme=miku] .title-bar .fl-role::after{color:var(--t-warm)}
 @media(max-width:600px){:root[data-theme] .title-bar .fl-role::after{display:none}}
 
 [data-art=marlboro] {--art:url('./art/marlboro.png');--spot:63% 40%}
 [data-art=ferrari]  {--art:url('./art/ferrari.png');--spot:56% 54%}
 [data-art=mercedes] {--art:url('./art/mercedes.png');--spot:50% 51%}
 [data-art=redbull]  {--art:url('./art/redbull.png');--spot:55% 52%}
-[data-art=miku]     {--art:url('./art/miku.png');--spot:61% 36%}
 [data-art=dusk]     {--art:url('./art/dusk.svg');--spot:center}
 .theme-art,.choice-art {background:var(--art) var(--spot) / cover no-repeat}
 .theme-art {
@@ -79,12 +70,11 @@
   background:linear-gradient(15deg,#070b15e8,transparent 42%),linear-gradient(0deg,#06091475,transparent 29%),linear-gradient(180deg,#02071b65,transparent 24%);
 }
 .art-preview::after{background:linear-gradient(18deg,#040914e0,transparent 42%)}
-:is([data-art=miku],[data-art=marlboro]):is(.art-preview,.art-display)::after {
+[data-art=marlboro]:is(.art-preview,.art-display)::after {
   background:linear-gradient(17deg,var(--t-panel) 0%,transparent 43%);
 }
 .art-music[data-art=redbull]{background-position:48% center}
 .art-music[data-art=marlboro]{background-position:78% 50%}
-.art-music[data-art=miku]{background-position:66% 38%}
 
 /* Appearance and language share Apply / OK / Cancel. */
 :root .production-settings[data-production-settings] {

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 420" fill="none">
+ <defs>
+  <linearGradient id="s" x2=".15" y2="1">
+   <stop stop-color="#70f1e9" stop-opacity="0"/><stop offset=".5" stop-color="#93fdff" stop-opacity=".55"/><stop offset="1" stop-color="#70f1e9" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="rose" x2=".28" y2="1">
+   <stop stop-color="#f487b6" stop-opacity="0"/><stop offset=".57" stop-color="#fd96c6"/><stop offset="1" stop-color="#ff398c" stop-opacity="0"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#s)" d="M146-10C-264 205 197 283 65 433C243 286-213 202 146-10Z"/>
+ <path fill="url(#s)" d="M2 442C232 308-110 261 57 57C-94 245 243 330 2 442Z"/>
+ <path stroke="url(#s)" d="M179-17C-195 137 213 319 13 423M33 12C-146 273 179 255 109 440"/>
+ <path stroke="url(#rose)" d="M14 14C50 52-57 136 48 265C116 355 109 365 87 427"/>
+ <g fill="#efffff">
+  <path d="M49 259Q50 271 59 272Q50 273 49 285Q48 273 39 272Q48 271 49 259ZM90 125Q91 132 96 133Q91 134 90 141Q89 134 84 133Q89 132 90 125Z"/>
+  <circle cx="33" cy="224" r="1.6"/><circle cx="120" cy="186" r="1"/><circle cx="77" cy="113" r="1.2"/>
+ </g>
+</svg>

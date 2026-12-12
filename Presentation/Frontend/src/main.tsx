@@ -5,9 +5,13 @@ import './themes/appearance.css';
 import './themes/launcher.css';
 import './themes/main.css';
 import './themes/music.css';
+import './themes/miku.css';
 import { launcherEntryMode } from './ProductionLauncherFacade.ts';
 import { isModelCSessionPage } from './sessionComposition.ts';
 import './sessionComposition.css';
+
+// Personal prints are optional. The built-in edition works without this ignored directory.
+import.meta.glob('./themes/art/miku.local/*.css', {eager:true});
 
 const rootElement = document.getElementById('root');
 if (rootElement === null) throw new Error('The application root element is missing.');

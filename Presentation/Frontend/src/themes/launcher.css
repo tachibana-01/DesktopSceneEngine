@@ -38,13 +38,13 @@
 :root[data-theme] .fl-atlas .fl-action-primary:hover:enabled {filter:brightness(1.1)}
 :root[data-theme] .production-launcher .fl-footer {background:var(--t-panel);border-color:var(--t-rule)}
 :root[data-theme] .fl-footer::before {content:"";width:38px;height:5px;background:var(--t-seam)}
-:root:is([data-theme=miku],[data-theme=marlboro]) .fl-plate {color:var(--t-text)}
-:root:is([data-theme=miku],[data-theme=marlboro]) .fl-plate :is(figcaption,.fl-plate-ref) {text-shadow:none}
-:root:is([data-theme=miku],[data-theme=marlboro]) .fl-plate .fl-spec {color:var(--t-text)}
-:root:is([data-theme=miku],[data-theme=marlboro]) .fl-plate :is(.fl-identify,.fl-caption-state) {
+:root[data-theme=marlboro] .fl-plate {color:var(--t-text)}
+:root[data-theme=marlboro] .fl-plate :is(figcaption,.fl-plate-ref) {text-shadow:none}
+:root[data-theme=marlboro] .fl-plate .fl-spec {color:var(--t-text)}
+:root[data-theme=marlboro] .fl-plate :is(.fl-identify,.fl-caption-state) {
   background:var(--t-panel);border-color:var(--t-rule);color:var(--t-text);
 }
-:root:is([data-theme=miku],[data-theme=marlboro]) .fl-plate .fl-identify:hover {background:var(--t-selected)}
+:root[data-theme=marlboro] .fl-plate .fl-identify:hover {background:var(--t-selected)}
 :root[data-theme=marlboro] .fl-plate .fl-hardware-name {letter-spacing:-.055em;font-weight:800}
 :root[data-theme=marlboro] .fl-plate::before {
   content:"Marlboro";position:absolute;left:var(--space);top:44%;transform:translateY(-50%) scaleX(.84);
@@ -58,10 +58,6 @@
 :root[data-theme=ferrari] .fl-plate .fl-plate-ref::before {content:"";width:5px;height:24px;background:#ffd126}
 :root[data-theme=redbull] .fl-atlas .fl-display-row[aria-pressed=true] {box-shadow:inset 4px 0 #ed154b}
 :root[data-theme=redbull] .fl-plate .fl-caption-state {background:#e40942;border:0;font-weight:700}
-:root[data-theme=miku] .fl-plate .fl-caption-state {color:#a42c66;border-color:#f3b6d6}
-:root[data-theme=miku] .fl-plate .fl-plate-ref {background:#fffffff0;border:1px solid #b9e4eb;border-radius:30px;padding:7px 13px}
-:root[data-theme=miku] .fl-plate .fl-identify,:root[data-theme=miku] .fl-atlas .fl-action-primary{border-radius:30px}
-:root[data-theme=miku] .fl-plate .fl-hardware-name {color:#075d66}
 
 @media (min-width:641px) {
   :root[data-theme] .fl-atlas:has(.fl-plate) .fl-header {grid-area:heading}
@@ -132,19 +128,7 @@
   :root[data-theme=redbull] .fl-atlas .fl-plate{border:none;border-radius:0}
   :root[data-theme=redbull] .fl-plate .art-display{inset:47% 0 auto;aspect-ratio:2;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 10% 85%,transparent)}
 
-  /* Album art and a separate left-hand track list. */
-  :root[data-theme=miku] .production-launcher .fl-atlas:has(.fl-plate) {
-    grid-template:"heading art" auto "list art" minmax(120px,1fr) "work art" auto / var(--rail) minmax(0,1fr);
-    padding:var(--space); gap:0 var(--space);
-    background:linear-gradient(135deg,#e9fafa,#def5f4 49%,#fcebf6);
-  }
-  :root[data-theme=miku] .fl-atlas .fl-index,:root[data-theme=miku] .fl-atlas .fl-header {padding-inline:0}
-  :root[data-theme=miku] .fl-atlas .fl-header {padding-top:3px}
-  :root[data-theme=miku] .fl-atlas .fl-workspace {background:#ffffffcf;border:1px solid #bce0e7;border-radius:20px;box-shadow:0 8px 20px #285b6610}
-  :root[data-theme=miku] .fl-atlas .fl-plate {border:1px solid #fff;border-radius:24px;box-shadow:0 9px 26px #15576519}
-  :root[data-theme=miku] .fl-plate .art-display::after {background:linear-gradient(12deg,#fffffff2 0%,transparent 42%)}
-  :root[data-theme=miku] .fl-plate figcaption {padding:6%}
-  :root:is([data-theme=marlboro],[data-theme=ferrari],[data-theme=mercedes],[data-theme=miku]) .fl-atlas .fl-workspace {
+  :root:is([data-theme=marlboro],[data-theme=ferrari],[data-theme=mercedes]) .fl-atlas .fl-workspace {
     display:flex;flex-direction:column;align-items:stretch;justify-content:center; gap:8px;
   }
   :root[data-theme] .fl-workspace .fl-action-primary {margin-top:8px}

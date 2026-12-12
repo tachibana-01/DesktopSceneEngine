@@ -66,7 +66,7 @@
   .ed-empty .ed-start .fw-btn:hover:enabled {filter:brightness(1.17)}
   .ed-footer .fl-identify {color:var(--t-text)}
 }
-:root:is([data-theme=miku],[data-theme=marlboro]) .field-main {
+:root[data-theme=marlboro] .field-main {
   .ed-empty .ed-start strong {color:var(--t-text);text-shadow:0 0 12px #fffd}
   .ed-empty .ed-start .fw-btn:not(:first-of-type) {color:var(--t-text);background:var(--t-panel);border-color:var(--t-rule)}
   .ed-tools .ed-live {background:var(--t-selected)}
@@ -113,20 +113,6 @@
   .ed-sequence {border-bottom:3px solid #ec1644}
   .ed-page .ed-scope button[aria-pressed=true] {background:#244e98;color:white}
 }
-:root[data-theme=miku] .field-main {
-  --monitor:#153642; --progress:#5af1da; --work-pad:14px;
-  .ed-page .ed-sequence {background:linear-gradient(100deg,#effef9,#f9fcff 72%,#fff1fa);border-color:#aadbdc}
-  .ed-page .ed-index {background:linear-gradient(#fcffff,#e7f9f7)}
-  .ed-page .ed-list-row.chosen {box-shadow:inset 3px 0 #e35599}
-  .ed-monitor-name::before {content:"01";color:#ff97c9;font:italic 800 15px var(--t-head);letter-spacing:-.06em}
-  .ed-block-title .fw-icon {color:var(--t-warm)}
-  .ed-page .ed-monitor {border-radius:16px}
-  .ed-page .ed-start .fw-btn {border-radius:30px}
-  .ed-page .ed-transport .ed-play {color:#164651;background:#70ebe0}
-  .ed-page .ed-scope button,.ed-page .ed-switch button {border-radius:20px}
-  .ed-page .ed-scope,.ed-page .ed-switch {border-radius:24px}
-}
-
 /* Focus and overview retain the standard single-preview and searchable grid layouts. */
 @media (min-width:671px) {
   :root:is([data-theme=marlboro],[data-theme=redbull]) .field-main .ed-page:not(.ed-grid,.ed-focus) {
@@ -140,15 +126,10 @@
     .ed-index,.ed-divider {grid-row:1/2}
     .ed-sequence {grid-area:2/1/3/3}
   }
-  :root:is([data-theme=redbull],[data-theme=miku]) .field-main .ed-page:not(.ed-grid,.ed-focus) {
+  :root[data-theme=redbull] .field-main .ed-page:not(.ed-grid,.ed-focus) {
     .ed-layout {grid-template-rows:auto minmax(0,1fr)}
     .ed-sequence {grid-area:1/1}
     .ed-work {grid-area:2/1}
-  }
-  :root[data-theme=miku] .field-main .ed-page:not(.ed-grid,.ed-focus) {
-    .ed-sequence {grid-area:1/1/2/3;border-bottom:1px solid var(--t-rule)}
-    .ed-index,.ed-divider {grid-area:2/1}
-    .ed-work {grid-area:2/2}
   }
 }
 /* Silver Arrows: give the inspector its own channel on wide displays. */
