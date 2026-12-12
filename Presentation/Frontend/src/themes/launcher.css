@@ -38,22 +38,6 @@
 :root[data-theme] .fl-atlas .fl-action-primary:hover:enabled {filter:brightness(1.1)}
 :root[data-theme] .production-launcher .fl-footer {background:var(--t-panel);border-color:var(--t-rule)}
 :root[data-theme] .fl-footer::before {content:"";width:38px;height:5px;background:var(--t-seam)}
-:root[data-theme=marlboro] .fl-plate {color:var(--t-text)}
-:root[data-theme=marlboro] .fl-plate :is(figcaption,.fl-plate-ref) {text-shadow:none}
-:root[data-theme=marlboro] .fl-plate .fl-spec {color:var(--t-text)}
-:root[data-theme=marlboro] .fl-plate :is(.fl-identify,.fl-caption-state) {
-  background:var(--t-panel);border-color:var(--t-rule);color:var(--t-text);
-}
-:root[data-theme=marlboro] .fl-plate .fl-identify:hover {background:var(--t-selected)}
-:root[data-theme=marlboro] .fl-plate .fl-hardware-name {letter-spacing:-.055em;font-weight:800}
-:root[data-theme=marlboro] .fl-plate::before {
-  content:"Marlboro";position:absolute;left:var(--space);top:44%;transform:translateY(-50%) scaleX(.84);
-  transform-origin:left; font:900 clamp(44px,8vw,112px)/.9 "Times New Roman";letter-spacing:-.075em;color:#211811;
-}
-:root[data-theme=marlboro] .fl-plate .art-display {inset:0 0 0 auto;aspect-ratio:2;max-width:96%;height:100%;background-position:61% center;
-  mask-image:linear-gradient(90deg,transparent,#000 32%)}
-:root[data-theme=marlboro] .fl-plate .art-display::after {background:none}
-:root[data-theme=marlboro] .fl-header h1{font-weight:800}
 
 @media (min-width:641px) {
   :root[data-theme] .fl-atlas:has(.fl-plate) .fl-header {grid-area:heading}
@@ -62,24 +46,8 @@
   :root[data-theme] .fl-atlas .fl-workspace {grid-area:work}
   :root[data-theme] .fl-atlas:has(.fl-plate)>:is(.production-unresolved-sessions,.launcher-operation,.production-language-warning) {grid-column:1/-1}
 
-  /* Print cover, with the controls below the masthead. */
-  :root[data-theme=marlboro] .production-launcher .fl-atlas:has(.fl-plate) {
-    grid-template:"art art" minmax(235px,1fr) "heading work" auto "list work" auto / minmax(0,1.4fr) minmax(276px,1fr);
-    background:var(--t-panel);
-  }
-  :root[data-theme=marlboro] .fl-atlas .fl-plate {border:0;border-bottom:6px solid var(--t-action);border-radius:0;background:#ffe9c4}
-  :root[data-theme=marlboro] .fl-atlas .fl-index {padding-bottom:var(--space)}
-  :root[data-theme=marlboro] .fl-atlas .fl-index .fl-subhead {display:none}
-  :root[data-theme=marlboro] .fl-atlas .fl-display-list {max-height:clamp(106px,20vh,180px);grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
-  :root[data-theme=marlboro] .fl-atlas .fl-workspace {border-left:1px solid var(--t-rule);background:var(--t-bg)}
-  :root[data-theme=marlboro] .fl-plate .fl-studio {padding-left:var(--space)}
-
-  :root[data-theme=marlboro] .fl-atlas .fl-workspace {
-    display:flex;flex-direction:column;align-items:stretch;justify-content:center; gap:8px;
-  }
   :root[data-theme] .fl-workspace .fl-action-primary {margin-top:8px}
 }
 @media(max-width:640px){
   :root[data-theme] .fl-atlas .fl-plate {min-height:220px}
-  :root[data-theme=marlboro] .fl-plate::before {font-size:32px}
 }

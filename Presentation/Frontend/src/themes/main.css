@@ -66,31 +66,3 @@
   .ed-empty .ed-start .fw-btn:hover:enabled {filter:brightness(1.17)}
   .ed-footer .fl-identify {color:var(--t-text)}
 }
-:root[data-theme=marlboro] .field-main {
-  .ed-empty .ed-start strong {color:var(--t-text);text-shadow:0 0 12px #fffd}
-  .ed-empty .ed-start .fw-btn:not(:first-of-type) {color:var(--t-text);background:var(--t-panel);border-color:var(--t-rule)}
-  .ed-tools .ed-live {background:var(--t-selected)}
-}
-:root[data-theme=marlboro] .field-main {
-  --monitor:#242220; --progress:#ff6448;
-  .ed-document h1 {font-size:clamp(18px,1.8vw,28px);font-weight:700}
-  .ed-page .ed-monitor {border:0;border-radius:0}
-  .ed-page .ed-monitor-head {background:#27221e}
-  .ed-monitor-name::before {content:"";width:5px;height:15px;background:#e33a25}
-  .ed-seq-name h2 {font-size:17px}
-  .ed-page:not(.ed-grid) .ed-sequence {
-    border-top:4px solid var(--t-action);
-    background:conic-gradient(from 119deg at 87% 52%,#c42c1c 0 122deg,transparent 122deg) var(--t-panel);
-  }
-  .ed-page .ed-start .fw-btn {border-radius:1px}
-}
-/* Focus and overview retain the standard single-preview and searchable grid layouts. */
-@media (min-width:671px) {
-  :root[data-theme=marlboro] .field-main .ed-page:not(.ed-grid,.ed-focus) {
-    .ed-layout {grid-template-columns:minmax(0,1fr) var(--ed-index-width)}
-    .ed-work {grid-area:1/1}
-    .ed-index {grid-area:1/2;border-right:0;border-left:1px solid var(--t-rule)}
-    .ed-divider {grid-area:1/2;justify-self:start;transform:translateX(-50%)}
-    .ed-sequence {grid-area:2/1/3/3}
-  }
-}

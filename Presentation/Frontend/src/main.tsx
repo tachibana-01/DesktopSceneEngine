@@ -9,6 +9,7 @@ import './themes/miku.css';
 import './themes/orbit.css';
 import './themes/redbull.css';
 import './themes/ferrari.css';
+import './themes/marlboro.css';
 import { launcherEntryMode } from './ProductionLauncherFacade.ts';
 import { isModelCSessionPage } from './sessionComposition.ts';
 import './sessionComposition.css';

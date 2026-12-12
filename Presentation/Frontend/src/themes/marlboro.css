@@ -1,0 +1,315 @@
+/* Two fields meet at a single white peak. The depth changes with the surface. */
+:root[data-theme=marlboro] {
+  --t-bg:#f4f4f4;--t-panel:#fff;--t-raised:#fff;--t-text:#141414;--t-muted:#5c5b5c;--t-rule:#d8d8d8;
+  --t-accent:#c20b12;--t-action:#d90812;--t-on-action:white;--t-selected:#ffeded;--t-warm:#ac0f19;
+  --t-over:#f3f3f3;--t-radius:2px;--t-art-bg:white;
+  --t-head:Georgia,"Times New Roman","SimSun",serif;
+  --mb-red:#e10913;--mb-ink:#121212;
+  --mb-type:url('./art/marlboro-type.svg') center / contain no-repeat;
+  --mb-flag:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%);
+
+  .title-bar[data-product-chrome] {background:white;color:var(--mb-ink)}
+  .title-bar .fieldwork-brand img {display:none}
+  .title-bar .fieldwork-brand::before {
+    content:"";width:25px;height:21px;background:var(--mb-red);clip-path:var(--mb-flag)
+  }
+  .title-bar .fieldwork-brand {font:900 17px/1 Georgia;letter-spacing:-.045em}
+  .title-bar .window-control {color:var(--mb-ink);border-radius:0}
+  .fl-footer::before {content:none}
+  .fl-footer,.ed-footer,.bgm-footer {font-size:11px}
+  .production-launcher:has(.fl-plate) .title-bar {
+    color:white;background:var(--mb-red);border-color:transparent;
+    .fieldwork-brand::before {background:white}
+    .fl-role,.window-control {color:white;border-color:#fff8}
+    .window-control:is(:hover,[data-chrome-hovered=true]) {color:white;background:#98101a}
+  }
+}
+
+.choice-art[data-art=marlboro] {
+  background:url('./art/marlboro-type.svg') center 85% / auto 32% no-repeat white;
+  &::before {
+    content:"";display:block;height:62%;background:#e10913;
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 38%,0 100%);
+  }
+}
+
+/* Launcher. The selected display and Identify sit on the red shoulders. */
+:root[data-theme=marlboro] .production-launcher {
+  --inset:clamp(18px,3.5vw,60px);
+  .fl-atlas:has(.fl-plate) {background:white;--space:var(--inset)}
+  .fl-atlas .fl-plate {
+    container-type:size;background:white;border:none;margin:0;isolation:isolate;
+    border-radius:0;box-shadow:none;min-height:218px;
+  }
+  .fl-plate .art-display {
+    background:var(--mb-red);clip-path:polygon(0 0,100% 0,100% 94%,50% 21%,0 94%);
+  }
+  .fl-plate .art-display::after {content:none}
+  .fl-plate::after {
+    content:"";position:absolute;inset:50% 27% 9%;background:var(--mb-type);pointer-events:none
+  }
+  .fl-plate .fl-studio {align-items:center;padding:6cqh var(--space) 0}
+  .fl-plate .fl-plate-ref {text-shadow:none;gap:9px;font:600 12px var(--mono)}
+  .fl-plate .fl-identify {
+    background:transparent;border:1px solid #fffb;border-radius:1px;padding:8px 14px;outline-color:white
+  }
+  .fl-plate .fl-identify:hover {background:white;color:var(--t-accent)}
+  .fl-plate figcaption {
+    left:var(--space);top:calc(6cqh + 43px);bottom:auto;right:69%;padding:0;
+    gap:10px;color:white;text-shadow:none;align-items:center
+  }
+  .fl-plate .fl-hardware-name {
+    line-height:1.2;font-weight:800;font-size:clamp(21px,min(3.7cqw,11cqh),60px);letter-spacing:-.035em
+  }
+  .fl-plate .fl-spec {font-size:clamp(11px,1.18cqw,16px);color:white;margin-top:7px;white-space:nowrap}
+  .fl-plate figcaption>div {min-width:min(77%,146px)}
+  .fl-plate .fl-caption-state {background:white;color:var(--t-accent);font-weight:700;margin-bottom:21px;padding:1px 5px}
+  .fl-atlas .fl-header {padding:0 0 18px;align-content:end;gap:5px}
+  .fl-header h1 {font-size:clamp(22px,2.4vw,36px);font-weight:900}
+  .fl-header .fl-button {font-weight:600;min-height:31px;background:white}
+  .fl-atlas .fl-index {padding:0}
+  .fl-index .fl-subhead {display:none}
+  .fl-display-list {gap:9px}
+  .fl-atlas .fl-display-row {
+    padding:14px 13px 14px 9px;background:white;gap:5px 8px;
+    grid-template-columns:36px minmax(0,1fr) auto;
+  }
+  .fl-atlas .fl-display-row:hover {border-color:var(--mb-ink)}
+  .fl-atlas .fl-display-row[aria-pressed=true] {
+    background:white;border-color:var(--mb-ink);box-shadow:inset 0 0 0 1px var(--mb-ink)
+  }
+  .fl-display-row .fl-display-number {
+    font:700 18px/1 Georgia;letter-spacing:-.04em;border:none;height:32px;
+    padding-bottom:4px;color:#595959;border-radius:0;align-self:start;margin:0
+  }
+  .fl-display-number::after {content:none}
+  .fl-atlas .fl-display-row[aria-pressed=true] .fl-display-number {
+    clip-path:var(--mb-flag);background:var(--mb-red);color:white;
+  }
+  .fl-display-name strong {font-weight:700}
+  .fl-workspace .fl-subhead {font-weight:700}
+  .fl-atlas .fl-workspace {
+    padding:0 0 0 var(--space);border-left:1px solid var(--t-rule);display:flex;
+    flex-direction:column;align-items:stretch;justify-content:center;gap:6px
+  }
+  .fl-atlas .fl-workspace h2 {font-weight:800;line-height:1.25}
+  .fl-workspace .fl-action-primary {min-height:42px;justify-content:space-between;padding-inline:17px}
+  .fl-atlas .fl-action-primary:hover:enabled {background:#b6070e}
+  .fl-atlas :is(.fl-identify,.fl-action-primary):focus-visible {outline-color:white}
+  .fl-footer {border-color:var(--t-rule);padding-inline:var(--inset)}
+  @media(min-width:641px) {
+    .fl-atlas:has(.fl-plate) {
+      grid-template:"art art" minmax(235px,1fr) "heading work" auto "list work" auto / minmax(0,1.55fr) minmax(260px,1fr);
+      column-gap:var(--space);padding:0 var(--space) clamp(20px,4.5vh,56px)
+    }
+    .fl-atlas .fl-plate {margin:0 calc(-1 * var(--space)) clamp(12px,3.6vh,44px)}
+    .fl-atlas .fl-display-list {
+      max-height:clamp(112px,23vh,230px);grid-template-columns:repeat(auto-fit,minmax(min(222px,100%),1fr))
+    }
+  }
+  @media(max-width:860px) {
+    --inset:17px;
+    .fl-atlas .fl-display-list {grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr))}
+    .fl-atlas .fl-display-row {padding:9px 7px;gap:4px 6px}
+    .fl-display-row .fl-display-number {grid-row:1/3}
+    .fl-display-name {display:contents}
+    .fl-display-name strong {grid-area:1/2}
+    .fl-display-name small {grid-area:2/2/3/4;margin:0}
+    .fl-display-row .fl-row-project {grid-area:3/2/4/4}
+  }
+  @media(max-height:620px) {
+    .fl-atlas:has(.fl-plate) {padding-bottom:16px}
+    .fl-atlas .fl-header {padding-bottom:8px}
+    .fl-atlas .fl-plate {margin-bottom:9px}
+    .fl-atlas .fl-workspace {gap:3px}
+  }
+  @media(max-width:640px) {
+    .fl-atlas .fl-workspace,.fl-atlas .fl-index,.fl-atlas .fl-header {padding:10px 17px}
+    .fl-plate .fl-caption-state {display:none}
+    .fl-plate figcaption {right:58%}
+  }
+}
+
+/* The red playlist bank and white inspector share a full-height spine. */
+:root[data-theme=marlboro] .field-main {
+  --title-height:52px;--monitor:#171717;--progress:#fa2830;
+  --work-pad:14px;
+  .ed-document h1 {font-weight:750;font-size:clamp(16px,1.55vw,25px)}
+  .ed-block-title h2,.ed-seq-name h2 {font-weight:800;font-size:16px}
+  .ed-tools .fw-btn {font-weight:650}
+  .ed-tools .fw-btn.accent {padding-inline:15px;background:var(--mb-ink)}
+  .ed-tools .fw-btn.accent:enabled:hover {background:var(--t-action)}
+  .ed-page .ed-monitor {border:0;border-radius:0}
+  .ed-page .ed-monitor-head {background:#171717}
+  .ed-monitor-name::before {content:"";width:15px;height:14px;background:var(--mb-red);clip-path:var(--mb-flag)}
+  .ed-monitor-name,.ed-slate,.ed-source-info,.ed-playstate,.ed-time {color:#eee}
+  .ed-page .ed-transport .ed-play {border-radius:50%}
+  .ed-page .ed-transport {padding-inline:13px}
+  .ed-page .ed-playstate i:not(.running) {background:#a7a7a7}
+  .ed-empty .art-preview {background:url('./art/mustangs.png') 56% 49% / cover no-repeat white}
+  .ed-empty .art-preview::after {background:linear-gradient(22deg,#fff 0%,transparent 36%)}
+  .ed-page .ed-start strong {color:var(--mb-ink);text-shadow:0 0 8px #fff,0 0 4px #fff}
+  .ed-page .ed-start .fw-btn {min-height:35px;font-weight:650}
+  .ed-page .ed-start .fw-btn:not(:first-of-type) {background:white;color:var(--mb-ink);border-color:var(--mb-ink)}
+  .ed-page .ed-start .fw-btn:not(:first-of-type):enabled:hover {background:var(--mb-ink);color:white}
+  .ed-page .ed-seq-actions>.fw-btn {background:var(--t-action);color:white;border-color:transparent}
+  .ed-page .ed-seq-actions>.fw-btn:enabled:hover {background:#b6080c;color:white}
+  .ed-page .ed-sequence {padding-inline:var(--work-pad)}
+  .ed-page .ed-cell.chosen {background:white;border-color:var(--mb-red);box-shadow:0 0 0 1px var(--mb-red)}
+  .ed-page .ed-cell .ed-frame-id {
+    border-radius:0;top:0;left:5px;font:700 13px Georgia;padding:2px 5px 8px;
+    clip-path:var(--mb-flag);background:#141414e8
+  }
+  .ed-page .ed-cell.chosen .ed-frame-id {color:white;background:var(--mb-red)}
+  .ed-page .ed-blank {background:white;border:0;border-top:1px solid var(--t-rule)}
+  .ed-page .ed-inspect .ed-properties {border-color:#202020;color:#161616;font-weight:600}
+  .ed-page .ed-inspect .ed-properties:enabled:hover {background:#151515;color:white}
+  .ed-index .ed-volume input::-webkit-slider-runnable-track {background:#ddd}
+  .ed-page .ed-index .ed-scope button[aria-pressed=true],
+  .ed-page .ed-seq-actions .ed-switch button[aria-pressed=true] {background:var(--mb-ink);color:white}
+  .ed-page.ed-focus .ed-work {padding:0}
+  .ed-page.ed-grid .ed-empty {padding:5px}
+  .ed-page.ed-grid .ed-start .fw-btn {min-height:26px}
+  .ed-page.ed-grid .ed-transport {padding-inline:5px}
+
+  @media(min-width:671px) {
+    .ed-page:not(.ed-grid,.ed-focus) {
+      .ed-layout {
+        --ed-default-index:clamp(210px,21vw,340px);
+        grid-template-columns:minmax(0,1fr) var(--ed-index-width);
+      }
+      .ed-work {grid-area:1/1;padding:0}
+      .ed-sequence {grid-area:2/1}
+      .ed-index {grid-area:1/2/3/3}
+      .ed-divider {grid-area:1/2/3/3;justify-self:start;transform:translateX(-50%)}
+    }
+  }
+
+  .ed-page:not(.ed-grid) {
+    .ed-index {
+      --gutter:clamp(10px,1.25vw,22px);
+      container-type:inline-size;border:none;border-left:1px solid var(--t-rule);
+      padding:0;background:var(--mb-red);color:white
+    }
+    .ed-index>.ed-block-title {
+      padding:12px var(--gutter) 9px;margin:0;
+      border-bottom:1px solid #fff5;
+    }
+    .ed-index>.ed-block-title :is(h2 small,h2 .fw-icon) {color:white}
+    .ed-index>.ed-block-title .fw-ib:hover:enabled {color:white;background:#99000b}
+    .ed-index>.ed-block-title .fw-ib:focus-visible,.ed-list :focus-visible {outline-color:var(--mb-ink)}
+    .ed-index .ed-list {
+      flex:1 1 0;padding-inline:8px;min-height:44px;margin:7px 0;
+      scrollbar-color:#fff9 transparent;
+    }
+    .ed-list .ed-hint {text-align:center;margin:7px 0;color:white}
+    .ed-list .ed-list-row {min-height:35px;margin-bottom:1px;border-radius:1px}
+    .ed-list .ed-list-row:not(.chosen) :is(small,.fw-ib) {color:white}
+    .ed-list .ed-list-row:hover:not(.chosen) {background:#b5000b}
+    .ed-list .ed-list-row.chosen {color:#131313;background:white;box-shadow:none}
+    .ed-list .ed-list-row.chosen .ed-cover {box-shadow:none}
+    .ed-list .ed-list-row:not(.chosen) .fw-ib:hover:enabled {background:#8f030a}
+    .ed-list .ed-list-row .ed-cover {border-radius:1px}
+    .ed-list .ed-list-row:not(.chosen) .ed-active-list {background:white}
+    .ed-list .ed-active-list {margin-right:4px}
+    /* Keep the tabs still when the selected source has no volume controls. */
+    .ed-index .ed-inspect {
+      --rise:min(26cqw,8vh);--type-h:min(19cqw,6vh);--controls:298px;
+      position:relative;margin:var(--rise) 0 0;padding:var(--type-h) var(--gutter) 14px;
+      min-height:max(46%,calc(var(--controls) + var(--type-h)));border:0;color:var(--mb-ink);background:white
+    }
+    .ed-inspect::before {
+      content:"";position:absolute;inset:calc(-1 * var(--rise)) 0 auto;height:calc(var(--rise) + var(--type-h));
+      background:url('./art/marlboro-type.svg') center bottom / auto var(--type-h) no-repeat white;
+      clip-path:polygon(0 var(--rise),50% 0,100% var(--rise),100% 100%,0 100%);
+    }
+    .ed-inspect .ed-inspector-head {
+      display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+      padding-top:11px;border-top:1px solid var(--t-rule);margin:16px 0 12px
+    }
+    .ed-inspector-head :is(.ed-block-title,.ed-scope) {margin:0}
+    .ed-inspector-head .ed-scope {flex:1 1 106px;max-width:158px}
+    .ed-scope button {white-space:nowrap}
+    @container(max-width:190px) {
+      .ed-index>.ed-block-title h2 svg {display:none}
+      .ed-inspector-head .ed-scope {max-width:none}
+    }
+    @media(max-height:700px) {
+      .ed-index .ed-inspect {--rise:6.5vh;--type-h:5vh;--controls:257px;padding-bottom:10px}
+      .ed-index>.ed-block-title {padding-block:6px}
+      .ed-inspect .ed-inspector-head {margin:9px 0 8px;padding-top:7px}
+      .ed-inspect .ed-facts {margin-block:9px;gap:6px}
+      .ed-inspect .ed-volume {margin:6px 0}
+    }
+  }
+}
+
+/* The platter sits across the seam. The existing playback state lowers the arm. */
+:root[data-theme=marlboro] .bgm-production {
+  .fm-room {gap:0;padding:0;grid-template-columns:clamp(230px,35vw,426px) minmax(0,1fr);background:white}
+  .fm-screen {padding:0;background:white;border:none;border-right:1px solid var(--t-rule);border-radius:0}
+  .fm-screen h1 {background:var(--mb-red);color:white;padding:21px 8% 0;font-size:16px;font-weight:800}
+  .fm-screen h1 svg {color:white}
+  .fm-album {
+    container-type:inline-size;overflow:hidden;gap:clamp(7px,1.8vh,21px);
+  }
+  .fm-deck {width:min(92%,max(105px,calc(64vh - 185px)));aspect-ratio:1}
+  .fm-deck::before {
+    content:"";position:absolute;bottom:-2%;left:50%;transform:translateX(-50%);
+    width:100cqw;height:100vh;background:var(--mb-red);
+    clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 30cqw),0 100%)
+  }
+  .fm-record {
+    width:87%;left:1%;top:6.5%;background:
+      repeating-radial-gradient(transparent 0 1px,#fff1 1.5px,transparent 2.5px),
+      conic-gradient(from 40deg,#0e0e0f 0deg,#444447 31deg,#151516 53deg,#000 144deg,
+         #28282a 188deg,#555558 210deg,#141414 235deg,#171717 300deg,#0d0d0e 350deg);
+    border:3px solid #111;box-shadow:inset 0 0 0 1px #9996,1px 7px 9px -4px #0006;
+  }
+  .fm-record i {
+    inset:30%;border:2px solid #111;overflow:hidden;box-shadow:0 0 0 1px #ffffff30,0 0 0 5px #101011;
+    background:url('./art/marlboro-type.svg') center 76% / 67% auto no-repeat white
+  }
+  .fm-record i::before {
+    content:"";position:absolute;inset:0 0 43%;background:var(--mb-red);clip-path:var(--mb-flag)
+  }
+  .fm-record i::after {
+    content:"";position:absolute;inset:46%;background:#282828;border-radius:50%;box-shadow:inset 1px 1px 1px #000
+  }
+  .fm-sleeve {
+    top:4%;right:0;width:auto;height:80%;aspect-ratio:72/200;transform-origin:50% 16%;
+    background:none;box-shadow:none;overflow:visible
+  }
+  .fm-sleeve .art-music {background:url('./art/tonearm.svg') center / contain no-repeat;filter:drop-shadow(1px 3px 2px #0004)}
+  .fm-record.is-turning {animation:none}
+  @media(prefers-reduced-motion:no-preference) {
+    .fm-sleeve {transition:transform .5s ease-in-out}
+    .fm-record i {animation:fm-turn 5s linear infinite paused}
+    .fm-record.is-turning i {animation-play-state:running}
+  }
+  .fm-record.is-turning + .fm-sleeve {transform:rotate(17deg)}
+  .fm-playing {padding-inline:12px}
+  .fm-playing h2 {font-weight:800;font-size:clamp(19px,2.9vw,32px)}
+  .fm-signals {padding:0 8% 6%}
+  .fm-bus:first-child {border-top:2px solid var(--mb-ink)}
+  .fm-bus-copy small {font-weight:600}
+  .fm-bus-copy strong {font-family:var(--t-head);font-size:17px}
+  .fm-bus-copy .fm-instrument-idle {font:13px var(--t-type)}
+  .fm-library {padding:clamp(10px,2.3vw,28px)}
+  .fm-tabs {border-color:var(--mb-ink)}
+  .fm-tabs>div>button {font-weight:700}
+  .fm-tabs>div>button[aria-pressed=true] {color:var(--mb-ink)}
+  .fm-tabs>div>button[aria-pressed=true]::after {background:var(--mb-red);height:3px}
+  .fm-tabs>div>button span {border-radius:0}
+  .fm-table {border:0;border-radius:0;border-block:1px solid var(--t-rule)}
+  .fm-columns {background:#f4f4f4;color:var(--t-muted);font-weight:600}
+  .fm-track .fm-num {font:700 16px Georgia}
+  .fm-room .fm-track.chosen {background:#eee;box-shadow:inset 3px 0 var(--mb-red)}
+  .fm-tools .fm-control--use:enabled {background:#171717;color:white}
+  @media(max-height:600px) {
+    .fm-screen h1 {padding-top:10px;font-size:14px}
+    .fm-signals {padding-bottom:9px}
+    .fm-playing h2 {font-size:17px}
+    .fm-library {padding-block:10px}
+  }
+}

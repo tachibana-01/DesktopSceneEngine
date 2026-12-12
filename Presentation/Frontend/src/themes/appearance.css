@@ -1,10 +1,4 @@
 /* Dusk keeps its original palette. Other editions share roles, not geometry. */
-:root[data-theme=marlboro] {
-  --t-bg:#e9e4db; --t-panel:#f7f3ea; --t-raised:#fffdf7; --t-text:#201f1b; --t-muted:#675f56; --t-rule:#c9c1b3;
-  --t-accent:#af2519; --t-action:#ca2c1b; --t-on-action:#fff; --t-selected:#f6ddd0; --t-radius:2px; --t-warm:#9a4310;
-  --t-seam:linear-gradient(110deg,#d42b18 0 70%,#f8f4e9 70% 72%,#24221d 72%);
-  --t-label:"Marlboro"; --t-art-bg:#f3e0be; --t-head:Georgia,"Times New Roman","SimSun",serif;
-}
 :root:where([data-theme]) {
   --t-head:"Bahnschrift","Segoe UI Variable","Microsoft YaHei UI",sans-serif;
   --t-type:"Segoe UI Variable","Microsoft YaHei UI",sans-serif;
@@ -34,10 +28,8 @@
 :root[data-theme] .title-bar .fl-role::after{
   content:var(--t-label); margin-left:18px; font:650 11px var(--t-head);letter-spacing:.13em; color:var(--t-accent)
 }
-:root[data-theme=marlboro] .title-bar .fl-role::after{font:bold 18px Georgia;letter-spacing:-.06em;color:var(--t-text)}
 @media(max-width:600px){:root[data-theme] .title-bar .fl-role::after{display:none}}
 
-[data-art=marlboro] {--art:url('./art/marlboro.png');--spot:63% 40%}
 [data-art=ferrari]  {--art:url('./art/sf90/monza.jpg');--spot:60% 72%}
 [data-art=redbull]  {--art:url('./art/rb19/bahrain.jpg');--spot:65% bottom}
 [data-art=dusk]     {--art:url('./art/dusk.svg');--spot:center}
@@ -50,11 +42,6 @@
   background:linear-gradient(15deg,#070b15e8,transparent 42%),linear-gradient(0deg,#06091475,transparent 29%),linear-gradient(180deg,#02071b65,transparent 24%);
 }
 .art-preview::after{background:linear-gradient(18deg,#040914e0,transparent 42%)}
-[data-art=marlboro]:is(.art-preview,.art-display)::after {
-  background:linear-gradient(17deg,var(--t-panel) 0%,transparent 43%);
-}
-.art-music[data-art=marlboro]{background-position:78% 50%}
-
 /* Appearance and language share Apply / OK / Cancel. */
 :root .production-settings[data-production-settings] {
   width:min(652px,calc(100% - 32px)); max-height:calc(100svh - 32px); overflow:auto;
