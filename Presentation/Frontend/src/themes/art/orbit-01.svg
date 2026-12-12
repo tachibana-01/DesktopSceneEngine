@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 214 211" fill="#f7ffff">
+  <defs>
+    <path id="star" d="M0-15C1-4 2-2 10 0C2 2 1 4 0 15C-1 4-2 2-10 0C-2-2-1-4 0-15Z"/>
+  </defs>
+  <path fill-rule="evenodd" d="M75 25C97 25 112 54 112 91S97 157 75 157 38 129 38 91 53 25 75 25ZM75 27C60 27 55 49 55 91S60 155 75 155 95 133 95 91 90 27 75 27Z"/>
+  <path d="M127 50Q146 42 156 25H159V144Q159 152 175 152V154H126V152Q143 152 143 144V45L128 52Z"/>
+  <g fill="none" stroke="#b2fff9" stroke-width=".9">
+    <ellipse cx="107" cy="90" rx="112" ry="26" transform="rotate(-31 107 90)"/>
+    <path d="M39 168H175" stroke-width=".6"/>
+  </g>
+  <use href="#star" x="75" y="92" fill="#ff5790"/>
+  <use href="#star" transform="translate(174 26) scale(.85)"/>
+  <use href="#star" transform="translate(31 128) scale(.62)" fill="#81ffff"/>
+  <circle cx="126" cy="48" r="2.5" fill="#54fcf1"/>
+  <text x="107" y="187" text-anchor="middle" font-size="11" letter-spacing="2.5" font-family="Arial,sans-serif" textLength="136" lengthAdjust="spacing">HATSUNE MIKU</text>
+</svg>

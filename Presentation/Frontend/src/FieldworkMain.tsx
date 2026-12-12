@@ -8,6 +8,7 @@ import {FieldworkPanel} from './FieldworkPanel';
 import {PlaybackModeIcon} from './PlaybackModeIcon';
 import {useNativePreviewOverlay} from './NativePreviewOverlayScope';
 import {prepareProductWindow} from './productWindowHost';
+import {useTheme} from './themes/theme';
 import {useSequenceOrder} from './useSequenceOrder';
 import type {SequenceMode} from './sessionPlaybackSequence';
 import {FilmstripPhoto, FilmstripDuration} from './FieldworkFilmstrip';
@@ -75,17 +76,17 @@ function Policy({value,onChange,label,disabled,scope}:{value:SequenceMode;onChan
     </div></>;
 }
 
-function IndexDivider({onWidth,min}:{min:number;onWidth:(width:number)=>void}) {
+function IndexDivider({onWidth,min,maxFraction}:{min:number;maxFraction:number;onWidth:(width:number)=>void}) {
   const t=useSessionText(), divider=useRef<HTMLDivElement>(null), capture=usePointerDragCapture<HTMLDivElement>();
   const anchor=useRef({client:0,width:0,direction:1});
   const [size,setSize]=useState({width:182,max:400});
   useLayoutEffect(()=>{
     const index=divider.current!.previousElementSibling as HTMLElement, layout=index.parentElement!;
-    const measure=()=>{const width=Math.round(index.getBoundingClientRect().width), max=Math.max(min,Math.min(600,Math.floor(layout.clientWidth*.44)));
+    const measure=()=>{const width=Math.round(index.getBoundingClientRect().width), max=Math.max(min,Math.min(600,Math.floor(layout.clientWidth*maxFraction)));
       setSize(old=>old.width===width&&old.max===max?old:{width,max});};
     const watch=new ResizeObserver(measure);watch.observe(layout);watch.observe(index);measure();
     return ()=>watch.disconnect();
-  },[]);
+  },[min,maxFraction]);
   const direction=()=>divider.current!.getBoundingClientRect().left < divider.current!.previousElementSibling!.getBoundingClientRect().left ? -1 : 1;
   const change=(value:number)=>onWidth(Math.max(min,Math.min(size.max,Math.round(value))));
   return <div ref={divider} className="ed-divider" role="separator" aria-label={t('Resize playlist index')} aria-orientation="vertical"
@@ -97,6 +98,7 @@ function IndexDivider({onWidth,min}:{min:number;onWidth:(width:number)=>void}) {
       e.preventDefault();change(e.key==='Home'?min:e.key==='End'?size.max:size.width+direction()*(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?32:8));}}/>;
 }
 
+const bandSize='(min-width:1040px)';
 export function FieldworkMain(props:Props) {
   const {snapshot,state,model,onMenu,onSelect,onPlay}=props, t=useSessionText();
   const facts=snapshotDisplayFacts(snapshot), doc=snapshot.audioEffects.documentIncarnation, lists=state.project.playlists;
@@ -116,9 +118,21 @@ export function FieldworkMain(props:Props) {
   const [grid,setGrid]=useState(false), [query,setQuery]=useState('');
   const search=useRef<HTMLInputElement>(null), strip=useRef<HTMLDivElement>(null);
   const filter=query.trim().toLowerCase();
+  // One breakpoint switches the layout and its input axis together.
+  const theme=useTheme();
+  const [wideOrbit,setWideOrbit]=useState(()=>theme==='miku-orbit'&&matchMedia(bandSize).matches);
+  useLayoutEffect(()=>{
+    if(theme!=='miku-orbit')return;
+    const wide=matchMedia(bandSize);
+    const update=()=>setWideOrbit(wide.matches);
+    update();
+    wide.addEventListener('change',update);
+    return ()=>wide.removeEventListener('change',update);
+  },[theme]);
+  const bands=theme==='miku-orbit'&&wideOrbit&&!grid&&!focused;
   const orderLists=useSequenceOrder('vertical',(playlistId,direction)=>
     model.authoredIntent?.({type:'MovePlaylist',payload:{playlistId,direction}}));
-  const orderItems=useSequenceOrder('horizontal',(itemId,direction)=>
+  const orderItems=useSequenceOrder(bands?'vertical':'horizontal',(itemId,direction)=>
     model.authoredIntent?.({type:'MoveItem',payload:{playlistId:p!.id,itemId,direction}}));
   const reset=()=>{setIndexWidth(null);setTileSize(164);setGrid(false);setQuery('');setExpanded(false);setFocused(false);setScope('media');setView(false)};
   useEffect(()=>{setProperties(null);setQuery('');setScope(state.selectedItemId?'media':'playlist')},[doc]);
@@ -138,13 +152,13 @@ export function FieldworkMain(props:Props) {
     const selected=root.querySelector('.chosen');
     if(selected)selected.scrollIntoView({block:'nearest',inline:'nearest'});
     else root.scrollTo(0,0);
-  },[doc,p?.id,i?.id,grid,focused,filter]);
+  },[doc,p?.id,i?.id,grid,focused,filter,bands]);
   useLayoutEffect(()=>{
     document.querySelector('.ed-list-row.chosen')?.scrollIntoView({block:'nearest'});
   },[p?.id]);
   useEffect(()=>{
     const root=strip.current;
-    if(!root||grid)return;
+    if(!root||grid||bands)return;
     const wheel=(e:WheelEvent)=>{
       if(!e.deltaY||e.deltaX||e.ctrlKey||e.shiftKey)return;
       e.preventDefault();
@@ -152,7 +166,7 @@ export function FieldworkMain(props:Props) {
     }
     root.addEventListener('wheel',wheel,{passive:false});
     return ()=>root.removeEventListener('wheel',wheel);
-  },[grid]);
+  },[grid,bands]);
   useEffect(()=>{
     function key(event:KeyboardEvent){
       if(event.defaultPrevented||event.isComposing||event.metaKey||event.altKey||document.querySelector('dialog[open],:popover-open'))return;
@@ -183,8 +197,8 @@ export function FieldworkMain(props:Props) {
       case 'ArrowLeft': next=Math.max(0,index-1);break;
       case 'ArrowRight': next=Math.min(cards.length-1,index+1);break;
       case 'ArrowUp':case 'ArrowDown':{
-        if(!grid)return;
-        const columns=getComputedStyle(strip.current!).gridTemplateColumns.split(' ').length;
+        if(!grid&&!bands)return;
+        const columns=bands ? 1 : getComputedStyle(strip.current!).gridTemplateColumns.split(' ').length;
         next=Math.max(0,Math.min(cards.length-1,index+(event.key==='ArrowUp'?-columns:columns)));
         break;
       }
@@ -229,7 +243,7 @@ export function FieldworkMain(props:Props) {
         }}/>
         <Tool label={deployText} glyph="monitor" run={props.onDeploy} disabled={!props.viewAllowed||Boolean(props.deployPending)||!facts.deploymentEnabled} primary={!facts.retained} className={'deployment-action'+(facts.retained?' ed-live':'')}/></div>
     }/>
-    <main className={'ed-page'+(focused?' ed-focus':grid?' ed-grid':'')} style={{'--strip-ratio':sceneWidth/sceneHeight} as CSSProperties}>
+    <main className={'ed-page'+(focused?' ed-focus':grid?' ed-grid':bands?' ed-bands':'')} style={{'--strip-ratio':sceneWidth/sceneHeight} as CSSProperties}>
     <div className="ed-mobile"><button className="fw-btn" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{t('Playlists and properties')}</button></div>
     <div className="ed-layout" style={indexWidth===null?undefined:{'--ed-chosen-width':indexWidth+'px'} as CSSProperties}><aside id="ed-project-index" className={'ed-index'+(expanded?' open':'')}>
       <div className="ed-block-title"><h2><FIcon name="layers"/>{t('Playlists')} <small>{pad(lists.length)}</small></h2><div className="ed-list-actions"><Policy scope="project" label="Project sequence policy" value={state.project.playlistMode} onChange={v=>props.onMode(null,v)} disabled={disabled}/><Tool label={t('Add Playlist')} glyph="plus" run={props.onAddPlaylist} iconOnly disabled={disabled}/></div></div>
@@ -254,7 +268,7 @@ export function FieldworkMain(props:Props) {
             opener.current=button;setProperties({playlistId:p.id,itemId:scope==='media'?i!.id:undefined});
           }}/></>:
           <p className="ed-hint">{t(p?'Select a media frame to inspect its settings.':'Create a playlist to begin.')}</p>}
-      </section></aside><IndexDivider min={grid?264:158} onWidth={setIndexWidth}/>
+      </section></aside><IndexDivider min={grid ? 264 : bands ? 174 : 158} maxFraction={bands ? .24 : .44} onWidth={setIndexWidth}/>
       <div className="ed-work">{props.monitor(focused,()=>setFocused(!focused),locate)}</div>
       <section className="ed-sequence">
         <div className="ed-seq-head">

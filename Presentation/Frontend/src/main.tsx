@@ -6,6 +6,7 @@ import './themes/launcher.css';
 import './themes/main.css';
 import './themes/music.css';
 import './themes/miku.css';
+import './themes/orbit.css';
 import { launcherEntryMode } from './ProductionLauncherFacade.ts';
 import { isModelCSessionPage } from './sessionComposition.ts';
 import './sessionComposition.css';

@@ -1,4 +1,4 @@
-import { saveTheme, themes, useTheme } from './themes/theme.tsx';
+import { saveTheme, themeFamily, themes, useTheme } from './themes/theme.tsx';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { LauncherLanguage, LauncherLanguageProjection } from './ProductionLauncherFacade.ts';
 import type { LauncherLanguageFeedback } from './ProductionLauncherController.ts';
@@ -12,6 +12,11 @@ export function ProductionLauncherSettings({ language, draft, pending: languageP
   const [choice, setChoice] = useState(theme);
   const [themeStatus, setThemeStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const zh = language.effective === 'zh_CN';
+  const family = themeFamily(choice);
+  function choose(next: typeof theme) {
+    setChoice(next);
+    setThemeStatus('idle');
+  }
   const pending = languagePending || themeStatus === 'saving';
   async function apply(close: boolean) {
     if (choice !== theme) {
@@ -57,13 +62,24 @@ export function ProductionLauncherSettings({ language, draft, pending: languageP
     <div className="appearance-label" id="theme-heading">{zh ? '外观' : 'Appearance'}</div>
     <div role="group" aria-labelledby="theme-heading" className="theme-picker">
       {themes.map(entry => <button key={entry.id} type="button" className="theme-choice" data-choice={entry.id}
-        disabled={pending} aria-pressed={choice===entry.id} onClick={()=>{setChoice(entry.id);setThemeStatus('idle')}}>
+        disabled={pending} aria-pressed={family===entry.id} onClick={()=>{if (entry.id !== family) choose(entry.id)}}>
         <span className="choice-art" data-art={entry.id} aria-hidden="true"/>
         <span className="choice-name">{zh ? entry.zh : entry.name}</span>
-        {choice===entry.id && <svg viewBox="0 0 20 20" aria-hidden="true" className="choice-mark">
+        {family===entry.id && <svg viewBox="0 0 20 20" aria-hidden="true" className="choice-mark">
           <path d="m5 10 3.4 3.4L15 6.8" strokeWidth="2" fill="none"/></svg>}
       </button>)}
     </div>
+    {family === 'miku' && <div className="miku-layouts" role="group" aria-label={zh ? '初音未来布局' : 'Miku layout'}>
+      <span>{zh ? '初音未来布局' : 'Miku layout'}</span>
+      <button type="button" disabled={pending} aria-pressed={choice==='miku'} onClick={()=>choose('miku')}>
+        <svg viewBox="0 0 22 16" aria-hidden="true"><path d="M0 0h22v10H0zM0 12h12v4H0zm14 0h8v4h-8z"/></svg>
+        {zh ? '原版' : 'Original'}
+      </button>
+      <button type="button" disabled={pending} aria-pressed={choice==='miku-orbit'} onClick={()=>choose('miku-orbit')}>
+        <svg viewBox="0 0 22 16" aria-hidden="true"><path d="M0 1h4v11H0zM6 5h3v11H6zm5-2h6v10h-6zm8-3h3v15h-3z"/></svg>
+        {zh ? '星轨' : 'Orbit'}
+      </button>
+    </div>}
     <label htmlFor="production-launcher-language">{copy.language}</label>
     <select ref={select} id="production-launcher-language" data-settings-language value={draft ?? ''} disabled={pending}
       onChange={event => {setThemeStatus('idle'); onDraft(event.target.value as LauncherLanguage);}}>

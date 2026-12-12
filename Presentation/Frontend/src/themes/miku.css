@@ -37,7 +37,7 @@
 .choice-art[data-art=miku] {--art:url("./art/miku-air.png");--spot:78% 25%}
 
 /* A continuous sheet. The ruler is the edge between illustration and keyboard. */
-:root[data-theme=miku] .production-launcher {
+:root[data-theme=miku]:where(:not([data-orbit])) .production-launcher {
   --t-bg:var(--mk-night); --t-panel:#162134; --t-rule:#344158; --t-text:#f6fbff;
   --t-muted:#b2c5d5; --t-action:var(--mk-teal); --t-on-action:#092f36; --t-accent:var(--mk-teal);
   --t-selected:#1f3747; --t-over:#223549; --t-warm:#ff94b6;
@@ -233,7 +233,7 @@
       .ed-sequence {grid-area:1/1/3/2}
       .ed-work {grid-area:2/2;padding:0;border:0}
     }
-    .ed-page:not(.ed-grid,.ed-focus) {
+    .ed-page:not(.ed-grid,.ed-focus,.ed-bands) {
       .ed-layout {
         --ed-default-index:clamp(228px,22vw,333px);
         --silk:url("./art/silk.svg");

@@ -65,9 +65,10 @@ export function SessionPreviewView({ state, facts, highlighted, background, lang
     '--canvas-width': geometry.surfaceInFrame.width + 'px', '--canvas-height': geometry.surfaceInFrame.height + 'px',
   };
   const nativeStyle: CSSProperties = { left: geometry.surfaceInFrame.x, top: geometry.surfaceInFrame.y, width: geometry.surfaceInFrame.width, height: geometry.surfaceInFrame.height };
-  const viewportStyle:CSSProperties|undefined=viewportOverride
-    ? {flex:'none',width:viewportOverride.width,height:viewportOverride.height}
-    : undefined;
+  const viewportStyle:CSSProperties & {'--frame-y':string} = {
+    '--frame-y':geometry.frame.y+'px',
+    ...(viewportOverride && {flex:'none',width:viewportOverride.width,height:viewportOverride.height}),
+  };
   const presentation=nativePreviewState?.currentPresentation;
   const presentationFacts={
     'data-model-c-accepted':presentation?JSON.stringify(presentation.accepted):undefined,

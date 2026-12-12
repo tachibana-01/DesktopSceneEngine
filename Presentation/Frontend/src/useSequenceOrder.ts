@@ -27,9 +27,10 @@ export function useSequenceOrder(axis:'horizontal'|'vertical', move:(id:string,o
     const hit=document.elementFromPoint(x,y);
     let row=hit?.closest<HTMLElement>('[data-entity-id]');
     // Leave the gap between cards available as an insertion target.
-    if(hit===list && axis==='horizontal'){
-      row=document.elementFromPoint(x-12,y)?.closest<HTMLElement>('.ed-cell')
-        ??document.elementFromPoint(x+12,y)?.closest<HTMLElement>('.ed-cell');
+    if(hit===list && list.classList.contains('ed-filmstrip')){
+      const dx=axis==='horizontal'?12:0, dy=axis==='vertical'?12:0;
+      row=document.elementFromPoint(x-dx,y-dy)?.closest<HTMLElement>('[data-entity-id]')
+        ??document.elementFromPoint(x+dx,y+dy)?.closest<HTMLElement>('[data-entity-id]');
     }
     d.offset=0;
     if(d.marker)delete d.marker.dataset.insert;

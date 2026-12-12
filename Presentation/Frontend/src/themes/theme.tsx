@@ -9,10 +9,14 @@ export const themes = [
   {id:'redbull', name:'Oracle Red Bull Racing', zh:'甲骨文红牛车队'},
   {id:'miku', name:'Hatsune Miku', zh:'初音未来'},
 ] as const;
-export type ThemeId = typeof themes[number]['id'];
+export type ThemeId = typeof themes[number]['id'] | 'miku-orbit';
+
+export function themeFamily(theme: ThemeId) {
+  return theme === 'miku-orbit' ? 'miku' : theme;
+}
 
 function isTheme(value: unknown): value is ThemeId {
-  return themes.some(theme => theme.id === value);
+  return value === 'miku-orbit' || themes.some(theme => theme.id === value);
 }
 
 function isReply(data: unknown, generation: string): data is {theme: ThemeId; error?: boolean} {
@@ -43,7 +47,8 @@ export function ThemeProvider({children}: {children: ReactNode}) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (theme === 'dusk') delete root.dataset.theme;
-    else root.dataset.theme = theme;
+    else root.dataset.theme = themeFamily(theme);
+    root.toggleAttribute('data-orbit', theme === 'miku-orbit');
   }, [theme]);
   return <Theme.Provider value={theme}>{children}</Theme.Provider>;
 }
