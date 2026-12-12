@@ -1,5 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import './spike.css';
+import {ThemeProvider} from './themes/theme.tsx';
+import './themes/appearance.css';
+import './themes/launcher.css';
+import './themes/main.css';
+import './themes/music.css';
 import { launcherEntryMode } from './ProductionLauncherFacade.ts';
 import { isModelCSessionPage } from './sessionComposition.ts';
 import './sessionComposition.css';
@@ -26,4 +31,4 @@ async function loadSurface() {
   return mode === 'production' ? <ProductionLauncherShell /> : <LauncherEntryFailure />;
 }
 const root = createRoot(rootElement);
-void loadSurface().then(surface => root.render(surface));
+void loadSurface().then(surface => root.render(<ThemeProvider>{surface}</ThemeProvider>));

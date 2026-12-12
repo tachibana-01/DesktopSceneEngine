@@ -208,6 +208,12 @@ UiLanguage ApplicationTranslationState::activeLanguage() const noexcept
     return activeLanguage_;
 }
 
+std::unique_ptr<QSettings> ApplicationPreferencesStore::openPlayerSettings()
+{
+    return std::make_unique<QSettings>(QSettings::NativeFormat, QSettings::UserScope,
+        QStringLiteral("DSEF"), QStringLiteral("Player"));
+}
+
 ApplicationPreferencesStore::ApplicationPreferencesStore(QSettings& settings) noexcept
     : settings_(settings)
 {

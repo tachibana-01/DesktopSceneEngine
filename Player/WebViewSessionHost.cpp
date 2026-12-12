@@ -727,8 +727,9 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         layout();
         if (!active()) return;
         page.prepare();
+        const auto script = ProductWebViewChrome::documentScript();
         require(web->AddScriptToExecuteOnDocumentCreated(
-            L"Object.defineProperty(window, '__dseProductShell', {value: true});",
+            reinterpret_cast<LPCWSTR>(script.utf16()),
             Callback<ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>(
                 [weak](HRESULT result, LPCWSTR) -> HRESULT {
                     if (const auto state = weak.lock(); state && state->active()
@@ -1788,6 +1789,11 @@ bool WebViewSessionHost::hasSessionNotice() const { return state_->active() && !
 void WebViewSessionHost::publishRuntimeSample(bool immediate) { state_->publishRuntimeSample(immediate); }
 void WebViewSessionHost::publishBgmRuntimeState() { state_->publishBgmRuntimeState(); }
 void WebViewSessionHost::publishBgmEditorState() { state_->publishBgmEditorState(); }
+void WebViewSessionHost::publishTheme()
+{
+    if (state_->active() && state_->ready && state_->web)
+        ProductWebViewChrome::publishTheme(state_->web.Get(), state_->page.generation());
+}
 bool WebViewSessionHost::sharesEnvironmentWith(const WebViewSessionHost& other) const
 {
     return state_->environment && other.state_->environment

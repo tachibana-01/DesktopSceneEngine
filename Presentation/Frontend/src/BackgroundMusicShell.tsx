@@ -4,7 +4,7 @@ import {useSessionText} from './sessionLanguage.tsx';
 import {ProductTitleBar} from './ProductTitleBar.tsx';
 import {useNativeRangeDrag} from './useNativeRangeDrag.ts';
 import type {BgmEdit,BgmQueue,BgmRuntimeState,BgmScope,BgmSnapshot} from './ProductionBgmFacade.ts';
-import { DuskArt } from './DuskArt.tsx';
+import { WindowArt } from './themes/WindowArt.tsx';
 import './fieldMusic.css';
 
 export function BgmText({text,className=''}:{text:string;className?:string}){
@@ -130,7 +130,7 @@ function SourceMonitor({snapshot, playlist, item, outputMute}:{
     <div className="fm-album"><div className="fm-deck" aria-hidden="true">
       <div className={'fm-record'+(turning?' is-turning':'')}><i/></div>
       <div className="fm-sleeve">
-        <DuskArt kind="music" source={sleeve}/>
+        <WindowArt kind="music" source={sleeve}/>
       </div>
     </div>
     <div className="fm-playing">

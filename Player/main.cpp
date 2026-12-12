@@ -12,7 +12,6 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QIcon>
-#include <QSettings>
 #include <QStringList>
 
 #include <variant>
@@ -41,12 +40,8 @@ int main(int argc, char* argv[])
     application.setApplicationDisplayName(QStringLiteral("DSEF"));
     application.setWindowIcon(QIcon(QStringLiteral(":/icons/DSEF.ico")));
 
-    QSettings settings{
-        QSettings::NativeFormat,
-        QSettings::UserScope,
-        QStringLiteral("DSEF"),
-        QStringLiteral("Player")};
-    DesktopSceneEngine::Player::ApplicationPreferencesStore preferencesStore{settings};
+    auto settings = DesktopSceneEngine::Player::ApplicationPreferencesStore::openPlayerSettings();
+    DesktopSceneEngine::Player::ApplicationPreferencesStore preferencesStore{*settings};
     DesktopSceneEngine::Player::ApplicationPreferences preferences = preferencesStore.load();
     DesktopSceneEngine::Player::ApplicationTranslationState translationState{};
     static_cast<void>(translationState.setLanguage(preferences.language));
@@ -181,10 +176,8 @@ int main(int argc, char* argv[])
             activation.beginShutdown();
             QTimer::singleShot(0, &join, [&] { join.drainAndStop([&] { application.exit(startupFailed ? 1 : 0); }); });
         });
-        control.start(displaySessionMode.displayId, preferences, [] {
-            return std::make_unique<QSettings>(QSettings::NativeFormat, QSettings::UserScope,
-                QStringLiteral("DSEF"), QStringLiteral("Player"));
-        }, [&, guard = QPointer<ModelCSessionWindow>{&window}](bool ready) {
+        control.start(displaySessionMode.displayId, preferences, ApplicationPreferencesStore::openPlayerSettings,
+            [&, guard = QPointer<ModelCSessionWindow>{&window}](bool ready) {
             (void)relay.post([&, guard, ready] {
                 if (!guard) return;
                 if (!ready)

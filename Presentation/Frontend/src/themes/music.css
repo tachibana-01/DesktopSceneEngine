@@ -1,0 +1,87 @@
+/* Shared interaction states for themed Music and Main's floating controls. */
+:root[data-theme] {
+  --aux-radius: min(6px, var(--t-radius));
+  --aux-track: color-mix(in srgb, var(--t-muted) 38%, var(--t-panel));
+  --aux-danger: #ffa196;
+  --aux-danger-hover: color-mix(in srgb, var(--aux-danger) 10%, var(--t-panel));
+  &[data-theme=marlboro], &[data-theme=miku] { --aux-danger: #b52234; }
+
+  .bgm-scroller, .fm-rows { scrollbar-color: var(--aux-track) transparent; }
+  .fm-screen, .fm-table { border-radius: var(--t-radius); }
+  .fm-screen {
+    background: var(--t-seam) top / 100% 3px no-repeat,
+      linear-gradient(150deg, color-mix(in srgb, var(--t-accent) 8%, var(--t-panel)), var(--t-panel) 72%);
+    border-color: var(--t-rule);
+  }
+  .fm-screen h1, .fm-playing h2 { font-family: var(--t-head); }
+  .fm-bus-copy .fm-instrument-idle { color: var(--t-muted); }
+  .fm-level { background: linear-gradient(90deg, var(--t-accent) var(--level), var(--aux-track) var(--level)); }
+  .fm-fader input::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg, var(--t-accent) var(--gain), var(--aux-track) var(--gain));
+  }
+  .fm-fader input::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--t-bg); }
+  .fm-enable i { background: var(--t-muted); }
+  .fm-enable i::after { background: var(--t-panel); }
+  .fm-enable input:checked + i { background: var(--t-action); }
+  .fm-enable input:checked + i::after { background: var(--t-on-action); }
+  .fm-columns { background: var(--t-raised); }
+  .bgm-production .fm-rows { background: var(--t-panel); }
+  .fm-room .fm-track:hover { background: var(--t-over); }
+  .fm-room .fm-track.chosen { background: var(--t-selected); }
+  .fm-no-tracks span::before, .fm-no-tracks span::after { background: var(--aux-track); }
+  .fm-room :is(.fm-control,select) { border-radius: var(--aux-radius); }
+  .fm-control--use:enabled { background: var(--t-selected); border-color: var(--t-rule); }
+  .fm-control:hover:enabled, .fm-room select:hover:enabled { background: var(--t-over); border-color: var(--t-accent); }
+  .fm-control--remove:hover:enabled { background: var(--aux-danger-hover); color: var(--aux-danger); border-color: currentColor; }
+  .fm-failure, .bgm-shell-feedback {
+    background: color-mix(in srgb, var(--t-warm) 8%, var(--t-panel));
+    color: var(--t-warm); border-color: currentColor; border-radius: var(--aux-radius);
+  }
+  .bgm-filename-tooltip { background: var(--t-raised); color: var(--t-text); border-color: var(--t-rule); border-radius: var(--aux-radius); }
+
+  .field-main {
+    :is(.session-modal,.ed-property-panel,.ed-mode-menu) {
+      color-scheme: inherit; background: var(--t-panel); border-color: var(--t-rule);
+      border-radius: var(--t-radius); box-shadow: 0 10px 30px #0003, 0 2px 5px #0002;
+    }
+    .session-dialog-close:hover { background: var(--t-over); }
+    .session-modal [data-level=error] { color: var(--aux-danger); }
+    :is(.session-command-menu,.ed-mode-menu) button[role] {
+      border-radius: var(--aux-radius);
+      &:enabled:is(:hover,:focus-visible) { background: var(--t-over); }
+      &:is([aria-selected=true],[aria-checked=true]):enabled { background: var(--t-selected); color: var(--t-accent); }
+      &[data-command=delete]:enabled { color: var(--aux-danger); }
+      &[data-command=delete]:enabled:is(:hover,:focus-visible) { background: var(--aux-danger-hover); }
+    }
+
+    .ed-property-panel > header { background: var(--t-raised); }
+    .ed-property-fields .inspector-source { color: var(--t-text); border-radius: var(--aux-radius); }
+    .inspector-ratio-pair > div { color: var(--t-muted); }
+    .ed-property-panel .range-property input::-webkit-slider-runnable-track { background: var(--aux-track); }
+    .ed-property-panel .inspector-apply {
+      background: var(--t-selected); border-color: var(--t-rule); border-radius: var(--aux-radius);
+      &:enabled:hover { background: var(--t-over); border-color: var(--t-accent); }
+    }
+    .ed-property-panel :is(input:not([type=range]):not([readonly]),.session-choice,select),
+    .session-dialog-actions button, .ed-pref-actions .fw-btn {
+      background: var(--t-raised); border-color: var(--t-rule); border-radius: var(--aux-radius);
+    }
+    .ed-property-panel :is(input:not([type=range]):not([readonly]),.session-choice,select):enabled:is(:hover,[aria-expanded=true]),
+    .session-dialog-actions button:enabled:hover, .ed-pref-actions .fw-btn:enabled:hover {
+      background: var(--t-over); border-color: var(--t-accent);
+    }
+    .session-dialog-actions button[data-decision-discard] {
+      background: transparent; color: var(--aux-danger); border-color: transparent;
+      &:enabled:hover { background: var(--aux-danger-hover); }
+    }
+    .session-dialog-actions button[data-dialog-confirm]:not(.session-dialog-primary) {
+      background: #b52234; border-color: transparent; color: white;
+      &:enabled:hover { background: #99182a; }
+    }
+  }
+
+  .fm-tabs .fm-control--add, .field-main .session-dialog-actions button.session-dialog-primary {
+    background: var(--t-action); color: var(--t-on-action); border-color: transparent;
+    &:enabled:hover { background: color-mix(in srgb, var(--t-action) 88%, black); border-color: transparent; }
+  }
+}

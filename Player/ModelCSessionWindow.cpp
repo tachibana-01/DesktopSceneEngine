@@ -1011,12 +1011,17 @@ bool ModelCSessionWindow::nativeEvent(const QByteArray& type, void* message, qin
         const auto kind = static_cast<const MSG*>(message)->message;
         if (settingsMessage_ != 0 && kind == settingsMessage_)
         {
-        if (!languageReloadQueued_)
-            languageReloadQueued_ = control_.submitPlatformResult([relay = &guiRelay_,
-                guard = QPointer<ModelCSessionWindow>{this}](SessionApplication& application) {
-                application.reloadCommittedLanguage();
-                (void)relay->post([guard] { if (guard) guard->languageReloadQueued_ = false; });
-            });
+            QMetaObject::invokeMethod(this, [this] {
+                if (host_) host_->publishTheme();
+                for (const auto& peer : peers_.values())
+                    if (peer && peer->host()) peer->host()->publishTheme();
+            }, Qt::QueuedConnection);
+            if (!languageReloadQueued_)
+                languageReloadQueued_ = control_.submitPlatformResult([relay = &guiRelay_,
+                    guard = QPointer<ModelCSessionWindow>{this}](SessionApplication& application) {
+                    application.reloadCommittedLanguage();
+                    (void)relay->post([guard] { if (guard) guard->languageReloadQueued_ = false; });
+                });
             if (result) *result = 0;
             return true;
         }

@@ -77,7 +77,7 @@ function Policy({value,onChange,label,disabled,scope}:{value:SequenceMode;onChan
 
 function IndexDivider({onWidth,min}:{min:number;onWidth:(width:number)=>void}) {
   const t=useSessionText(), divider=useRef<HTMLDivElement>(null), capture=usePointerDragCapture<HTMLDivElement>();
-  const anchor=useRef({client:0,width:0});
+  const anchor=useRef({client:0,width:0,direction:1});
   const [size,setSize]=useState({width:182,max:400});
   useLayoutEffect(()=>{
     const index=divider.current!.previousElementSibling as HTMLElement, layout=index.parentElement!;
@@ -86,14 +86,15 @@ function IndexDivider({onWidth,min}:{min:number;onWidth:(width:number)=>void}) {
     const watch=new ResizeObserver(measure);watch.observe(layout);watch.observe(index);measure();
     return ()=>watch.disconnect();
   },[]);
+  const direction=()=>divider.current!.getBoundingClientRect().left < divider.current!.previousElementSibling!.getBoundingClientRect().left ? -1 : 1;
   const change=(value:number)=>onWidth(Math.max(min,Math.min(size.max,Math.round(value))));
   return <div ref={divider} className="ed-divider" role="separator" aria-label={t('Resize playlist index')} aria-orientation="vertical"
     aria-valuemin={min} aria-valuemax={size.max} aria-valuenow={size.width} aria-controls="ed-project-index" tabIndex={0}
-    onPointerDown={e=>{if(capture.start(e)){e.preventDefault();e.currentTarget.focus();anchor.current={client:e.clientX,width:size.width};}}}
-    onPointerMove={e=>{if(!capture.owns(e))return;if(e.pointerType==='mouse'&&!(e.buttons&1)){capture.end();return;}change(anchor.current.width+e.clientX-anchor.current.client);}}
+    onPointerDown={e=>{if(capture.start(e)){e.preventDefault();e.currentTarget.focus();anchor.current={client:e.clientX,width:size.width,direction:direction()};}}}
+    onPointerMove={e=>{if(!capture.owns(e))return;if(e.pointerType==='mouse'&&!(e.buttons&1)){capture.end();return;}change(anchor.current.width+anchor.current.direction*(e.clientX-anchor.current.client));}}
     onPointerUp={e=>{if(capture.owns(e))capture.end();}} onPointerCancel={capture.end} onLostPointerCapture={capture.end}
     onKeyDown={e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End')return;
-      e.preventDefault();change(e.key==='Home'?min:e.key==='End'?size.max:size.width+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?32:8));}}/>;
+      e.preventDefault();change(e.key==='Home'?min:e.key==='End'?size.max:size.width+direction()*(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?32:8));}}/>;
 }
 
 export function FieldworkMain(props:Props) {

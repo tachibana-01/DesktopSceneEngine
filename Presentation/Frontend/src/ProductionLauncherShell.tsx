@@ -11,7 +11,7 @@ import { ProductTitleBar } from './ProductTitleBar.tsx';
 import { FrozenProductHide } from './ShellTitleBar.tsx';
 import { FieldworkIdentify } from './FieldworkIdentify.tsx';
 import { translateSession } from './sessionLanguage.tsx';
-import { DuskArt } from './DuskArt.tsx';
+import { WindowArt } from './themes/WindowArt.tsx';
 import './productionLauncher.css';
 
 const numberLabel = (n: number) => String(n).padStart(2, '0');
@@ -93,7 +93,7 @@ function MonitorStudy({ display, language, onIdentify, identifyPending }: {
   const number = numberLabel(display.displayNumber);
   const rate = display.refreshRate;
   return <figure className="fl-plate">
-    <DuskArt kind="display" source={display.displayNumber} aspect={display.pixelWidth / display.pixelHeight}/>
+    <WindowArt kind="display" source={display.displayNumber} aspect={display.pixelWidth / display.pixelHeight}/>
     <div className="fl-studio">
       <span className="fl-plate-ref"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" width="20" height="20"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3M7 21h10"/></svg>{copy.display} {number}</span>
       <FieldworkIdentify data-identify-display data-identify-target={display.id}

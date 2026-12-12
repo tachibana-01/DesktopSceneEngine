@@ -87,6 +87,7 @@ public:
     void publishRuntimeSample(bool immediate = false);
     void publishBgmRuntimeState();
     void publishBgmEditorState();
+    void publishTheme();
     void publishAudioEffects();
     [[nodiscard]] bool sharesEnvironmentWith(const WebViewSessionHost& other) const;
     void publishPreviewPresentation();

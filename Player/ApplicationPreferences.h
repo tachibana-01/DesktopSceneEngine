@@ -70,6 +70,7 @@ public:
         [[nodiscard]] std::unique_ptr<QSettings> open() const;
     };
 
+    [[nodiscard]] static std::unique_ptr<QSettings> openPlayerSettings();
     explicit ApplicationPreferencesStore(QSettings& settings) noexcept;
 
     [[nodiscard]] Location location() const;

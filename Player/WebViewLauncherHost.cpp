@@ -586,8 +586,9 @@ struct WebViewLauncherHost::State : std::enable_shared_from_this<State>
                         state->fail(QStringLiteral("WebView2 browser process failed"));
                     return S_OK;
                 }).Get(), &processFailed), "Browser process failure")) return;
+        const auto script = ProductWebViewChrome::documentScript();
         require(web->AddScriptToExecuteOnDocumentCreated(
-            L"Object.defineProperty(window, '__dseProductShell', {value: true});",
+            reinterpret_cast<LPCWSTR>(script.utf16()),
             Callback<ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>(
                 [weak](HRESULT status, LPCWSTR) -> HRESULT {
                     if (const auto app = QCoreApplication::instance())

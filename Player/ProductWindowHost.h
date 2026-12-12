@@ -30,6 +30,7 @@ public:
     explicit ProductWindowHost(ProductWindowRole role, QWidget* parent = nullptr);
     ~ProductWindowHost() override;
 
+    [[nodiscard]] ProductWindowRole productRole() const noexcept { return role_; }
     [[nodiscard]] QWidget* productViewport() const noexcept { return viewport_; }
     [[nodiscard]] bool productFrameFailed() const noexcept { return frameFailed_; }
     [[nodiscard]] bool isProductPresentationAvailable() const noexcept { return stage_ == ProductPresentationStage::Ready; }

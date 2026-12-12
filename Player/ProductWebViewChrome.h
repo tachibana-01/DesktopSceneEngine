@@ -41,6 +41,8 @@ class ProductWebViewChrome final
 public:
     ProductWebViewChrome();
     ~ProductWebViewChrome();
+    [[nodiscard]] static QString documentScript();
+    static void publishTheme(ICoreWebView2* web, const QString& generation);
     void reset();
     [[nodiscard]] bool isModalSuspended(const QString& generation) const;
     void refresh(QWidget* input, ICoreWebView2Controller* controller, ICoreWebView2* web,

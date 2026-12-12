@@ -29,7 +29,8 @@ import { documentShortcut } from './sessionShortcuts.ts';
 import {LatestUnsentAudioScalar,UnsentAudioMuteParity,type ScalarDispatch} from './LatestUnsentAudioScalar.ts';
 import {audioEffectPending} from './ProductionAudioEffects.ts';
 import {useProductPresentation,useSessionHide} from './productWindowHost.ts';
-import { DuskArt } from './DuskArt.tsx';
+import { useTheme } from './themes/theme.tsx';
+import { WindowArt } from './themes/WindowArt.tsx';
 import './session.css';
 import './sessionPhaseA.css';
 import './sessionRemaining.css';
@@ -460,7 +461,8 @@ function ProductionSessionView({snapshot,runtimeSample,runtimeFacade,runtimeFail
     finally{noticeAcknowledgement.current=null;if(live.current)setNoticeAcknowledging(null);}
   }
   const previewObserver=useRef<ReturnType<typeof observeNativePreviewRect>|null>(null);
-  const notifyPreviewLayout=useCallback(()=>{previewObserver.current?.remeasure();},[]);
+  const theme=useTheme();
+  const notifyPreviewLayout=useCallback(()=>{previewObserver.current?.remeasure();},[theme]);
   const [previewState,setPreviewState]=useState<NativePreviewState>({status:'initializing'});
   useLayoutEffect(()=>{
     let facade:ProductionPreviewFacade|undefined;
@@ -506,7 +508,7 @@ function ProductionSessionView({snapshot,runtimeSample,runtimeFacade,runtimeFail
             </div>{activeFrame&&<Tool glyph="locate" label={t('Show playing item in sequence')} iconOnly run={locate} disabled={!authoredAllowed}/>}
             <span className="ed-source-info">{state.project.canvasAspect.join('∶')}</span>
             <Tool glyph="focus" label={t(focused?'Exit focus view':'Focus preview')} iconOnly pressed={focused} run={toggleFocus}/></div>,
-          empty:<><DuskArt kind="preview" source={editingList?.id ?? facts.descriptor?.displayNumber ?? 1}/>
+          empty:<><WindowArt kind="preview" source={editingList?.id ?? facts.descriptor?.displayNumber ?? 1}/>
           <div className="ed-start">
             {cue ? <><strong title={cue.alias}>{cue.alias}</strong>
               <Tool glyph="play" label={t('Start preview')} disabled={!runtimeAllowed} run={()=>play('item',cue.id)}/></> :

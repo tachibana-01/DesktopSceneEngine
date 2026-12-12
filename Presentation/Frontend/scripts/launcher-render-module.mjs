@@ -15,7 +15,7 @@ export function launcherRenderModule(source, cache) {
     // Vite resolves static assets to URLs; Node's JSX check needs the same value shape.
     .replace(/import (\w+) from (['"])(\.\/[^'"]+\.svg)\2;?/g, (_, name, _quote, path) =>
       'const ' + name + ' = ' + JSON.stringify(new URL(path, source).href) + ';')
-    .replace(/from (['"])(\.\/[^'"]+)\1/g, (_, _quote, path) => {
+    .replace(/from (['"])(\.\.?\/[^'"]+)\1/g, (_, _quote, path) => {
       const dependency = new URL(path, source);
       return 'from ' + JSON.stringify(path.endsWith('.tsx') ? launcherRenderModule(dependency, cache).href : dependency.href);
     });
