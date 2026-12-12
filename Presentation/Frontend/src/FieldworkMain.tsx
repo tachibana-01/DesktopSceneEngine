@@ -98,7 +98,7 @@ function IndexDivider({onWidth,min,maxFraction}:{min:number;maxFraction:number;o
       e.preventDefault();change(e.key==='Home'?min:e.key==='End'?size.max:size.width+direction()*(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?32:8));}}/>;
 }
 
-const bandSize='(min-width:1040px)';
+const verticalSize='(min-width:1040px)';
 // Each Main window owns one document. Keep its print across edits and layout changes.
 const orbitPrint = Math.random() < .5 ? 'skyline' : 'stargazer';
 export function FieldworkMain(props:Props) {
@@ -122,19 +122,20 @@ export function FieldworkMain(props:Props) {
   const filter=query.trim().toLowerCase();
   // One breakpoint switches the layout and its input axis together.
   const theme=useTheme();
-  const [wideOrbit,setWideOrbit]=useState(()=>theme==='miku-orbit'&&matchMedia(bandSize).matches);
+  const verticalTheme=theme==='miku-orbit'||theme==='ferrari';
+  const [wide,setWide]=useState(()=>verticalTheme&&matchMedia(verticalSize).matches);
   useLayoutEffect(()=>{
-    if(theme!=='miku-orbit')return;
-    const wide=matchMedia(bandSize);
-    const update=()=>setWideOrbit(wide.matches);
+    if(!verticalTheme)return;
+    const query=matchMedia(verticalSize);
+    const update=()=>setWide(query.matches);
     update();
-    wide.addEventListener('change',update);
-    return ()=>wide.removeEventListener('change',update);
-  },[theme]);
-  const bands=theme==='miku-orbit'&&wideOrbit&&!grid&&!focused;
+    query.addEventListener('change',update);
+    return ()=>query.removeEventListener('change',update);
+  },[verticalTheme]);
+  const verticalStrip=verticalTheme&&wide&&!grid&&!focused;
   const orderLists=useSequenceOrder('vertical',(playlistId,direction)=>
     model.authoredIntent?.({type:'MovePlaylist',payload:{playlistId,direction}}));
-  const orderItems=useSequenceOrder(bands?'vertical':'horizontal',(itemId,direction)=>
+  const orderItems=useSequenceOrder(verticalStrip?'vertical':'horizontal',(itemId,direction)=>
     model.authoredIntent?.({type:'MoveItem',payload:{playlistId:p!.id,itemId,direction}}));
   const reset=()=>{setIndexWidth(null);setTileSize(164);setGrid(false);setQuery('');setExpanded(false);setFocused(false);setScope('media');setView(false)};
   useEffect(()=>{setProperties(null);setQuery('');setScope(state.selectedItemId?'media':'playlist')},[doc]);
@@ -154,13 +155,13 @@ export function FieldworkMain(props:Props) {
     const selected=root.querySelector('.chosen');
     if(selected)selected.scrollIntoView({block:'nearest',inline:'nearest'});
     else root.scrollTo(0,0);
-  },[doc,p?.id,i?.id,grid,focused,filter,bands]);
+  },[doc,p?.id,i?.id,grid,focused,filter,verticalStrip]);
   useLayoutEffect(()=>{
     document.querySelector('.ed-list-row.chosen')?.scrollIntoView({block:'nearest'});
   },[p?.id]);
   useEffect(()=>{
     const root=strip.current;
-    if(!root||grid||bands)return;
+    if(!root||grid||verticalStrip)return;
     const wheel=(e:WheelEvent)=>{
       if(!e.deltaY||e.deltaX||e.ctrlKey||e.shiftKey)return;
       e.preventDefault();
@@ -168,7 +169,7 @@ export function FieldworkMain(props:Props) {
     }
     root.addEventListener('wheel',wheel,{passive:false});
     return ()=>root.removeEventListener('wheel',wheel);
-  },[grid,bands]);
+  },[grid,verticalStrip]);
   useEffect(()=>{
     function key(event:KeyboardEvent){
       if(event.defaultPrevented||event.isComposing||event.metaKey||event.altKey||document.querySelector('dialog[open],:popover-open'))return;
@@ -199,8 +200,8 @@ export function FieldworkMain(props:Props) {
       case 'ArrowLeft': next=Math.max(0,index-1);break;
       case 'ArrowRight': next=Math.min(cards.length-1,index+1);break;
       case 'ArrowUp':case 'ArrowDown':{
-        if(!grid&&!bands)return;
-        const columns=bands ? 1 : getComputedStyle(strip.current!).gridTemplateColumns.split(' ').length;
+        if(!grid&&!verticalStrip)return;
+        const columns=verticalStrip ? 1 : getComputedStyle(strip.current!).gridTemplateColumns.split(' ').length;
         next=Math.max(0,Math.min(cards.length-1,index+(event.key==='ArrowUp'?-columns:columns)));
         break;
       }
@@ -245,10 +246,11 @@ export function FieldworkMain(props:Props) {
         }}/>
         <Tool label={deployText} glyph="monitor" run={props.onDeploy} disabled={!props.viewAllowed||Boolean(props.deployPending)||!facts.deploymentEnabled} primary={!facts.retained} className={'deployment-action'+(facts.retained?' ed-live':'')}/></div>
     }/>
-    <main className={'ed-page'+(focused?' ed-focus':grid?' ed-grid':bands?' ed-bands':'')} style={{'--strip-ratio':sceneWidth/sceneHeight} as CSSProperties}>
+    <main className={'ed-page'+(focused?' ed-focus':grid?' ed-grid':verticalStrip?' ed-bands':'')} style={{'--strip-ratio':sceneWidth/sceneHeight} as CSSProperties}>
     <div className="ed-mobile"><button className="fw-btn" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{t('Playlists and properties')}</button></div>
-    <div className="ed-layout" style={indexWidth===null?undefined:{'--ed-chosen-width':indexWidth+'px'} as CSSProperties}><aside id="ed-project-index" data-orbit-print={bands ? orbitPrint : undefined} className={'ed-index'+(expanded?' open':'')}>
+    <div className="ed-layout" style={indexWidth===null?undefined:{'--ed-chosen-width':indexWidth+'px'} as CSSProperties}><aside id="ed-project-index" data-orbit-print={verticalStrip&&theme==='miku-orbit' ? orbitPrint : undefined} className={'ed-index'+(expanded?' open':'')}>
       {theme==='redbull'&&!grid&&<div className="rb-sidepod" aria-hidden="true"/>}
+      {theme==='ferrari'&&!grid&&<div className="sf-crest" aria-hidden="true"/>}
       <div className="ed-block-title"><h2><FIcon name="layers"/>{t('Playlists')} <small>{pad(lists.length)}</small></h2><div className="ed-list-actions"><Policy scope="project" label="Project sequence policy" value={state.project.playlistMode} onChange={v=>props.onMode(null,v)} disabled={disabled}/><Tool label={t('Add Playlist')} glyph="plus" run={props.onAddPlaylist} iconOnly disabled={disabled}/></div></div>
       <div className="ed-list" aria-label={t('Project Playlists')}>{lists.map((list,n)=><div key={list.id} data-entity-id={list.id} className={'ed-list-row playlist-entity'+(p?.id===list.id?' chosen':'')} onContextMenu={contextMenu('playlist',list.id)}>
         <button className="ed-pick-list" type="button" {...orderLists(list.id,n)} disabled={disabled} aria-pressed={p?.id===list.id} title={list.alias}
@@ -271,7 +273,7 @@ export function FieldworkMain(props:Props) {
             opener.current=button;setProperties({playlistId:p.id,itemId:scope==='media'?i!.id:undefined});
           }}/></>:
           <p className="ed-hint">{t(p?'Select a media frame to inspect its settings.':'Create a playlist to begin.')}</p>}
-      </section></aside><IndexDivider min={grid ? 264 : bands ? 174 : 158} maxFraction={bands ? .24 : .44} onWidth={setIndexWidth}/>
+      </section></aside><IndexDivider min={grid ? 264 : verticalStrip ? 174 : 158} maxFraction={verticalStrip ? .24 : .44} onWidth={setIndexWidth}/>
       <div className="ed-work">{props.monitor(focused,()=>setFocused(!focused),locate)}</div>
       <section className="ed-sequence">
         <div className="ed-seq-head">

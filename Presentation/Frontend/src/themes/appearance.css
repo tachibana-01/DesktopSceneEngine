@@ -5,12 +5,6 @@
   --t-seam:linear-gradient(110deg,#d42b18 0 70%,#f8f4e9 70% 72%,#24221d 72%);
   --t-label:"Marlboro"; --t-art-bg:#f3e0be; --t-head:Georgia,"Times New Roman","SimSun",serif;
 }
-:root[data-theme=ferrari] {
-  --t-bg:#100f11; --t-panel:#1f1e21; --t-raised:#2d2c31; --t-text:#fff9f2; --t-muted:#c5bfc2; --t-rule:#474449;
-  --t-accent:#ffce33; --t-action:#db101e; --t-on-action:white; --t-selected:#58242a; --t-radius:3px; --t-warm:#ff9a75;
-  --t-seam:linear-gradient(90deg,#008c53 0 33%,white 33% 66%,#e31c2a 66%);
-  --t-label:"SCUDERIA FERRARI"; --t-art-bg:#530509;
-}
 :root:where([data-theme]) {
   --t-head:"Bahnschrift","Segoe UI Variable","Microsoft YaHei UI",sans-serif;
   --t-type:"Segoe UI Variable","Microsoft YaHei UI",sans-serif;
@@ -41,11 +35,10 @@
   content:var(--t-label); margin-left:18px; font:650 11px var(--t-head);letter-spacing:.13em; color:var(--t-accent)
 }
 :root[data-theme=marlboro] .title-bar .fl-role::after{font:bold 18px Georgia;letter-spacing:-.06em;color:var(--t-text)}
-:root[data-theme=ferrari] .title-bar .fl-role::after{font-style:italic}
 @media(max-width:600px){:root[data-theme] .title-bar .fl-role::after{display:none}}
 
 [data-art=marlboro] {--art:url('./art/marlboro.png');--spot:63% 40%}
-[data-art=ferrari]  {--art:url('./art/ferrari.png');--spot:56% 54%}
+[data-art=ferrari]  {--art:url('./art/sf90/monza.jpg');--spot:60% 72%}
 [data-art=redbull]  {--art:url('./art/rb19/bahrain.jpg');--spot:65% bottom}
 [data-art=dusk]     {--art:url('./art/dusk.svg');--spot:center}
 .theme-art,.choice-art {background:var(--art) var(--spot) / cover no-repeat}

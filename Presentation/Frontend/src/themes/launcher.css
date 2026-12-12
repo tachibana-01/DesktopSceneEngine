@@ -54,8 +54,6 @@
   mask-image:linear-gradient(90deg,transparent,#000 32%)}
 :root[data-theme=marlboro] .fl-plate .art-display::after {background:none}
 :root[data-theme=marlboro] .fl-header h1{font-weight:800}
-:root[data-theme=ferrari] .fl-header h1 {font-style:italic}
-:root[data-theme=ferrari] .fl-plate .fl-plate-ref::before {content:"";width:5px;height:24px;background:#ffd126}
 
 @media (min-width:641px) {
   :root[data-theme] .fl-atlas:has(.fl-plate) .fl-header {grid-area:heading}
@@ -76,28 +74,7 @@
   :root[data-theme=marlboro] .fl-atlas .fl-workspace {border-left:1px solid var(--t-rule);background:var(--t-bg)}
   :root[data-theme=marlboro] .fl-plate .fl-studio {padding-left:var(--space)}
 
-  /* Pit wall: the full-height photo and monitor ID sit beside a compact command stack. */
-  :root[data-theme=ferrari] .production-launcher .fl-atlas:has(.fl-plate) {
-    grid-template:"art heading" auto "art list" minmax(140px,1fr) "art work" auto / minmax(0,1fr) var(--rail);
-    background:var(--t-panel);
-  }
-  :root[data-theme=ferrari] .fl-atlas .fl-plate {border:none;border-radius:0}
-  :root[data-theme=ferrari] .fl-atlas .fl-plate::before {
-    content:"SCUDERIA\A FERRARI";white-space:pre;position:absolute;left:6%;top:max(65px,14%);
-    font:italic 800 clamp(23px,3.4vw,58px)/.96 var(--t-head);color:#fff;letter-spacing:-.035em;
-  }
-  :root[data-theme=ferrari] .fl-plate .art-display {
-    inset:52% 0 auto;aspect-ratio:2;transform:translateY(-50%);
-    mask-image:linear-gradient(transparent,#000 20% 81%,transparent);
-  }
-  :root[data-theme=ferrari] .fl-atlas .fl-plate {background:linear-gradient(158deg,#280306,#780909 46%,#450505 74%,#110809)}
-  :root[data-theme=ferrari] .fl-plate .art-display::after {background:linear-gradient(transparent 0 65%,#27000599 84%,#100809)}
-  :root[data-theme=ferrari] .fl-plate .fl-plate-ref {color:#ffdc62}
-  :root[data-theme=ferrari] .fl-plate figcaption {padding:6%}
-  :root[data-theme=ferrari] .fl-workspace {border-top:1px solid var(--t-rule);background:#171517}
-  :root[data-theme=ferrari] .fl-display-row {border-width:0 0 1px;border-radius:0}
-
-  :root:is([data-theme=marlboro],[data-theme=ferrari]) .fl-atlas .fl-workspace {
+  :root[data-theme=marlboro] .fl-atlas .fl-workspace {
     display:flex;flex-direction:column;align-items:stretch;justify-content:center; gap:8px;
   }
   :root[data-theme] .fl-workspace .fl-action-primary {margin-top:8px}

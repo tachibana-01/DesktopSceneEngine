@@ -1,0 +1,324 @@
+/* Monza, September 2019. Dark fascia, Rosso Corsa and pale pit boards. */
+:root[data-theme=ferrari] {
+  --t-bg:#131316;--t-panel:#202024;--t-raised:#2e2e33;--t-rule:#424249;
+  --t-text:#fffdf7;--t-muted:#bcbcc4;--t-selected:#593039;--t-over:#37373e;
+  --t-accent:#ffdb17;--t-action:#d8081c;--t-on-action:white;--t-radius:2px;--t-warm:#ff967e;
+  --t-seam:linear-gradient(90deg,#09834c 33.33%,#fff 33.33% 66.66%,#ed1321 66.66%);
+  --t-art-bg:#1a0c0d;
+  --sf-white:#f4f2ed;--sf-ink:#1b1a1c;--sf-grey:#615f62;--sf-line:#d4d1cd;
+  --sf-red:#cb0017;
+  --sf-badge:url('./art/sf90/badge.svg') center / contain no-repeat;
+  --sf-folds:url('./art/sf90/folds.svg') center / 100% 100% no-repeat;
+  --sf-type:url('./art/sf90/type.svg') center / contain no-repeat;
+  --sf-label:"Bahnschrift","Arial",sans-serif;
+
+  .title-bar[data-product-chrome] {background:#171719;border-color:#323236;color:white}
+  .title-bar .fieldwork-brand img {content:url('./art/sf90/chevron.svg');width:27px;filter:none}
+  .title-bar .fl-role::after {content:none}
+  .title-bar-space {display:flex;align-items:center}
+  .title-bar-space::after {
+    content:"SCUDERIA FERRARI";margin-inline:auto;
+    font:700 11px/1 var(--sf-label);letter-spacing:.22em;white-space:nowrap;
+  }
+  .field-main .title-bar-space::after {flex:none;margin:0 16px 0 auto;padding-left:22px}
+  :is(.production-launcher .fl-footer,.field-main .ed-footer,.bgm-production .bgm-footer) {
+    background:#161618;border-color:#303034;color:#d6d5d5
+  }
+  .fl-footer::before {height:4px;width:36px}
+  @media(max-width:1050px) {
+    .field-main .title-bar-space::after {content:none}
+  }
+}
+
+/* Display picker and the 2019 car on the same light floor. */
+:root[data-theme=ferrari] .production-launcher {
+  .fl-atlas:has(.fl-plate) {
+    --space:clamp(16px,2.1vw,32px);
+    background:var(--sf-white);color:var(--sf-ink)
+  }
+  .fl-atlas .fl-plate {
+    container-type:size;isolation:isolate;border:none;border-radius:0;box-shadow:none;
+    background:var(--sf-folds);color:#fff;
+  }
+  .fl-plate .art-display {
+    background:linear-gradient(transparent 0 61%,#dedcd8 61.2%,var(--sf-white) 73%);
+  }
+  .fl-plate .art-display::before {
+    content:"";position:absolute;inset:19% 10% 57%;background:var(--sf-type)
+  }
+  .fl-plate .art-display::after {
+    background:url('./art/sf90/sf90.png') center / contain no-repeat;
+    inset:57% auto auto 49%;width:min(100cqw,182cqh);aspect-ratio:1920/540;transform:translate(-50%,-50%)
+  }
+  .fl-plate .fl-studio {
+    display:flex;justify-content:flex-end;gap:18px;padding:min(4cqh,3cqw) 5% 0;
+  }
+  .fl-plate .fl-studio::before {
+    content:"";margin-right:auto;width:min(21cqw,26cqh);aspect-ratio:1.91;background:var(--sf-badge)
+  }
+  .fl-plate .fl-identify {background:#69000a52;border-color:#fffa;border-radius:0}
+  .fl-plate .fl-identify:hover {background:#63000d}
+  .fl-plate figcaption {
+    padding:0 6% 5cqh;gap:12px;color:var(--sf-ink);text-shadow:none;
+  }
+  .fl-plate .fl-hardware-name {font-size:clamp(22px,min(6cqw,8cqh),60px);font-weight:800}
+  .fl-plate .fl-spec {color:var(--sf-grey);font-size:clamp(11px,1.9cqw,17px);margin-top:5px}
+  .fl-plate .fl-caption-state {color:var(--sf-red);border-color:var(--sf-red);font-weight:700;background:none}
+  .fl-plate figcaption::after {
+    content:"#essereFerrari";margin-left:auto;flex:none;padding-bottom:7px;
+    font:700 clamp(13px,2.6cqw,32px)/1 var(--sf-label);letter-spacing:-.025em;
+    background:var(--t-seam) center bottom / 100% 3px no-repeat
+  }
+  .fl-header h1 {font-weight:800}
+  .fl-header h1::before {content:"";display:block;width:54px;height:4px;margin-bottom:15px;background:var(--t-seam)}
+  .fl-header p,.fl-atlas .fl-index :is(.fl-subhead,.fl-subhead span,.fl-row-state,.fl-row-project,.fl-display-name small) {color:var(--sf-grey)}
+  .fl-atlas .fl-button,.fl-atlas .fl-button:enabled:hover {
+    background:none;color:var(--sf-ink);border-color:var(--sf-line)
+  }
+  .fl-atlas .fl-button:enabled:hover {border-color:var(--sf-red);color:var(--sf-red)}
+  .fl-header .fl-header-actions {align-self:end}
+  .fl-atlas .fl-index .fl-subhead {padding:14px 0;border-color:var(--sf-line)}
+  .fl-display-list {gap:4px}
+  .fl-atlas .fl-display-row {
+    background:none;border:0;border-bottom:1px solid var(--sf-line);border-radius:0;
+    color:var(--sf-ink);padding:14px 10px;
+  }
+  .fl-atlas .fl-display-row:hover {background:#e7e4df}
+  .fl-atlas .fl-display-row[aria-pressed=true] {
+    background:#1d1c1f;color:white;box-shadow:inset 4px 0 var(--sf-red);
+  }
+  .fl-atlas .fl-index .fl-display-row[aria-pressed=true] :is(.fl-row-state,.fl-row-project,.fl-display-name small) {color:#e0dede}
+  .fl-display-row .fl-display-number {
+    font:italic 900 26px Arial;letter-spacing:-.07em;color:var(--sf-ink);
+    border:0;margin:0;align-self:start;line-height:1.12
+  }
+  .fl-display-number::after {content:none}
+  .fl-display-row[aria-pressed=true] .fl-display-number {color:white}
+  .fl-display-row:not([aria-pressed=true]) .fl-dot {border-color:#777}
+  .fl-display-row:not([aria-pressed=true]) .fl-state-active .fl-dot {background:var(--sf-red);border-color:var(--sf-red)}
+  .fl-workspace .fl-subhead>span:last-child,.fl-workspace p {color:var(--sf-grey)}
+  .fl-atlas .fl-workspace :is(.fl-subhead,.fl-unsaved) {color:var(--sf-red)}
+  .fl-workspace .fl-unsaved::before {background:currentColor}
+  .fl-atlas .fl-workspace h2 {color:var(--sf-ink);font-weight:700}
+  .fl-atlas .fl-workspace .fl-action-primary {
+    background:var(--sf-red);justify-content:space-between;border-radius:0;min-height:43px
+  }
+  .fl-atlas :is(.fl-button,.fl-display-row):focus-visible {outline-color:var(--sf-red)}
+  .fl-atlas:has(.fl-plate)>.launcher-operation {color:var(--sf-red)}
+  @media(min-width:641px) {
+    &:has(.fl-plate) {height:100svh}
+    .fl-atlas:has(.fl-plate) {
+      min-height:0;
+      grid-template:"heading art" auto "list art" minmax(116px,1fr) "work art" auto / clamp(275px,30vw,403px) minmax(0,1fr)
+    }
+    .fl-atlas :is(.fl-header,.fl-index,.fl-workspace) {border-right:1px solid var(--sf-line)}
+    .fl-atlas .fl-workspace {display:flex;flex-direction:column;align-items:stretch;gap:7px}
+    .fl-atlas .fl-workspace::before {content:"";height:1px;margin-bottom:9px;background:var(--sf-line)}
+    .fl-display-list {max-height:none}
+  }
+  @media(max-height:620px) {
+    .fl-atlas .fl-header {padding-block:12px 9px}
+    .fl-header h1::before {margin-bottom:7px}
+    .fl-atlas .fl-index .fl-subhead {padding:8px 0}
+    .fl-atlas .fl-display-row {padding-block:8px}
+    .fl-atlas .fl-workspace {padding-block:8px 13px;gap:4px}
+  }
+}
+
+/* Main – a timing tower to the left and the pit board to the right. */
+:root[data-theme=ferrari] .field-main {
+  --title-height:50px;--monitor:#19191c;--work-pad:0px;
+  .ed-document h1,.ed-block-title h2,.ed-seq-head h2 {font-weight:750}
+  .ed-tools .fw-btn.accent {padding-inline:18px;background:var(--t-action)}
+  .ed-page .ed-monitor {border:0;border-radius:0}
+  .ed-page .ed-monitor-head {border-top:3px solid var(--sf-red);height:39px;background:#27272b}
+  .ed-monitor-name {color:#fff;font-weight:700}
+  .ed-monitor-name::before {content:"";width:23px;height:4px;background:var(--t-seam)}
+  .ed-monitor .ed-transport {padding:6px 13px;min-height:47px;gap:10px}
+  .ed-page .ed-transport .ed-play {border-radius:1px;min-width:40px}
+  .ed-transport .timeline-thumb {border-radius:1px;width:5px;height:13px}
+  .ed-empty .art-preview {
+    background-position:center 73%;
+  }
+  .ed-empty .art-preview::after {
+    background:linear-gradient(58deg,#06060bef,transparent 46%),linear-gradient(#090a0e5e,transparent 44%)
+  }
+  .ed-page .ed-empty {padding:clamp(18px,2vw,32px)}
+  .ed-empty .ed-start .fw-btn:first-of-type {background:#fff;color:var(--sf-ink)}
+  .ed-empty .ed-start .fw-btn:not(:first-of-type) {background:#19191ccc;border-color:#fffa}
+  .ed-page .ed-cell.chosen {border-color:#ffcf1b;background:#353437;box-shadow:none}
+  .ed-page .ed-cell .ed-frame-id {
+    top:0;left:0;font:italic 800 12px Arial;background:#15151ae8;
+    border-radius:0;clip-path:polygon(0 0,100% 0,82% 100%,0 100%);padding:2px 8px 2px 4px;
+  }
+  .ed-page .ed-cell.chosen .ed-frame-id {background:var(--t-accent);color:#15151a}
+  .ed-page .ed-seq-actions>.fw-btn {background:var(--sf-red);color:white;border-color:transparent}
+  .ed-page .ed-seq-actions>.fw-btn:enabled:hover {background:#ed0c20}
+  .ed-page .ed-seq-actions .ed-switch button[aria-pressed=true] {background:#f4f2ed;color:#15151a}
+  .ed-page .ed-seq-name>svg {color:white}
+  .ed-page .ed-sequence {background:linear-gradient(145deg,#2a292c,#19191c 58%);border-color:#38373b}
+  .ed-page.ed-grid .ed-work {padding:6px}
+  .ed-grid .ed-monitor .ed-transport {min-height:36px;padding:3px 4px;gap:5px}
+  .ed-grid .ed-monitor .ed-monitor-head {height:31px}
+  .ed-grid .ed-monitor .ed-empty {padding:9px}
+  .ed-page.ed-grid .ed-index {border-color:#404045}
+  .ed-page.ed-focus .ed-work {padding:0}
+
+  .ed-page:not(.ed-grid) .ed-index {
+    --t-accent:var(--sf-red);--t-panel:var(--sf-white);--t-bg:#e7e5df;--t-raised:#fcfbf9;
+    --t-text:var(--sf-ink);--t-muted:var(--sf-grey);--t-over:#e5e2dd;
+    --t-rule:var(--sf-line);--t-selected:#f7dcda;
+    --muted:var(--sf-grey);--ink:var(--sf-ink);--accent:var(--sf-red);--line:var(--sf-line);
+    padding:0 13px 12px;background:var(--sf-white);border:0;color:var(--sf-ink);container-type:inline-size;
+  }
+  .sf-crest {
+    flex:none;margin:0 -13px 12px;
+    height:min(calc(var(--ed-index-width)*.56),clamp(92px,16vh,172px));
+    background:url('./art/sf90/badge.svg') center / auto 70% no-repeat,var(--sf-folds);
+  }
+  .ed-page:not(.ed-grid) .ed-index::after {
+    content:"";margin:auto -13px -12px;max-height:210px;flex:1 1 0;
+    background:linear-gradient(var(--sf-white),transparent 73%),
+      url('./art/sf90/tifosi.jpg') center 73% / cover;
+    pointer-events:none;
+  }
+  .ed-page:not(.ed-grid) .ed-list-row.chosen {background:#1c1b1d;color:white;box-shadow:inset 3px 0 var(--sf-red)}
+  .ed-page:not(.ed-grid) .ed-list-row.chosen :is(.fw-ib,small) {color:#ddd}
+  .ed-page:not(.ed-grid) .ed-list-row.chosen .fw-ib:hover:enabled {background:#444;color:white}
+  .ed-page:not(.ed-grid) .ed-list-row.chosen .ed-cover {box-shadow:none}
+  .ed-page:not(.ed-grid) .ed-list-row .ed-active-list {background:var(--t-accent);margin-right:3px}
+  .ed-index .ed-inspector-head {display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .ed-index .ed-inspector-head :is(.ed-scope,.ed-block-title) {margin:0}
+  .ed-page .ed-index .ed-scope {flex:1 1 88px;max-width:159px}
+  .ed-index .ed-scope button {white-space:nowrap}
+  .ed-page:not(.ed-grid) .ed-index .ed-scope button[aria-pressed=true] {color:white;background:#222225}
+  .ed-page:not(.ed-grid) .ed-index .ed-properties {font-weight:600;margin-bottom:10px}
+  .ed-page:not(.ed-grid) .ed-index .ed-volume .property-output {color:var(--sf-ink)}
+  .ed-page:not(.ed-grid) .ed-volume input::-webkit-slider-runnable-track {background:#cac8c4}
+  .ed-page:not(.ed-grid) .ed-volume input::-webkit-slider-thumb {background:var(--sf-red)}
+  .ed-index .ed-list-row {margin-bottom:1px}
+  @container (max-width:166px) {
+    .ed-index>.ed-block-title h2 svg {display:none}
+  }
+
+  .ed-page.ed-bands {
+    .ed-layout {
+      --ed-default-index:clamp(210px,19vw,310px);
+      --ed-index-width:clamp(174px,var(--ed-chosen-width,var(--ed-default-index)),min(24vw,600px));
+      grid-template: minmax(0,1fr) / clamp(200px,17.4vw,290px) minmax(0,1fr) var(--ed-index-width);
+    }
+    .ed-index {grid-area:1/3}
+    .ed-divider {grid-area:1/3;justify-self:start;transform:translateX(-50%)}
+    .ed-work {grid-area:1/2}
+    .ed-sequence {
+      grid-area:1/1;display:flex;flex-direction:column;min-height:0;
+      padding:0;border:0;border-right:1px solid #08080a;
+    }
+    .ed-seq-head {display:block;flex:none;margin:0 0 8px;padding:0 11px}
+    .ed-seq-name {
+      min-height:39px;background:var(--sf-red);margin:0 -11px 9px;padding:0 12px;gap:7px
+    }
+    .ed-seq-name .ed-seq-list {color:white;border-color:#fff6;white-space:nowrap}
+    .ed-seq-name h2 {white-space:nowrap}
+    .ed-seq-name small {color:white;font:700 12px var(--sf-label);margin-left:auto}
+    .ed-seq-actions {display:grid;grid-template-columns:1fr auto 1fr;gap:7px 2px}
+    .ed-seq-actions>.fw-ib {justify-self:start}
+    .ed-seq-actions .ed-switch {grid-area:1/2;justify-self:center}
+    .ed-seq-actions .ed-switch button {font-size:0;gap:0;padding-inline:7px}
+    .ed-seq-actions .ed-mode {grid-area:1/3;justify-self:end}
+    .ed-seq-actions .ed-mode-menu[data-scope=playlist] {top:calc(anchor(bottom) + 3px);bottom:auto}
+    .ed-seq-actions>.fw-btn {grid-column:1/-1;min-height:30px;font-size:12px}
+    .ed-filmstrip {
+      flex:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+      flex-direction:column;gap:4px;padding:1px 8px 10px;
+    }
+    .ed-filmstrip .ed-blank {
+      flex-direction:column;text-align:center;line-height:1.8;border:none;background:transparent;
+    }
+    .ed-blank::before {
+      content:"";height:34px;width:118px;background:var(--sf-type);opacity:.28;margin-bottom:10px
+    }
+    .ed-blank>svg {display:none}
+    .ed-cell {flex:none;width:100%;border:none;background:#2d2d32}
+    .ed-cell.chosen {background:#f4f2ed;color:var(--sf-ink)}
+    .ed-cell.chosen .ed-card-pick :is(strong,small,small b) {color:var(--sf-ink)}
+    .ed-cell .ed-card-pick {
+      display:grid;align-items:center;grid-template:1fr 1fr / 47% minmax(0,1fr);padding:0;
+    }
+    .ed-cell .ed-photo {grid-row:span 2;height:auto;aspect-ratio:1.56;margin:0}
+    .ed-cell .ed-card-pick strong {align-self:end;margin-bottom:2px;font-size:12px}
+    .ed-cell .ed-card-pick small {align-self:start;margin-top:2px}
+    .ed-cell .ed-hover-actions {top:auto;bottom:3px;left:4px;right:auto}
+    .ed-cell[data-insert]::after {inset:auto 0 0;height:3px;width:100%}
+    .ed-cell[data-insert=before]::after {top:0;bottom:auto}
+  }
+  @media(min-width:671px) and (max-width:1039px) {
+    .ed-page:not(.ed-grid,.ed-focus) {
+      .ed-layout {grid-template-columns:minmax(0,1fr) var(--ed-index-width)}
+      .ed-work {grid-area:1/1}
+      .ed-sequence {grid-area:2/1}
+      .ed-index {grid-area:1/2/3/3}
+      .ed-divider {grid-area:1/2/3/3;justify-self:start;transform:translateX(-50%)}
+    }
+  }
+  @media(max-width:1039px) {
+    .ed-page:not(.ed-grid,.ed-focus) {
+      .ed-layout {--ed-default-index:212px}
+      .ed-index {padding-inline:10px}
+      .sf-crest {margin-inline:-10px;height:84px;margin-bottom:6px}
+      .ed-sequence {padding:7px 10px}
+      .ed-index .ed-inspect {margin-top:10px;padding-top:9px}
+      .ed-index .ed-facts {margin-block:9px;gap:5px}
+      .ed-index .ed-volume {margin:6px 0}
+      .ed-index::after {margin-inline:-10px}
+    }
+  }
+}
+
+/* Music – one marker follows the Monza course while a source plays. */
+:root[data-theme=ferrari] .bgm-production {
+  .fm-room {padding:0;gap:0;grid-template-columns:clamp(225px,34vw,388px) minmax(0,1fr)}
+  .fm-screen {
+    position:relative;background:var(--sf-folds);border:none;border-radius:0;
+    --fm-line:#ffffff5c;--muted:#fff4f2;--t-muted:#fff4f2;--fm-warm:#ffe04d;
+  }
+  .fm-screen h1 {font-size:14px}
+  .fm-screen h1::after {content:"";margin-left:auto;width:72px;height:39px;background:var(--sf-badge)}
+  .fm-signals {padding:0 16px 13px;background:#17171b;margin:0 -5px}
+  .fm-bus {border:none}
+  .fm-bus+.fm-bus {border-top:1px solid #38383f}
+  .fm-bus-copy small,.fm-bus-copy .fm-instrument-idle {color:#c4c3c7}
+  .fm-level {background:linear-gradient(90deg,#ffe214 var(--level),#414149 var(--level));height:6px}
+  .fm-deck {width:min(100%,max(120px,calc(70vh - 184px)));aspect-ratio:600/355}
+  .fm-record {display:none}
+  .fm-sleeve {inset:0;width:auto;aspect-ratio:auto;background:none;box-shadow:none;overflow:visible}
+  .sf-monza {width:100%;height:100%;display:block}
+  .sf-monza text {stroke:none}
+  .fm-playing h2 {letter-spacing:0;font-weight:700;font-size:clamp(18px,2.5vw,28px)}
+  .fm-lamp {font-size:12px}
+  .fm-lamp.on {color:white}
+  .fm-lamp.on i {color:var(--t-accent)}
+  .fm-library {padding:clamp(12px,2.2vw,25px);background:#19191c}
+  .fm-tabs>div>button[aria-pressed=true] {color:white}
+  .fm-tabs>div>button[aria-pressed=true]::after {background:#fa0b22;height:3px}
+  .fm-tabs>div>button span {border-radius:1px}
+  .fm-tabs .fm-control--add:enabled {background:var(--sf-red)}
+  .fm-table {background:var(--sf-white);color:var(--sf-ink);border:none;border-radius:0}
+  .fm-columns {background:#dfddd9;color:#525153;font-weight:600}
+  .fm-table .fm-rows {background:var(--sf-white);color:var(--sf-ink)}
+  .fm-track :is(.fm-num,.fm-format) {color:#535257}
+  .fm-track .fm-num {font:italic 800 15px Arial}
+  .fm-track .fm-state,.fm-track[data-current=true]:not(.chosen) .fm-num {color:var(--sf-red)}
+  .fm-track .fm-tname {font-weight:600}
+  .fm-room .fm-track:hover {background:#e6e3df}
+  .fm-room .fm-track.chosen {background:#2b2a2e;color:white;box-shadow:inset 4px 0 var(--sf-red)}
+  .fm-track.chosen :is(.fm-num,.fm-state,.fm-format) {color:#fff}
+  .fm-track.chosen .fm-state i,.fm-track.chosen[data-current=true] .fm-num {color:var(--t-accent)}
+  .fm-table .fm-no-tracks {color:var(--sf-grey);--aux-track:#c7c4c0;--accent:var(--sf-red)}
+  .fm-room .fm-tools .fm-control--use:enabled {background:var(--sf-red);color:white;border-color:transparent}
+  @media(prefers-reduced-motion:no-preference) {
+    .sf-lap {animation:sf-lap 12s linear infinite paused}
+    .fm-record.is-turning + .fm-sleeve .sf-lap {animation-play-state:running}
+  }
+}
+@keyframes sf-lap {to {stroke-dashoffset:-100}}

@@ -84,30 +84,13 @@
   }
   .ed-page .ed-start .fw-btn {border-radius:1px}
 }
-:root[data-theme=ferrari] .field-main {
-  --monitor:#19171a;
-  .ed-document h1,.ed-seq-name h2 {font-style:italic}
-  .title-bar[data-product-chrome] {background:linear-gradient(105deg,#bd0718,#e3101f 58%,#ae0817);color:white}
-  .title-bar :is(.ed-save,.window-control,.fw-btn) {color:white}
-  .title-bar .ed-tools .fw-btn.accent {background:#ffda32;color:#241812}
-  .title-bar .ed-tools .fw-btn.ed-live {background:#620912;color:white}
-  .title-bar .fieldwork-brand {border-color:#fff6}
-  .ed-page:not(.ed-grid) .ed-sequence {border-top:2px solid #ad1020;background:linear-gradient(157deg,#211e22 0 67%,#351b20 67% 69%,#621520 69% 76%,#971924 76%)}
-  .ed-page .ed-transport .ed-play {background:#ffda32;color:#241812}
-  .ed-block-title h2,.ed-seq-name h2{font-weight:750}
-  .ed-monitor-name::before {content:"";width:26px;height:5px;background:var(--t-seam)}
-}
 /* Focus and overview retain the standard single-preview and searchable grid layouts. */
 @media (min-width:671px) {
   :root[data-theme=marlboro] .field-main .ed-page:not(.ed-grid,.ed-focus) {
     .ed-layout {grid-template-columns:minmax(0,1fr) var(--ed-index-width)}
     .ed-work {grid-area:1/1}
-    .ed-index {grid-area:1/2/3/3;border-right:0;border-left:1px solid var(--t-rule)}
-    .ed-divider {grid-area:1/2/3/3;justify-self:start;transform:translateX(-50%)}
-    .ed-sequence {grid-area:2/1}
-  }
-  :root:is([data-theme=marlboro],[data-theme=ferrari]) .field-main .ed-page:not(.ed-grid,.ed-focus) {
-    .ed-index,.ed-divider {grid-row:1/2}
+    .ed-index {grid-area:1/2;border-right:0;border-left:1px solid var(--t-rule)}
+    .ed-divider {grid-area:1/2;justify-self:start;transform:translateX(-50%)}
     .ed-sequence {grid-area:2/1/3/3}
   }
 }
