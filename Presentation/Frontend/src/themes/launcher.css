@@ -97,22 +97,7 @@
   :root[data-theme=ferrari] .fl-workspace {border-top:1px solid var(--t-rule);background:#171517}
   :root[data-theme=ferrari] .fl-display-row {border-width:0 0 1px;border-radius:0}
 
-  /* Technical console, with a bank of monitor keys across the top. */
-  :root[data-theme=mercedes] .production-launcher .fl-atlas:has(.fl-plate) {
-    grid-template:"heading heading" auto "list list" auto "art work" minmax(230px,1fr) / minmax(0,1fr) clamp(235px,25vw,340px);
-    gap:0 var(--space);padding:0 var(--space) var(--space);
-  }
-  :root[data-theme=mercedes] .fl-atlas .fl-header {padding-inline:0;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto;gap:20px}
-  :root[data-theme=mercedes] .fl-atlas .fl-header p {grid-area:1/2}
-  :root[data-theme=mercedes] .fl-atlas .fl-index {padding:0 0 var(--space)}
-  :root[data-theme=mercedes] .fl-index .fl-subhead {display:none}
-  :root[data-theme=mercedes] .fl-display-list {display:flex;gap:12px;max-height:none;overflow:auto}
-  :root[data-theme=mercedes] .fl-display-row {flex:1 0 237px}
-  :root[data-theme=mercedes] .fl-atlas .fl-display-row[aria-pressed=true] {box-shadow:inset 0 -3px var(--t-accent)}
-  :root[data-theme=mercedes] .fl-atlas .fl-workspace {background:linear-gradient(140deg,#293438,#111719 83%);border:1px solid var(--t-rule);border-top:3px solid var(--t-accent)}
-  :root[data-theme=mercedes] .fl-workspace::before {content:"AMG";font:italic 800 24px var(--t-head);letter-spacing:.06em; color:#e5e9ea; margin-bottom:14px}
-
-  :root:is([data-theme=marlboro],[data-theme=ferrari],[data-theme=mercedes]) .fl-atlas .fl-workspace {
+  :root:is([data-theme=marlboro],[data-theme=ferrari]) .fl-atlas .fl-workspace {
     display:flex;flex-direction:column;align-items:stretch;justify-content:center; gap:8px;
   }
   :root[data-theme] .fl-workspace .fl-action-primary {margin-top:8px}

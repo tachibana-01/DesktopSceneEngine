@@ -5,7 +5,6 @@ export const themes = [
   {id:'dusk', name:'Dusk', zh:'暮境'},
   {id:'marlboro', name:'Marlboro', zh:'Marlboro'},
   {id:'ferrari', name:'Scuderia Ferrari', zh:'法拉利车队'},
-  {id:'mercedes', name:'Mercedes-AMG', zh:'梅赛德斯 AMG'},
   {id:'redbull', name:'Oracle Red Bull Racing', zh:'甲骨文红牛车队'},
   {id:'miku', name:'Hatsune Miku', zh:'初音未来'},
 ] as const;

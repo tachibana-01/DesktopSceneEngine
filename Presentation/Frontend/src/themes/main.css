@@ -97,13 +97,6 @@
   .ed-block-title h2,.ed-seq-name h2{font-weight:750}
   .ed-monitor-name::before {content:"";width:26px;height:5px;background:var(--t-seam)}
 }
-:root[data-theme=mercedes] .field-main {
-  --work-pad:9px;
-  .ed-page .ed-monitor-head {border-top:2px solid var(--t-accent)}
-  .ed-block-title h2,.ed-seq-name h2,.ed-document h1 {font-weight:550}
-  .ed-page .ed-index {background:linear-gradient(170deg,#243036,#111719 55%)}
-  .ed-monitor-name {color:var(--t-accent)}
-}
 /* Focus and overview retain the standard single-preview and searchable grid layouts. */
 @media (min-width:671px) {
   :root[data-theme=marlboro] .field-main .ed-page:not(.ed-grid,.ed-focus) {
@@ -116,17 +109,5 @@
   :root:is([data-theme=marlboro],[data-theme=ferrari]) .field-main .ed-page:not(.ed-grid,.ed-focus) {
     .ed-index,.ed-divider {grid-row:1/2}
     .ed-sequence {grid-area:2/1/3/3}
-  }
-}
-/* Silver Arrows: give the inspector its own channel on wide displays. */
-@media (min-width:1060px) {
-  :root[data-theme=mercedes] .field-main .ed-page:not(.ed-grid,.ed-focus) {
-    .ed-layout {--ed-default-index:clamp(178px,17vw,268px);--inspection:clamp(195px,18vw,278px);padding-right:var(--inspection)}
-    .ed-index {position:static;isolation:auto}
-    .ed-inspect {
-      position:absolute;inset:0 0 0 auto;width:var(--inspection);background:var(--t-panel);
-      border-top:0;border-left:1px solid var(--t-rule);padding:15px 12px;margin:0;overflow:auto;
-    }
-    .ed-sequence {border-top:1px solid var(--t-rule)}
   }
 }

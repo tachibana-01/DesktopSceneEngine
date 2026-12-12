@@ -32,7 +32,7 @@ void checked(HRESULT result, const char* operation)
 
 const auto themeKey = QStringLiteral("ui/theme");
 const QStringList themes{QStringLiteral("dusk"), QStringLiteral("marlboro"), QStringLiteral("ferrari"),
-    QStringLiteral("mercedes"), QStringLiteral("redbull"), QStringLiteral("miku"), QStringLiteral("miku-orbit")};
+    QStringLiteral("redbull"), QStringLiteral("miku"), QStringLiteral("miku-orbit")};
 
 QString savedTheme(const QSettings& settings)
 {
