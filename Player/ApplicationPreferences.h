@@ -14,6 +14,9 @@ class QSettings;
 namespace DesktopSceneEngine::Player
 {
 
+[[nodiscard]] QString currentProductTheme();
+[[nodiscard]] bool setProductTheme(const QString& theme);
+
 enum class UiLanguage
 {
     English,

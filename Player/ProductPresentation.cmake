@@ -20,6 +20,7 @@ add_library(DseProductPresentation STATIC)
 add_library(DSE::ProductPresentation ALIAS DseProductPresentation)
 target_sources(DseProductPresentation PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/ApplicationCoordinator.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/TrayMenu.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/BgmPeerWindow.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/DisplayPresentation.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/DisplaySessionBootstrap.cpp"

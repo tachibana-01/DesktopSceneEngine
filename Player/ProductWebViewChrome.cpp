@@ -1,12 +1,10 @@
 #include "ProductWebViewChrome.h"
 #include "ProductWindowHost.h"
 #include "ApplicationPreferences.h"
-#include "GlobalSettingsNotification.h"
 
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPointer>
-#include <QStringList>
 #include <QTimer>
 #include <Windows.h>
 #include <dcomp.h>
@@ -28,17 +26,6 @@ void checked(HRESULT result, const char* operation)
 {
     if (FAILED(result)) throw std::runtime_error(std::string(operation) + " HRESULT="
         + std::to_string(static_cast<unsigned long>(result)));
-}
-
-const auto themeKey = QStringLiteral("ui/theme");
-const QStringList themes{QStringLiteral("dusk"), QStringLiteral("marlboro"), QStringLiteral("ferrari"),
-    QStringLiteral("redbull"), QStringLiteral("miku"), QStringLiteral("miku-orbit")};
-
-QString savedTheme(const QSettings& settings)
-{
-    // Only these identifiers can reach the document creation script.
-    const auto theme = settings.value(themeKey).toString();
-    return themes.contains(theme) ? theme : themes.first();
 }
 
 void sendTheme(ICoreWebView2* web, const QString& generation, const QString& theme, bool failed = false)
@@ -242,16 +229,14 @@ ProductWebViewChrome::~ProductWebViewChrome() { state_->retire(); }
 
 QString ProductWebViewChrome::documentScript()
 {
-    const auto settings = ApplicationPreferencesStore::openPlayerSettings();
     return QStringLiteral("Object.defineProperty(window, '__dseProductShell', {value: true});"
                           "Object.defineProperty(window, '__dseProductTheme', {value: '%1'});")
-        .arg(savedTheme(*settings));
+        .arg(currentProductTheme());
 }
 
 void ProductWebViewChrome::publishTheme(ICoreWebView2* web, const QString& generation)
 {
-    const auto settings = ApplicationPreferencesStore::openPlayerSettings();
-    sendTheme(web, generation, savedTheme(*settings));
+    sendTheme(web, generation, currentProductTheme());
 }
 
 void ProductWebViewChrome::reset()
@@ -321,18 +306,9 @@ bool ProductWebViewChrome::receive(const QByteArray& packet, const QString& gene
         const auto* frame = input ? dynamic_cast<ProductWindowHost*>(input->window()) : nullptr;
         if (!productReady || !frame || frame->productRole() != ProductWindowRole::Launcher) return true;
 
-        auto settings = ApplicationPreferencesStore::openPlayerSettings();
-        const auto previous = savedTheme(*settings);
         const auto requested = object.value("theme").toString();
-        bool failed = object.size() != 4 || !themes.contains(requested);
-        if (!failed && requested != previous)
-        {
-            settings->setValue(themeKey, requested);
-            settings->sync();
-            failed = settings->status() != QSettings::NoError;
-            if (!failed) (void)broadcastGlobalSettingsChanged();
-        }
-        sendTheme(web, generation, failed ? previous : requested, failed);
+        const bool failed = object.size() != 4 || !setProductTheme(requested);
+        sendTheme(web, generation, failed ? currentProductTheme() : requested, failed);
         return true;
     }
     if (geometry)

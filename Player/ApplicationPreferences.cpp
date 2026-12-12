@@ -8,7 +8,10 @@
 #include <QMetaType>
 #include <QSettings>
 #include <QString>
+#include <QStringList>
 #include <QVariant>
+
+#include "GlobalSettingsNotification.h"
 
 #include <iostream>
 #include <memory>
@@ -23,6 +26,17 @@ constexpr auto LanguageKey = "ui/language";
 constexpr auto HighlightCanvasBoundaryKey = "preview/highlightCanvasBoundary";
 constexpr auto EnglishLanguageValue = "en";
 constexpr auto SimplifiedChineseLanguageValue = "zh_CN";
+
+const auto themeKey = QStringLiteral("ui/theme");
+const QStringList themes{QStringLiteral("dusk"), QStringLiteral("marlboro"), QStringLiteral("ferrari"),
+    QStringLiteral("redbull"), QStringLiteral("miku"), QStringLiteral("miku-orbit")};
+
+QString savedTheme(const QSettings& settings)
+{
+    // Only these identifiers can reach the document creation script.
+    const auto theme = settings.value(themeKey).toString();
+    return themes.contains(theme) ? theme : themes.first();
+}
 
 std::optional<QString> canvasOutsideModeKey(const DisplayId& displayId)
 {
@@ -131,6 +145,23 @@ QString languageValue(UiLanguage language)
         : QString::fromLatin1(EnglishLanguageValue);
 }
 
+}
+
+QString currentProductTheme()
+{
+    return savedTheme(*ApplicationPreferencesStore::openPlayerSettings());
+}
+
+bool setProductTheme(const QString& theme)
+{
+    if (!themes.contains(theme)) return false;
+    const auto settings = ApplicationPreferencesStore::openPlayerSettings();
+    if (theme == savedTheme(*settings)) return true;
+    settings->setValue(themeKey, theme);
+    settings->sync();
+    if (settings->status() != QSettings::NoError) return false;
+    (void)broadcastGlobalSettingsChanged();
+    return true;
 }
 
 ApplicationTranslationState::ApplicationTranslationState(QString applicationTranslationPath)

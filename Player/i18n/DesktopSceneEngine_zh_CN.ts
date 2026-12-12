@@ -4,6 +4,46 @@
 <context>
     <name>ApplicationCoordinator</name>
     <message>
+        <source>Show All</source>
+        <translation>全部显示</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>切换主题</translation>
+    </message>
+    <message>
+        <source>Dusk</source>
+        <translation>暮境</translation>
+    </message>
+    <message>
+        <source>Scuderia Ferrari</source>
+        <translation>法拉利车队</translation>
+    </message>
+    <message>
+        <source>Oracle Red Bull Racing</source>
+        <translation>甲骨文红牛车队</translation>
+    </message>
+    <message>
+        <source>Hatsune Miku · Original</source>
+        <translation>初音未来 · 原版</translation>
+    </message>
+    <message>
+        <source>Hatsune Miku · Orbit</source>
+        <translation>初音未来 · 星轨</translation>
+    </message>
+    <message>
+        <source>Deployed</source>
+        <translation>已部署</translation>
+    </message>
+    <message>
+        <source>Preview only</source>
+        <translation>仅预览</translation>
+    </message>
+    <message>
+        <source>Could not save theme.</source>
+        <translation>无法保存主题设置。</translation>
+    </message>
+    <message>
         <source>Close All</source>
         <translation>全部关闭</translation>
     </message>

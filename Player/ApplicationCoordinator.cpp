@@ -7,7 +7,6 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QProcess>
-#include <QPainter>
 #include <QWinEventNotifier>
 #include <QtEndian>
 
@@ -30,32 +29,6 @@ enum class VisibilityMessage : char { Renew = 'R', Qualified = 'Q', HidePermit =
     Close = 'C', CloseQuery = 'K', CloseCapability = 'B', CloseReceived = 'J', CloseState = 'O' };
 constexpr qsizetype VisibilityFrameBytes = 42; // kind, epoch, incarnation, request, result/state
 constexpr qsizetype MaximumVisibilityBufferedBytes = VisibilityFrameBytes * 16;
-
-enum class TrayGlyph { Display, Close };
-
-QIcon trayMenuIcon(TrayGlyph glyph)
-{
-    QPixmap image(32, 32);
-    image.setDevicePixelRatio(2);
-    image.fill(Qt::transparent);
-    QPainter painter(&image);
-    painter.setRenderHint(QPainter::Antialiasing);
-    if (glyph == TrayGlyph::Display)
-    {
-        painter.setPen(QPen(QColor(150, 230, 206), 1.25, Qt::SolidLine, Qt::RoundCap));
-        painter.drawRoundedRect(QRectF(1.5, 2.5, 13, 9), 1.5, 1.5);
-        painter.drawLine(QLineF(8, 12, 8, 14));
-        painter.drawLine(QLineF(5, 14, 11, 14));
-    }
-    else
-    {
-        painter.setPen(QPen(QColor(255, 149, 133), 1.5, Qt::SolidLine, Qt::RoundCap));
-        painter.drawLine(QLineF(4, 4, 12, 12));
-        painter.drawLine(QLineF(4, 12, 12, 4));
-    }
-    painter.end();
-    return QIcon(image);
-}
 
 // Qt's own tray message window performs NIM_ADD on TaskbarCreated. This receiver
 // only refreshes coordinator-owned projections after that broadcast, including
@@ -291,18 +264,8 @@ ApplicationCoordinator::ApplicationCoordinator(const InstanceSlot& launcherSlot,
     updateActivationProvider();
     tray_.setIcon(QApplication::windowIcon());
     tray_.setToolTip(QStringLiteral("DSEF"));
-    trayMenu_.setStyleSheet(QStringLiteral(R"(
-        QMenu { background: #182128; color: #eef4f5; border: 1px solid #30404a;
-                padding: 4px; font-family: "Segoe UI Variable", "Microsoft YaHei UI"; font-size: 13px; }
-        QMenu::item { padding: 5px 23px 5px 8px; border-left: 2px solid transparent; border-radius: 6px; }
-        QMenu::item:selected { background: #293941; color: #96e6ce; border-left-color: #96e6ce; }
-        QMenu::item:disabled { color: #80959e; }
-        QMenu::separator { height: 1px; background: #30404a; margin: 3px 5px; }
-    )"));
-
-    closeAllSeparator_ = trayMenu_.addSeparator();
-    closeAllAction_ = trayMenu_.addAction(trayMenuIcon(TrayGlyph::Close), QString{});
-    connect(closeAllAction_, &QAction::triggered, this, [this] { closeAll(); });
+    connect(trayMenu_.showAll, &QAction::triggered, this, [this] { showAll(); });
+    connect(trayMenu_.closeAll, &QAction::triggered, this, [this] { closeAll(); });
     closeAllStatus_ = trayMenu_.addAction(QString{});
     closeAllStatus_->setEnabled(false);
     closeAllStatus_->setVisible(false);
@@ -1002,25 +965,16 @@ void ApplicationCoordinator::refreshRoleMenu()
     const auto roles = orderedRoles();
     if (roles != menuRoles_)
     {
-        for (auto* action : trayMenu_.actions())
-        {
-            if (!action->menu()) continue; // Stable top-level actions outlive derived role menus.
-            trayMenu_.removeAction(action);
-            if (action->menu()) action->menu()->deleteLater();
-        }
+        trayMenu_.clearRoles();
         menuRoles_ = roles;
         for (const auto& role : menuRoles_)
         {
-            auto* submenu = new QMenu(role.label, &trayMenu_);
-            submenu->setIcon(role.launcher ? tray_.icon() : trayMenuIcon(TrayGlyph::Display));
+            auto* submenu = trayMenu_.insertRole(role.label, role.launcher);
             submenu->menuAction()->setData(role.incarnation);
-            auto* show = submenu->addAction(QCoreApplication::translate("ApplicationCoordinator", "Show"));
-            connect(show, &QAction::triggered, this, [this, incarnation = role.incarnation] { showRole(incarnation); });
-            if (!role.launcher) submenu->addAction(QString{});
-            submenu->addSeparator();
-            auto* close = submenu->addAction(QCoreApplication::translate("ApplicationCoordinator", "Close"));
-            connect(close, &QAction::triggered, this, [this, incarnation = role.incarnation] { (void)requestRoleClose(incarnation); });
-            trayMenu_.insertMenu(closeAllSeparator_, submenu);
+            connect(submenu->actions().front(), &QAction::triggered, this,
+                [this, incarnation = role.incarnation] { showRole(incarnation); });
+            connect(submenu->actions().back(), &QAction::triggered, this,
+                [this, incarnation = role.incarnation] { (void)requestRoleClose(incarnation); });
         }
     }
     const auto actions = trayMenu_.actions();
@@ -1044,7 +998,20 @@ void ApplicationCoordinator::refreshRoleMenu()
                 closeAvailable = available && record->canClose.value_or(false) && !outstanding;
                 auto* deployment = actions[i]->menu()->actions()[1];
                 const auto projection = record->deployment.value_or(DesktopDeploymentProjection{});
+                // The Launcher already has each Main caption, including its unsaved marker.
+                QStringList detail;
+                const auto registered = std::find_if(sessionProjection_.begin(), sessionProjection_.end(),
+                    [&](const auto& session) { return session.incarnation == role.incarnation; });
+                const auto suffix = QStringLiteral(" — DSEF");
+                if (registered != sessionProjection_.end() && registered->mainCaption.endsWith(suffix))
+                    detail << registered->mainCaption.chopped(suffix.size());
+                if (available && record->deployment)
+                    detail << QCoreApplication::translate("ApplicationCoordinator", projection.retained ? "Deployed" : "Preview only");
+                auto title = role.label;
+                if (!detail.isEmpty()) title += u'\n' + detail.join(QStringLiteral("  ·  "));
+                actions[i]->menu()->setTitle(title);
                 const auto intent = projection.retained ? DesktopDeploymentIntent::Undeploy : DesktopDeploymentIntent::Deploy;
+                deployment->setData(projection.retained);
                 deployment->setText(QCoreApplication::translate("ApplicationCoordinator", projection.retained ? "Undeploy" : "Deploy"));
                 deployment->setEnabled(!closeBatch_ && available && !outstanding && record->deployment.has_value()
                     && (projection.retained ? projection.canUndeploy : projection.canDeploy));
@@ -1057,9 +1024,10 @@ void ApplicationCoordinator::refreshRoleMenu()
         show->setEnabled(available);
         close->setEnabled(!closeBatch_ && closeAvailable);
     }
-    closeAllAction_->setText(QCoreApplication::translate("ApplicationCoordinator", "Close All"));
+    trayMenu_.showAll->setVisible(menuRoles_.size() > 1);
+    trayMenu_.showAll->setEnabled(!closing_ && !closeBatch_);
     // Modal/capability projections do not globally prohibit invoking a fixed batch.
-    closeAllAction_->setEnabled(!closing_ && !closeBatch_ && !menuRoles_.empty());
+    trayMenu_.closeAll->setEnabled(!closing_ && !closeBatch_ && !menuRoles_.empty());
     closeAllStatus_->setVisible(closeBatch_.has_value());
     if (closeBatch_ && closeBatch_->index < closeBatch_->snapshot.size())
     {

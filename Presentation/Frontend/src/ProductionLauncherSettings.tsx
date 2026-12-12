@@ -10,6 +10,7 @@ export function ProductionLauncherSettings({ language, draft, pending: languageP
 }) {
   const theme = useTheme();
   const [choice, setChoice] = useState(theme);
+  useLayoutEffect(() => setChoice(theme), [theme]);
   const [themeStatus, setThemeStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const zh = language.effective === 'zh_CN';
   const family = themeFamily(choice);

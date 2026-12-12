@@ -6,6 +6,8 @@
 #include <QFileInfo>
 #include <QIcon>
 #include <QImage>
+#include <QImageReader>
+#include <QMap>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QTemporaryDir>
@@ -79,20 +81,35 @@ void verifyPE(const QString& executable)
         LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE)};
     require(module.handle != nullptr, "Cannot map production Player resources");
     const auto group = resource(module.handle, RT_GROUP_ICON, 101);
-    require(word(group, 0) == 0 && word(group, 2) == 1 && word(group, 4) == 1 && group.size() == 20,
-        "Application icon group must contain the one canonical image");
-    require(static_cast<unsigned char>(group[6]) == 0 && static_cast<unsigned char>(group[7]) == 0
-        && word(group, 12) == 32, "Application icon source must be 256x256 / 32-bpp");
-    const auto imageBytes = resource(module.handle, RT_ICON, word(group, 18));
-    require(dword(group, 14) == static_cast<quint32>(imageBytes.size()), "Icon group payload size mismatch");
-    const auto decoded = QImage::fromData(imageBytes).convertToFormat(QImage::Format_ARGB32);
-    require(!decoded.isNull() && decoded.size() == QSize(256, 256), "PE icon payload must decode to 256x256");
-    // Compare direct decodes on both sides. QPixmap premultiplies alpha and
-    // rounds translucent RGB, so it is not a reference for the raw PE image.
-    const auto source = QImage(QString::fromUtf8(APPLICATION_ICON_SOURCE)).convertToFormat(QImage::Format_ARGB32);
-    require(decoded == source, "PE image must match canonical ICO content, not container bytes");
-    std::cout << "PE PASS: x64 GUI, RT_GROUP_ICON=101, referenced RT_ICON=" << word(group, 18)
-        << ", 256x256/32-bpp decoded canonical content" << std::endl;
+    const int count = word(group, 4);
+    QImageReader source(QString::fromUtf8(APPLICATION_ICON_SOURCE));
+    require(word(group, 0) == 0 && word(group, 2) == 1 && group.size() == 6 + 14 * count
+        && count == source.imageCount(), "PE icon group must contain all source images");
+
+    // Match by size, independent of directory order. Avoid QPixmap scaling and alpha rounding.
+    QMap<int, QImage> originals;
+    for (int i = 0; i < count; ++i)
+    {
+        require(source.jumpToImage(i), "Cannot select source ICO image");
+        const auto image = source.read().convertToFormat(QImage::Format_ARGB32);
+        originals.insert(image.width(), image);
+    }
+    require(originals.keys() == QList<int>{16, 20, 24, 28, 32, 40, 48, 64, 96, 128, 256},
+        "Missing or unexpected application icon size");
+
+    for (int i = 0; i < count; ++i)
+    {
+        const auto entry = 6 + 14 * i;
+        const int width = group[entry] == 0 ? 256 : static_cast<quint8>(group[entry]);
+        require(group[entry] == group[entry + 1] && word(group, entry + 6) == 32,
+            "Expected a square 32-bpp application icon");
+        const auto imageBytes = resource(module.handle, RT_ICON, word(group, entry + 12));
+        require(dword(group, entry + 8) == static_cast<quint32>(imageBytes.size()), "Icon group payload size mismatch");
+        const auto decoded = QImage::fromData(imageBytes, "PNG").convertToFormat(QImage::Format_ARGB32);
+        require(decoded.size() == QSize(width, width) && decoded == originals.take(width),
+            "PE icon must match the canonical ICO image at its declared size");
+    }
+    std::cout << "PE PASS: x64 GUI, RT_GROUP_ICON=101, " << count << " canonical 32-bpp images" << std::endl;
 }
 
 HWND roleWindow(DWORD expectedPid)

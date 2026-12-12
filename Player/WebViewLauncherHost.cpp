@@ -29,6 +29,7 @@
 #define NOMINMAX
 #endif
 #include <Windows.h>
+#include "GlobalSettingsNotification.h"
 // WIN32_LEAN_AND_MEAN omits COM declarations from Windows.h. WRL must establish
 // interface/IUnknown before this SDK's generated WebView2 forward declarations.
 #include <wrl.h>
@@ -810,6 +811,20 @@ void WebViewLauncherHost::setSessionCommands(
 {
     state_->createSession = std::move(create);
     state_->openSession = std::move(open);
+}
+
+bool WebViewLauncherHost::nativeEvent(const QByteArray& type, void* message, qintptr* result)
+{
+    static const auto settingsMessage = globalSettingsChangedMessageId();
+    if (settingsMessage && type == "windows_generic_MSG" && static_cast<const MSG*>(message)->message == settingsMessage)
+    {
+        QMetaObject::invokeMethod(this, [this] {
+            if (isWebViewReady()) ProductWebViewChrome::publishTheme(state_->web.Get(), pageGeneration());
+        }, Qt::QueuedConnection);
+        if (result) *result = 0;
+        return true;
+    }
+    return ProductWindowHost::nativeEvent(type, message, result);
 }
 
 void WebViewLauncherHost::closeEvent(QCloseEvent* event)

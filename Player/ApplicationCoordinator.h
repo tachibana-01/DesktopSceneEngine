@@ -3,13 +3,13 @@
 #include "InstanceActivation.h"
 #include "DesktopDeployment.h"
 #include "RoleClose.h"
+#include "TrayMenu.h"
 #include "LauncherSessionsProjection.h"
 
 #include <QElapsedTimer>
 #include <QLocalSocket>
 #include <QTimer>
 #include <QUuid>
-#include <QMenu>
 #include <QSystemTrayIcon>
 #include <DesktopSceneEngine/Platform/Display.h>
 
@@ -112,8 +112,6 @@ private:
     };
     std::optional<CloseBatch> closeBatch_;
     bool closeProgressQueued_ = false;
-    QAction* closeAllSeparator_ = nullptr;
-    QAction* closeAllAction_ = nullptr;
     QAction* closeAllStatus_ = nullptr;
     InstanceSlot launcherSlot_;
     InstanceActivationEndpoint& activation_;
@@ -141,7 +139,7 @@ private:
     bool closing_ = false;
     QSystemTrayIcon tray_;
     std::unique_ptr<QWidget> shellEvents_; // Hidden broadcast receiver, never a primary role/tray owner.
-    QMenu trayMenu_;
+    TrayMenu trayMenu_;
     QTimer trayHealth_;
     std::vector<RolePresentation> menuRoles_;
     std::function<Platform::DisplayEnumerationResult()> enumerateDisplays_ = Platform::enumerateActiveDisplays;

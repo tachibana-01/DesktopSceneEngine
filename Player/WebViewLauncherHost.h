@@ -35,6 +35,7 @@ public:
         std::function<QJsonObject(const QUuid&, const QUuid&)> open);
 
 protected:
+    bool nativeEvent(const QByteArray& type, void* message, qintptr* result) override;
     void closeEvent(QCloseEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
     void moveEvent(QMoveEvent* event) override;

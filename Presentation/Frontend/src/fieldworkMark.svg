@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect x="8" y="8" width="496" height="496" rx="117" fill="#96e6ce"/>
-  <g fill="#14343a">
-    <circle cx="343" cy="139" r="53"/>
-    <path d="M65 353 212 132 268 215 175 353Z M213 353 316 210 448 353Z"/>
-    <rect x="73" y="379" width="370" height="26" rx="13"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<defs><linearGradient id="tile" x1="0.26" y1="0" x2=".8" y2="1"><stop stop-color="#30333b"/><stop offset=".65" stop-color="#14161b"/><stop offset="1" stop-color="#090a0c"/></linearGradient></defs>
+<rect x="1.5" y="1.5" width="93" height="93" rx="23" fill="url(#tile)" stroke="#a4a7ae" stroke-width="1.5"/>
+<path d="M24 16H34L18 80H8Z" fill="#b4bbc4"/>
+<path fill="white" fill-rule="evenodd" d="M41 16H55C76 16 87 28 86 47S71 80 48 80H25ZM50 31L41 65 69 48Z"/>
 </svg>
