@@ -1,13 +1,5 @@
-/* One low-rate cycle for all the ink. Keep the glass, masks and text stationary. */
-@property --dusk-phase {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-@keyframes dusk-tide { to { --dusk-phase: 1turn } }
-
-:root:has([data-chrome-active="true"][data-chrome-minimized="false"]) {
-  --dusk-play: running;
+:root { --dusk-phase: 0turn }
+:root:has([data-chrome-active="true"][data-chrome-minimized="false"]):has(.dusk-wave, .dusk-orbit) {
   --dusk-layer: transform;
 }
 
@@ -48,12 +40,10 @@
 .ed-page:not(.ed-grid) .ed-sequence::before {
   background-position: calc(-1 * var(--ed-index-width)) bottom;
 }
-.ed-page:has(.ed-playstate .running) { --dusk-play: paused; --dusk-layer: auto }
 
 @media (prefers-reduced-motion: no-preference) {
   .dusk-wave, .dusk-orbit, .fl-atlas::before, .fm-screen::before,
   .ed-page:not(.ed-grid) :is(.ed-index, .ed-sequence)::before {
-    animation: dusk-tide 20s steps(200) infinite var(--dusk-play, paused);
     will-change: var(--dusk-layer, auto);
   }
   .fl-atlas::before, .fm-screen::before, .ed-page:not(.ed-grid) :is(.ed-index, .ed-sequence)::before {

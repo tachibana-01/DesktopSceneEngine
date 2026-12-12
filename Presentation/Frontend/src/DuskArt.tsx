@@ -1,4 +1,4 @@
-import { memo, useId, type CSSProperties } from 'react';
+import { memo, useId, useEffect, type CSSProperties } from 'react';
 import './duskMotion.css';
 
 type ArtProps = {
@@ -27,7 +27,43 @@ function threads(bend: number, count: number) {
   }).join(' ');
 }
 
+// Use native window activation: a restored WebView can lack keyboard focus
+// until its first click. Advance the ink at 10 Hz, outside React rendering.
+function useDuskTide() {
+  useEffect(() => {
+    const title = document.querySelector('[data-product-chrome]');
+    if (!title) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const root = document.documentElement;
+    let timer: number;
+    let step = 0;
+    const update = () => {
+      window.clearInterval(timer);
+      if (motion.matches && !document.hidden && title.matches('[data-chrome-active="true"][data-chrome-minimized="false"]')) {
+        timer = window.setInterval(() => {
+          step = (step + 1) % 200;
+          root.style.setProperty('--dusk-phase', step / 200 + 'turn');
+        }, 100);
+      }
+    };
+    const activation = new MutationObserver(update);
+    activation.observe(title, {attributeFilter: ['data-chrome-active', 'data-chrome-minimized']});
+    document.addEventListener('visibilitychange', update);
+    motion.addEventListener('change', update);
+    update();
+    return () => {
+      activation.disconnect();
+      document.removeEventListener('visibilitychange', update);
+      motion.removeEventListener('change', update);
+      window.clearInterval(timer);
+      root.style.removeProperty('--dusk-phase');
+    };
+  }, []);
+}
+
 export const DuskArt = memo(function DuskArt({kind, source, aspect = 1}: ArtProps) {
+  useDuskTide();
   const id = useId();
   const paint = (name: string) => 'url(#' + id + name + ')';
   const seed = typeof source === 'number' ? source - 1 :
