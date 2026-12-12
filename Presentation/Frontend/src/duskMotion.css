@@ -1,5 +1,6 @@
+.dusk-art, .dusk-art svg { stroke: none }
 :root { --dusk-phase: 0turn }
-:root:has([data-chrome-active="true"][data-chrome-minimized="false"]):has(.dusk-wave, .dusk-orbit) {
+:root:has([data-chrome-active="true"][data-chrome-minimized="false"]):has(.dusk-art) {
   --dusk-layer: transform;
 }
 
@@ -13,52 +14,48 @@
   z-index: -1;
   pointer-events: none;
   left: 0;
-  background: url('./contours.svg') no-repeat;
-  transform-origin: bottom;
+  /* Slide a pool of light along fixed curves. Both sides of the divider share its origin. */
+  --gleam: calc(190px + 128px * sin(var(--dusk-phase)) + var(--offset-x, 0px));
+  mask: url('./contours.svg') no-repeat;
+  background: radial-gradient(ellipse 154px 124px at var(--gleam) center, #d1fff4, #81ebd7b5 45%, #78b7ed63);
 }
 .fl-atlas::before {
   width: min(100%, var(--rail) * 1.74);
   height: min(35vh, 290px);
   bottom: max(0px, (100% - min(35vh, 290px)) * .08);
-  background-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 @media (max-width:640px) { .fl-atlas::before { display:none } }
 .fm-screen::before {
   width: 100%;
   height: min(42%, 260px);
   top: calc((100% - min(42%, 260px)) * .26);
-  background-position: 19% center;
-  background-size: 490px 100%;
+  mask-position: 19% center;
+  mask-size: 490px 100%;
 }
 .ed-page:not(.ed-grid) :is(.ed-index, .ed-sequence)::before {
   bottom: 0;
   width: min(100%, 570px);
   height: min(100%, 215px);
-  background-size: 570px 215px;
-  background-position: left bottom;
+  mask-size: 570px 215px;
+  mask-position: left bottom;
 }
 .ed-page:not(.ed-grid) .ed-sequence::before {
-  background-position: calc(-1 * var(--ed-index-width)) bottom;
+  --offset-x: calc(-1 * var(--ed-index-width));
+  mask-position: var(--offset-x) bottom;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dusk-wave, .dusk-orbit, .fl-atlas::before, .fm-screen::before,
-  .ed-page:not(.ed-grid) :is(.ed-index, .ed-sequence)::before {
+  .dusk-wave, .dusk-glow {
     will-change: var(--dusk-layer, auto);
-  }
-  .fl-atlas::before, .fm-screen::before, .ed-page:not(.ed-grid) :is(.ed-index, .ed-sequence)::before {
-    transform: translateY(calc(3px * cos(var(--dusk-phase)) - 3px)) scaleY(calc(1 + .026 * sin(var(--dusk-phase))));
-  }
-  .dusk-wave {
-    --wave-angle: calc(var(--dusk-phase) + var(--dusk-offset, 0deg));
     transform-box: fill-box;
     transform-origin: center;
-    transform: translate(calc(9px * sin(var(--wave-angle))), calc(-8px * cos(var(--wave-angle))))
-               skewY(calc(.7deg * sin(var(--wave-angle)))) scaleY(calc(1 + .04 * cos(var(--wave-angle))));
   }
-  .dusk-echo { --wave-angle: calc(120deg - var(--dusk-phase)) }
-  .dusk-orbit {
-    transform-origin: center;
-    transform: rotate(calc(6deg * sin(var(--dusk-phase)))) scale(calc(1 + .02 * cos(var(--dusk-phase))));
+  .dusk-wave {
+    transform: translateY(calc(4px * cos(var(--dusk-phase)))) skewY(calc(.55deg * sin(var(--dusk-phase))));
+  }
+  .dusk-glow {
+    transform: translate(calc(22% * sin(var(--dusk-phase))), calc(-15% * sin(var(--dusk-phase))));
+    opacity: calc(.64 + .21 * cos(var(--dusk-phase)));
   }
 }
