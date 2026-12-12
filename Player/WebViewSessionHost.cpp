@@ -3,6 +3,7 @@
 #include "ProductWebViewChrome.h"
 #include "SessionWebViewComposition.h"
 #include "SessionCompositionInput.h"
+#include "SessionWebViewProfile.h"
 #include "SessionBridgeContract.h"
 #include "SessionPlatform.h"
 #include "SessionPresentation.h"
@@ -41,6 +42,8 @@
 #include <Windows.h>
 #include <wrl.h>
 #include <WebView2.h>
+#include <QThreadPool>
+#include "FieldworkFilmstrip.h"
 
 namespace DesktopSceneEngine::Player
 {
@@ -63,11 +66,41 @@ struct SessionCreationResult
     QString stage;
 };
 
+// An unbound, blank controller. It has no page, product bridge or editor permit.
+struct MusicControllerPreparation
+{
+    using Controller = ComPtr<ICoreWebView2CompositionController>;
+    Controller controller;
+    std::function<void(Controller)> onReady;
+    bool completed = false;
+
+    ~MusicControllerPreparation() { closeProductCompositionController(controller.Get()); }
+
+    void finish(Controller value)
+    {
+        completed = true;
+        if (onReady) onReady(std::move(value));
+        else controller = std::move(value);
+    }
+};
+
 QString takeSessionString(LPWSTR value)
 {
     const auto result = value ? QString::fromWCharArray(value) : QString{};
     CoTaskMemFree(value);
     return result;
+}
+
+QThreadPool& filmstripWorkers()
+{
+    // A sweep through the filmstrip should leave processors available for the live scene.
+    static auto* workers = [] {
+        auto* pool = new QThreadPool(QCoreApplication::instance());
+        pool->setMaxThreadCount(2);
+        QObject::connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, pool, &QThreadPool::clear);
+        return pool;
+    }();
+    return *workers;
 }
 }
 
@@ -83,6 +116,7 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
     QPointer<WebViewSessionHost> owner;
     QPointer<QLabel> statusLabel;
     ComPtr<ICoreWebView2Environment> environment;
+    std::shared_ptr<MusicControllerPreparation> preparedMusic;
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2CompositionController> compositionController;
     std::unique_ptr<SessionWebViewComposition::Binding> compositionBinding;
@@ -132,7 +166,14 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
     QString hoverTargetLabel;
     std::optional<TimelineHoverPresentation::Intent> hoverView;
     std::optional<NativeTimelineHoverCard> hoverCardGeometry;
-    bool hoverBlocked = false;
+    bool modalActive = false;
+    QVector<QRectF> floatingRects;
+
+    bool hoverOccluded(const QRectF& card) const
+    {
+        return modalActive || std::any_of(floatingRects.cbegin(), floatingRects.cend(),
+            [&](const QRectF& surface) { return surface.intersects(card); });
+    }
     EventRegistrationToken navigationStarting{}, navigationCompleted{}, frameNavigation{},
         newWindow{}, messageReceived{}, processFailed{}, downloadStarting{}, rasterizationScaleChanged{}, zoomFactorChanged{};
     bool closed = false;
@@ -270,6 +311,13 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
     {
         if (!mayDeliver(page.generation(), document) || message.size() > 384) return false;
         const auto marker = QJsonDocument::fromJson(message).object();
+        if (marker.value("kind") == QJsonValue{"prepare-window"})
+        {
+            if (!isBgmPeer() && productReady && marker.size() == 3 && marker.value("role") == QJsonValue{"music"}
+                && marker.value("generation") == QJsonValue{page.generation()})
+                prepareMusic();
+            return true;
+        }
         if (marker.value("kind") != QJsonValue{"shell-presentation"}) return false;
         // All four allowed keys and scalar values contain no colons. Checking
         // the source member count also rejects duplicate keys hidden by parsing.
@@ -396,8 +444,7 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
             createController();
             return;
         }
-        const auto userData = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
-            .filePath("WebView2-Session");
+        const auto userData = sessionWebViewProfile();
         if (!QDir{}.mkpath(userData))
         {
             fail(QStringLiteral("session-webview-profile-unavailable"));
@@ -440,32 +487,37 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
     void createController()
     {
         if (!active() || !environment) return;
+        if (isBgmPeer() && preparedMusic)
+        {
+            auto preparation = std::exchange(preparedMusic, {});
+            const auto use = [weak = weak_from_this()](MusicControllerPreparation::Controller value) {
+                const auto peer = weak.lock();
+                if (peer && peer->active())
+                {
+                    ComPtr<ICoreWebView2Controller> controller;
+                    if (value && SUCCEEDED(value.As(&controller))
+                        && SUCCEEDED(controller->put_ParentWindow(reinterpret_cast<HWND>(peer->owner->winId()))))
+                    {
+                        peer->attachController(value);
+                        return;
+                    }
+                    closeProductCompositionController(value.Get());
+                    peer->createController();
+                }
+                else closeProductCompositionController(value.Get());
+            };
+            if (preparation->completed) use(std::move(preparation->controller));
+            else preparation->onReady = use;
+            return;
+        }
         ComPtr<ICoreWebView2Environment3> env3;
         if (!require(environment.As(&env3), "Composition environment")) return;
         const auto weak = weak_from_this();
         const auto pending = std::make_shared<SessionCreationResult<ICoreWebView2CompositionController>>();
         pending->stage = QStringLiteral("webview-composition-controller-creation");
         const auto complete = [weak, pending] {
-            settle(weak, pending, [weak](State& state, const ComPtr<ICoreWebView2CompositionController>& value) {
-                state.compositionController = value;
-                if (!state.require(value.As(&state.controller), "Composition controller interface") || !state.active()) return;
-                if (state.isBgmPeer() && (!state.require(state.controller->put_IsVisible(FALSE), "Hide pending BGM WebView")
-                    || !state.active())) return;
-                try {
-                    const auto hwnd = state.owner->winId();
-                    if (state.isBgmPeer()) state.opaqueVisual = std::make_unique<OpaqueWebViewVisual>(hwnd);
-                    else state.compositionBinding = state.preview.composition->attach(hwnd);
-                    if (!state.active()) return;
-                    const auto target = state.opaqueVisual ? state.opaqueVisual->visual() : state.compositionBinding->visual();
-                    if (!state.require(value->put_RootVisualTarget(target), "Composition visual attachment") || !state.active()) return;
-                    const auto committed = state.opaqueVisual ? state.opaqueVisual->commit() : state.compositionBinding->commit();
-                    if (!state.require(committed, "Composition visual commit") || !state.active()) return;
-                    state.compositionInput = std::make_unique<SessionCompositionInput>(*state.owner, value.Get(), state.controller.Get(), [weak] {
-                        const auto current = weak.lock();
-                        return current && current->active() && current->ready && current->productReady;
-                    });
-                    state.configure();
-                } catch (const std::exception& error) { state.fail(QString::fromUtf8(error.what())); }
+            settle(weak, pending, [](State& state, const ComPtr<ICoreWebView2CompositionController>& value) {
+                state.attachController(value);
             });
         };
         const auto status = env3->CreateCoreWebView2CompositionController(reinterpret_cast<HWND>(owner->winId()),
@@ -486,6 +538,47 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
                 }).Get());
         pending->operation.factoryReturned(SUCCEEDED(status));
         complete();
+    }
+
+    void prepareMusic()
+    {
+        if (preparedMusic || !environment) return;
+        const auto preparation = std::make_shared<MusicControllerPreparation>();
+        preparedMusic = preparation;
+        if (!prepareProductController(environment.Get(), owner->winId(),
+            [preparation](ICoreWebView2CompositionController* value) { preparation->finish(value); }))
+        {
+            preparedMusic.reset();
+            return;
+        }
+        QTimer::singleShot(std::chrono::seconds(8), owner.data(),
+            [weak = weak_from_this(), ticket = std::weak_ptr{preparation}] {
+                if (const auto state = weak.lock(); state && state->preparedMusic == ticket.lock())
+                    state->preparedMusic.reset();
+            });
+    }
+
+    void attachController(const ComPtr<ICoreWebView2CompositionController>& value)
+    {
+        compositionController = value;
+        if (!require(value.As(&controller), "Composition controller interface") || !active()) return;
+        if (isBgmPeer() && (!require(controller->put_IsVisible(FALSE), "Hide pending BGM WebView") || !active())) return;
+        try {
+            const auto hwnd = owner->winId();
+            if (isBgmPeer()) opaqueVisual = std::make_unique<OpaqueWebViewVisual>(hwnd);
+            else compositionBinding = preview.composition->attach(hwnd);
+            if (!active()) return;
+            const auto target = opaqueVisual ? opaqueVisual->visual() : compositionBinding->visual();
+            if (!require(value->put_RootVisualTarget(target), "Composition visual attachment") || !active()) return;
+            const auto committed = opaqueVisual ? opaqueVisual->commit() : compositionBinding->commit();
+            if (!require(committed, "Composition visual commit") || !active()) return;
+            compositionInput = std::make_unique<SessionCompositionInput>(*owner, value.Get(), controller.Get(),
+                [weak = weak_from_this()] {
+                    const auto state = weak.lock();
+                    return state && state->active() && state->ready && state->productReady;
+                });
+            configure();
+        } catch (const std::exception& error) { fail(QString::fromUtf8(error.what())); }
     }
 
     void configure()
@@ -762,8 +855,9 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
             return reject(QStringLiteral("invalid-preview-request-id"));
         preview.composition->beginPage(host, generation);
         const auto& intent = *request.preview;
-        hoverBlocked = intent.modalActive || !intent.floatingRects.isEmpty();
-        if (hoverBlocked) cancelHoverWork();
+        modalActive = intent.modalActive;
+        floatingRects = intent.floatingRects;
+        if (modalActive || (hoverView && hoverOccluded(hoverView->rect))) cancelHoverWork();
         ComPtr<ICoreWebView2Controller3> controller3;
         double scale{}; RECT bounds{}, client{};
         const auto hwnd = reinterpret_cast<HWND>(host);
@@ -873,7 +967,8 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         bgmHeader.reset();
         bgmHeaderCadence.invalidate();
         observedBinding.clear();
-        hoverBlocked = false;
+        modalActive = false;
+        floatingRects.clear();
         cancelHoverWork();
         hoverSerial = 0;
         hoverPresentationSerial = 0;
@@ -1081,7 +1176,7 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
 
     QString renderHover()
     {
-        if (!hoverView || !hoverCardGeometry || hoverBlocked || !runtime.presentHover)
+        if (!hoverView || !hoverCardGeometry || hoverOccluded(hoverView->rect) || !runtime.presentHover)
             return QStringLiteral("unavailable");
         const auto view = *hoverView;
         if (!consistentHoverTarget({view.bindingToken, view.itemId, view.serial, view.time}, view.timeLabel))
@@ -1113,7 +1208,7 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         const auto reply = [&](const QString& status) {
             return SessionBridge::result(request, {{"status", status}, {"serial", double(intent.serial)}});
         };
-        if (!runtime.presentHover || !runtime.hideHover || hoverBlocked) return reply(QStringLiteral("unavailable"));
+        if (!runtime.presentHover || !runtime.hideHover) return reply(QStringLiteral("unavailable"));
         const auto generation = page.generation(), document = page.document();
         const auto epoch = hoverEpoch;
         const auto layoutEpoch = geometryEpoch;
@@ -1124,7 +1219,7 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         };
         if (!current() || !hoverTargetCurrent({intent.bindingToken, intent.itemId, intent.serial, intent.time}) || !current())
             return reply(QStringLiteral("stale"));
-        if (!hoverOwnerAvailable())
+        if (hoverOccluded(intent.rect) || !hoverOwnerAvailable())
         { invalidateHoverView(); return reply(QStringLiteral("unavailable")); }
         ComPtr<ICoreWebView2Controller3> controller3;
         double scale{};
@@ -1284,7 +1379,10 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
             }
         if (request.type == QLatin1String(SessionBridge::SnapshotCommand))
             if (const auto* result = std::get_if<MainSnapshotResult>(&reply))
+            {
+                filmstrip.update(result->snapshot);
                 return SessionBridge::result(request, discloseReadySnapshot(result->snapshot));
+            }
         if (request.type == QLatin1String("GetRuntimePlaybackSample"))
             if (const auto* result = std::get_if<RuntimeSampleResult>(&reply))
             {
@@ -1362,6 +1460,36 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         finishResponseDelivery(generation, document, delivered, authoritativeSnapshot ? snapshotFailure : QString{});
     }
 
+
+    FieldworkFilmstrip filmstrip;
+    bool filmstripMessage(const QByteArray& message, const QString& uri)
+    {
+        if (isBgmPeer() || message.size() > 384 || !message.contains("filmstrip-thumbnail")) return false;
+        const auto packet = QJsonDocument::fromJson(message).object();
+        if (packet.value("kind") != QJsonValue{"filmstrip-thumbnail"}) return false;
+        const auto document = packet.value("document").toString();
+        const auto generation = page.generation();
+        const auto id = packet.value("itemId").toString();
+        const auto found = filmstrip.sources.constFind(id);
+        if (!mayDeliver(generation, uri) || generation != packet.value("generation").toString()
+            || document != filmstrip.document || found == filmstrip.sources.cend()) return true;
+        const auto source = found.value();
+        filmstripWorkers().start([weak = weak_from_this(), generation, document, uri, id, source] {
+            if (weak.expired()) return;
+            auto result = FieldworkFilmstrip::read(source);
+            QTimer::singleShot(0, QCoreApplication::instance(), [weak, generation, document, uri, id, result = std::move(result)]() mutable {
+                const auto self = weak.lock();
+                if (!self || !self->mayDeliver(generation, uri) || self->filmstrip.document != document) return;
+                result.insert("kind", "filmstrip-thumbnail");
+                result.insert("document", document);
+                result.insert("itemId", id);
+                const auto json = QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact));
+                self->web->PostWebMessageAsJson(reinterpret_cast<LPCWSTR>(json.utf16()));
+            });
+        });
+        return true;
+    }
+
     void message(ICoreWebView2WebMessageReceivedEventArgs* args)
     {
         if (!ready || !web || !active()) return;
@@ -1374,7 +1502,7 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         const auto message = takeSessionString(json).toUtf8();
         if (acceptProductMessage(message, uri)) return;
         if (chrome.receive(message, page.generation(), owner.data(), controller.Get(), web.Get(), productReady)) return;
-        if (hideMessage(message, uri)) return;
+        if (hideMessage(message, uri) || filmstripMessage(message, uri)) return;
         const auto parsed = SessionBridge::parseRequest(message, uri,
             page.document(), page.generation(), page.sessionIncarnation(), surface);
         const auto generation = page.generation();
@@ -1534,7 +1662,10 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         const auto positionResult = currentController->NotifyParentWindowPositionChanged();
         if (!require(positionResult, "Session WebView controller position")) return;
         if (!active() || geometryEpoch != epoch) return;
-        const auto visibleResult = currentController->put_IsVisible(visible ? TRUE : FALSE);
+        // Rasterize at the staged client size while the native opening surface
+        // covers this child. Preview admission still uses actual visibility.
+        const bool preparing = !productReady && IsWindowVisible(root) && !IsIconic(root);
+        const auto visibleResult = currentController->put_IsVisible(visible || preparing ? TRUE : FALSE);
         if (!require(visibleResult, "Session WebView controller visibility")) return;
         refreshChrome();
         // Publish only after controller bounds/visibility are coherent; posting
@@ -1590,6 +1721,7 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         compositionController.Reset();
         web.Reset();
         controller.Reset();
+        preparedMusic.reset();
         environment.Reset();
         qInfo() << "[SessionHost] retired";
         reportProductStage(ProductPresentationStage::Retired);
@@ -1625,6 +1757,7 @@ WebViewSessionHost::WebViewSessionHost(QWidget* parent, std::shared_ptr<State> s
     {
         state_->environment = environmentOwner->state_->environment;
         state_->borrowedEnvironment = bool(state_->environment);
+        if (state_->isBgmPeer()) state_->preparedMusic = std::move(environmentOwner->state_->preparedMusic);
     }
     if (parent) parent->window()->installEventFilter(this);
     const auto weak = std::weak_ptr<State>{state_};

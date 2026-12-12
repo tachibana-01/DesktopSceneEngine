@@ -3,7 +3,7 @@ if(TARGET DSE::ProductPresentation)
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/SessionApplication.cmake")
-include("${CMAKE_SOURCE_DIR}/DesktopSceneEngineIII/cmake/WebView2.cmake")
+include("${CMAKE_SOURCE_DIR}/Presentation/cmake/WebView2.cmake")
 
 add_library(DseProductWindowHost STATIC)
 add_library(DSE::ProductWindowHost ALIAS DseProductWindowHost)
@@ -34,6 +34,7 @@ target_sources(DseProductPresentation PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/NativeTimelineHoverWindow.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/ProductWebViewChrome.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/SessionBridgeContract.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/FieldworkFilmstrip.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/SessionCompositionInput.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/SessionGuiRelay.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/SessionPresentation.cpp"
@@ -52,4 +53,4 @@ target_compile_features(DseProductPresentation PUBLIC cxx_std_20)
 target_compile_options(DseProductPresentation PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/Zc:__cplusplus;/W4>)
 target_link_libraries(DseProductPresentation
     PUBLIC DSE::Application DSE::ProductWindowHost Qt6::Widgets Qt6::Network
-    PRIVATE DSEIII::WebView2Loader advapi32 d3d11 dxgi dcomp UIAutomationCore user32)
+    PRIVATE DSEF::WebView2Loader advapi32 d3d11 dxgi dcomp UIAutomationCore user32)

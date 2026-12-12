@@ -69,9 +69,9 @@ bool waitUntil(const std::function<bool()>& predicate, int timeout = 10000)
 bool primaryRoleCaption(const wchar_t* caption)
 {
     // A WebView host also creates a hidden Qt helper whose default caption is
-    // DesktopSceneEngine_QtPlayer. Count actual Launcher/Session roles, including
+    // DSEF. Count actual Launcher/Session roles, including
     // deliberately hidden roles; visibility is not a role/lifetime predicate.
-    return QString::fromWCharArray(caption).startsWith(QStringLiteral("DesktopSceneEngine — "));
+    return QString::fromWCharArray(caption).endsWith(QStringLiteral(" — DSEF"));
 }
 
 int windowsForPid(DWORD pid)
@@ -644,9 +644,9 @@ int main(int argc, char** argv)
     const auto name = app.arguments().value(1);
     try
     {
-        if (primaryRoleCaption(L"DesktopSceneEngine_QtPlayer")
-            || !primaryRoleCaption(L"DesktopSceneEngine — Launcher")
-            || !primaryRoleCaption(L"DesktopSceneEngine — Untitled"))
+        if (primaryRoleCaption(L"DSEF")
+            || !primaryRoleCaption(L"Launcher — DSEF")
+            || !primaryRoleCaption(L"Untitled — DSEF"))
             throw std::runtime_error("Primary role classification must exclude WebView helpers and retain real roles");
         requireNoExistingPlayer();
         bool ok = false;

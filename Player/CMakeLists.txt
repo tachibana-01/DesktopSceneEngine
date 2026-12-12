@@ -8,11 +8,12 @@ find_package(
 include("${CMAKE_CURRENT_SOURCE_DIR}/ProductPresentation.cmake")
 
 add_executable(DesktopSceneEngine_QtPlayer WIN32 main.cpp)
+set_target_properties(DesktopSceneEngine_QtPlayer PROPERTIES OUTPUT_NAME DSEF)
 target_link_libraries(DesktopSceneEngine_QtPlayer PRIVATE DSE::ProductPresentation)
 target_compile_options(DesktopSceneEngine_QtPlayer PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/Zc:__cplusplus;/W4>)
 
 find_program(DSE_NPM_EXECUTABLE NAMES npm.cmd REQUIRED)
-set(DSE_PRODUCT_FRONTEND "${CMAKE_SOURCE_DIR}/DesktopSceneEngineIII/Frontend")
+set(DSE_PRODUCT_FRONTEND "${CMAKE_SOURCE_DIR}/Presentation/Frontend")
 add_custom_target(DesktopSceneEngine_ProductFrontend
     COMMAND "${DSE_NPM_EXECUTABLE}" run build
     COMMAND ${CMAKE_COMMAND}
@@ -62,7 +63,7 @@ if(WIN32)
     qt_add_resources(DesktopSceneEngine_QtPlayer application_icon
         PREFIX "/icons"
         BASE "${CMAKE_CURRENT_SOURCE_DIR}/resources"
-        FILES "${CMAKE_CURRENT_SOURCE_DIR}/resources/DesktopSceneEngine.ico"
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/resources/DSEF.ico"
     )
 
     deploy_ffmpeg_dlls(DesktopSceneEngine_QtPlayer)

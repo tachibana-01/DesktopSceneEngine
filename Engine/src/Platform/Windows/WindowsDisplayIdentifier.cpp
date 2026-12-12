@@ -15,7 +15,7 @@ using DesktopSceneEngine::Platform::DisplayEnumerationStatus;
 using DesktopSceneEngine::Platform::DisplayIdentifyStatus;
 using DesktopSceneEngine::DisplayId;
 
-constexpr wchar_t OverlayClassName[] = L"DesktopSceneEngineDisplayIdentifier";
+constexpr wchar_t OverlayClassName[] = L"DSEFDisplayIdentifier";
 constexpr UINT_PTR OverlayTimerId = 1U;
 constexpr int OverlayBorderThickness = 8;
 constexpr BYTE OverlayOpacity = 144U;

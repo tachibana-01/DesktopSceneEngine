@@ -1,64 +1,41 @@
-# DesktopSceneEngine
+# DSEF
 
-DesktopSceneEngine is a Windows desktop scene player and editor. Use the Launcher to open a Session for a display, edit a project's playlists, preview images and video, and deploy the scene to the Windows desktop. Projects can also include background music.
+Double-click **build/bin/Release/DSEF.exe** to open the Launcher. Keep its adjacent DLLs, Qt plug-ins, translations and `launcher` folder together. This build uses Windows x64, the Microsoft Visual C++ x64 runtime and the Microsoft Edge WebView2 Runtime.
 
-The Launcher, Session editor and background music window use React and TypeScript in WebView2. The native C++20 player uses Direct3D 11 and DirectComposition for presentation and FFmpeg for media processing. Qt 6 handles application lifecycle and native services such as file dialogs and the system tray.
+## Using the windows
 
-## Download
+- Select a physical display in the Launcher. **Start workspace** creates its editing session. **Return to Main** brings the same session forward.
+- In Main, open the **File** menu to create, open or save a project. Choose a playlist to see its filmstrip. Use Left and Right to browse focused frames, or Home and End to reach either end. Double-click a frame to play it on the scene monitor. The current edit selection and playing item are independent.
+- Open **Media Properties** for the selected frame. It opens over Preview. Drag the title to move it or drag its lower-right corner to resize it. The panel names its editing target and keeps unapplied values when you change language. Select the Source field to copy the full path.
+- Use **Music** in Main to open the selected playlist’s separate music window. Playlist and item background music have independent queues, playback modes and gains. The source monitor shows session Output Mute. Both queue and track faders keep their authored values. Closing Music dismisses that editor.
+- **Deploy** puts the session’s output on its bound Windows desktop. **Undeploy** removes it. Launcher and Main support Hide to tray. The tray and Launcher can restore existing windows.
 
-Download `DesktopSceneEngine-win-x64.zip` from [GitHub Releases](https://github.com/tachibana-01/DesktopSceneEngine/releases). Extract the ZIP and run `DesktopSceneEngine_QtPlayer.exe` in the extracted `DesktopSceneEngine` folder. Keep the extracted files together.
+DSEF reads and writes the production DesktopSceneEngine project format, including its existing display ownership and media-path rules. Opening an existing project and using Save updates that file. Use Save As to keep a separate working copy.
 
-The published package targets Windows 11 x64, the environment used for release testing. Other Windows versions have not been validated. Install the [Microsoft Visual C++ v14 x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/) and [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download-section) if they are missing. The ZIP includes the required Qt and FFmpeg runtime libraries.
+## Rebuilding on this computer
 
-## Build on Windows
-
-The release build used Windows 11 x64. To build from source, use:
-
-- Visual Studio 2022 with **Desktop development with C++** and a Windows SDK. The release used SDK 10.0.26100.0. The project declares CMake 3.25 or newer.
-- Qt 6.10.1 for MSVC x64, including Widgets, Network, Linguist Tools and `windeployqt`. This is the version used to build and package the release.
-- Node.js 24.16.0 and npm 11.13.0, as specified in the [tooling lock](DesktopSceneEngineIII/dependency-lock.json). The restore script fetches and verifies the pinned WebView2 SDK 1.0.4258.31. The separate Evergreen Runtime is needed to run the built app.
-- A bootstrapped vcpkg checkout for FFmpeg and nlohmann/json. Use `x64-windows` and a revision that provides the FFmpeg 8 DLL ABI in both Debug and Release. The [vcpkg revision used for the release](https://github.com/microsoft/vcpkg/commit/c1d80d9cb071c3f4a98c67c1196b137cc5b72918) is a known starting point because the manifest does not pin a baseline.
-
-Run these commands from the repository root in PowerShell. Set `VCPKG_ROOT` to your vcpkg checkout and `CMAKE_PREFIX_PATH` to the Qt MSVC x64 installation prefix, for example the `6.10.1\msvc2022_64` directory.
+From PowerShell in this folder, run:
 
 ```powershell
-powershell -NoProfile -File DesktopSceneEngineIII/scripts/Restore-WebView2.ps1
-npm.cmd --prefix DesktopSceneEngineIII/Frontend ci
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
-  "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
-  "-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH" `
-  -DVCPKG_TARGET_TRIPLET=x64-windows -DBUILD_PLAYER=ON
-cmake --build build --config Release --target DesktopSceneEngine_QtPlayer
+.\Build-DSEF.ps1
+.\build\bin\Release\DSEF.exe
 ```
 
-### Run
-
-Start `build/bin/Release/DesktopSceneEngine_QtPlayer.exe` without arguments to open the Launcher. Select a display and choose **Get started** to create a Session, or **Open workspace** to return to the display's existing Session. The build stages the frontend package and native dependencies next to the executable.
-
-## Tests
-
-Enable `BUILD_TESTING=ON` and `BUILD_PLAYER=ON` in a separate build directory and run CTest. Default tests use generated media and small checked-in audio fixtures. See the [test instructions](tests/README.md) for optional external fixtures and native test requirements.
-
-```powershell
-npm.cmd --prefix DesktopSceneEngineIII/Frontend run typecheck
-```
-
-Some frontend DOM checks require Chrome, which can be located with `CHROME_PATH`. Use a dedicated browser and Vite server for DevTools checks that use ports 9227 and 5173. Some of these checks close or navigate tabs.
+The script builds the React/TypeScript interface, compiles the C++ application, and places the Windows runtime files next to the executable. The prepared tree contains the native dependencies, WebView2 SDK and frontend packages. The build uses CMake, Visual Studio 2022 x64 C++ tools, the Windows 10.0.26100 SDK, Node/npm, Qt 6.10.1 and vcpkg. Pass `-QtRoot` and `-VcpkgRoot` to the script if those local installations move.
 
 ## Source layout
 
-- `Engine/` implements media, rendering, audio, scene and persistence.
-- `Player/` implements the Windows application, Sessions, WebView2 hosts and platform integration.
-- `DesktopSceneEngineIII/Frontend/` contains the React application and frontend tests.
-- `Sandbox/` is a separate development executable.
-- `tests/` contains native test targets and fixtures.
+- `Engine` contains rendering, playback, audio execution and Windows desktop presentation.
+- `Player` owns documents, sessions, display binding, window and tray lifecycles, native resources, and the WebView2 bridges.
+- `Presentation/Frontend/src` contains the three production Fieldwork surfaces. They render native state and submit commands to the existing owners.
+- `fieldwork` contains the approved design reference. The executable loads its packaged production UI from its own `launcher` folder.
 
-See the [project JSON specification](docs/06_AUTHORED_PROJECT_JSON_V2.md) for the authored file format.
+DSEF has separate per-user preferences, WebView2 profiles, instance admission and activation endpoints. Its media cache is local to its application directory.
 
-## Distribution
+## First-port checks and limits
 
-Use the [Windows staging script](tools/Stage-WindowsRelease.ps1) to prepare a new distribution directory from the Release output before creating the ZIP. It requires PowerShell 7, `dumpbin`, the matching Qt source archives and the corresponding vcpkg build inputs. The [distribution notices](tools/windows-release/THIRD_PARTY_NOTICES.md) describe the prerequisites and third-party licenses, sources and build materials included in the package.
+Live checks used a disposable project with video, a still image and three WAV files. The Launcher identified an attached monitor and restored a hidden window. Main created a separate project with Save As, handled Cancel and Discard on dirty close, opened and saved the media project, edited one frame while another remained on air, sought within paused video, applied output mute and gain, changed a View setting, and created and removed a Windows desktop presentation target at the monitor’s physical bounds. Music changed current tracks, applied gains for both scopes and imported, reordered and removed a WAV through the native picker. These checks used the same bridges and application owners as ordinary interaction.
 
-## License
+Still thumbnails follow the Engine’s Windows Imaging Component decoder. Video cards extract a poster from the source with the bundled video decoder as they approach the visible filmstrip. A media icon identifies items for which a poster is unavailable. Posters honor rotation and pixel aspect metadata. Preview uses the coded frame and the project’s framing settings, so rotated or anamorphic footage can appear differently there.
 
-DesktopSceneEngine source is distributed under the [MIT License](LICENSE). Third-party components retain their own licenses.
+The Launcher identifies workspaces by display. Showing a project title there remains a possible future improvement.

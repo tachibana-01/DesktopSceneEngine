@@ -4,6 +4,7 @@
 #include "LauncherSessionsProjection.h"
 #include "ProductWebViewChrome.h"
 #include "SessionCompositionInput.h"
+#include "SessionWebViewProfile.h"
 
 #include <QCloseEvent>
 #include <QCoreApplication>
@@ -78,6 +79,8 @@ struct WebViewLauncherHost::State : std::enable_shared_from_this<State>
     std::function<QJsonObject(const QUuid&, const QUuid&)> openSession;
     LauncherLanguage* language = nullptr; // Coordinator owner outlives every host.
     ComPtr<ICoreWebView2Environment> environment;
+    ComPtr<ICoreWebView2CompositionController> preparedSessionBrowser;
+    bool preparingSessionBrowser = false;
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2CompositionController> composition;
     std::unique_ptr<OpaqueWebViewVisual> compositionVisual;
@@ -164,6 +167,13 @@ struct WebViewLauncherHost::State : std::enable_shared_from_this<State>
     {
         if (!active() || json.size() > 16 * 1024) return false;
         const auto object = QJsonDocument::fromJson(json).object();
+        if (object.value("kind") == QJsonValue{"prepare-window"})
+        {
+            if (productReport == ProductPresentationStage::Ready && source == page.document() && object.size() == 3
+                && object.value("generation") == QJsonValue{page.generation()} && object.value("role") == QJsonValue{"session"})
+                prepareSessionBrowser();
+            return true;
+        }
         if (object.value("kind") != QJsonValue{"shell-presentation"}) return false;
         // The four permitted fields have scalar values containing no colons.
         // Counting separators also rejects duplicate keys collapsed by QJsonObject.
@@ -180,6 +190,43 @@ struct WebViewLauncherHost::State : std::enable_shared_from_this<State>
             showProductIfReady();
         }
         return true;
+    }
+
+    void prepareSessionBrowser()
+    {
+        if (preparingSessionBrowser || preparedSessionBrowser) return;
+        const auto directory = sessionWebViewProfile();
+        if (!QDir{}.mkpath(directory)) return;
+        // Main is a separate process. Its normal factory call can reuse the
+        // browser for this profile without launching a Session on hover.
+        preparingSessionBrowser = true;
+        const auto status = CreateCoreWebView2EnvironmentWithOptions(nullptr,
+            reinterpret_cast<LPCWSTR>(directory.utf16()), nullptr,
+            Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
+                [weak = weak_from_this()](HRESULT hr, ICoreWebView2Environment* value) -> HRESULT {
+                    if (const auto state = weak.lock(); state && state->active())
+                    {
+                        if (FAILED(hr) || !value || !prepareProductController(value, state->controllerParent()->winId(),
+                            [weak](ICoreWebView2CompositionController* blank) {
+                                const auto current = weak.lock();
+                                if (!current || !current->active()) { closeProductCompositionController(blank); return; }
+                                current->preparingSessionBrowser = false;
+                                if (!blank) return;
+                                current->preparedSessionBrowser = blank;
+                                QTimer::singleShot(std::chrono::seconds(8), current->owner.data(), [weak] {
+                                    if (const auto host = weak.lock()) host->releaseSessionBrowser();
+                                });
+                            })) state->preparingSessionBrowser = false;
+                    }
+                    return S_OK;
+                }).Get());
+        if (FAILED(status)) preparingSessionBrowser = false;
+    }
+
+    void releaseSessionBrowser()
+    {
+        closeProductCompositionController(preparedSessionBrowser.Get());
+        preparedSessionBrowser.Reset();
     }
 
     bool readyForHide() const
@@ -225,8 +272,8 @@ struct WebViewLauncherHost::State : std::enable_shared_from_this<State>
     {
         if (closed || !owner || !language) return;
         const bool chinese = language->current().effective == UiLanguage::SimplifiedChinese;
-        owner->setWindowTitle(chinese ? QStringLiteral("DesktopSceneEngine — 启动器")
-            : QStringLiteral("DesktopSceneEngine — Launcher"));
+        owner->setWindowTitle(chinese ? QStringLiteral("启动器 — DSEF")
+            : QStringLiteral("Launcher — DSEF"));
         if (statusLabel)
             statusLabel->setText(failed
                 ? (chinese ? QStringLiteral("启动器加载失败。请关闭并重新打开启动器。")
@@ -713,6 +760,7 @@ struct WebViewLauncherHost::State : std::enable_shared_from_this<State>
         composition.Reset();
         web.Reset();
         controller.Reset();
+        releaseSessionBrowser();
         environment.Reset();
         qInfo() << "[LauncherHost] retired";
     }

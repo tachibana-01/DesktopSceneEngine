@@ -327,7 +327,7 @@ DesktopPresentationHostStatus DesktopPresentationHost::createResolved(const Crea
         || std::int64_t(mapped.bottom) - mapped.top != placement->height) return DesktopPresentationHostStatus::NativeFailure;
 
     auto candidate = std::make_unique<Impl>();
-    candidate->className = L"DesktopSceneEngineDesktopPresentation_"
+    candidate->className = L"DSEFDesktopPresentation_"
         + std::to_wstring(reinterpret_cast<std::uintptr_t>(candidate.get()));
     if (inputs.trace) inputs.trace->className = candidate->className;
     WNDCLASSW type{};

@@ -1,0 +1,45 @@
+[data-product-chrome] { background: var(--background); }
+.product-caption-controls { display: flex; flex: none; align-items: center; }
+[data-chrome-active="false"] .product-caption-controls .window-control { color: var(--text-muted); }
+.product-caption-controls .window-control[data-chrome-hovered="true"] {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.product-caption-controls .window-control[data-chrome-pressed="true"] { background: #292e36; }
+.product-caption-controls .window-control--close[data-chrome-hovered="true"] {
+  background: #642c28;
+  color: #ffe8e4;
+}
+.product-caption-controls .window-control--close[data-chrome-pressed="true"] { background: #7a352e; }
+
+.production-launcher [data-product-chrome] {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.production-launcher-title, .session-entry-title, .bgm-chrome-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.production-launcher-title { margin-right: 10px; }
+
+.title-bar[data-product-chrome] {
+  height: 43px; min-height: 43px; align-items: center; gap: 12px;
+  padding: 0 5px 0 17px; background: #eeeadf; color: #302d27;
+  border-bottom: 1px solid #c5beae;
+}
+.fieldwork-brand { flex: none; display: inline-flex; align-items: center; gap: 8px; font: 700 13px/1 "Segoe UI",sans-serif; letter-spacing: .075em; }
+.fieldwork-brand img { width: 23px; height: 23px; }
+.title-bar[data-product-chrome] .title-bar-space { flex: 1 1 auto; min-width: 12px; align-self: stretch; }
+[data-product-chrome] .product-caption-controls { gap: 0; }
+[data-product-chrome] .product-caption-controls .window-control {
+  width: 35px; height: 32px; border: 0; border-radius: 2px; color: #403d34; background: transparent;
+}
+[data-product-chrome] .product-caption-controls .window-control:is(:hover,[data-chrome-hovered="true"]) { background:#dfd9ca; color:#29271f; }
+[data-product-chrome] .product-caption-controls .window-control--close:is(:hover,[data-chrome-hovered="true"]) { background:#aa3a25; color:#fff9e9; }
+[data-product-chrome] .product-caption-controls .window-control--hide svg { stroke-width:1.55; }
+[data-product-chrome] .control-tooltip { color:#fff9e9; background:#34372d; border-color:#34372d; }

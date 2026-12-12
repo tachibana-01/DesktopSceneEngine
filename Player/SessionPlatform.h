@@ -29,8 +29,7 @@ enum class SessionViewChange
     DocumentTitle, CanvasAspect, Library, PlaylistList, ItemList, Inspector,
     Status, ActivePlaybackVolume, BoundDisplay, DesktopDeployment, BgmPlayback,
     ReadSnapshot, ScalarReadSnapshot, RuntimePlayback, RuntimeSample, AudioEffects, CancelTimelineDrag,
-    InvalidateTimeline, InvalidateTimelinePreload, ReconcileTimelinePreload,
-    ReconcileTimelineSource, CancelRuntimeHover, DiscardAudioDrafts,
+    InvalidateTimeline, InvalidateTimelinePreload, CancelRuntimeHover, DiscardAudioDrafts,
     DiscardDocumentDrafts, DiscardSessionDrafts
 };
 enum class SessionDesktopAttempt { Ready, TransientlyUnavailable, Failed };
@@ -98,7 +97,7 @@ public:
     virtual void applySessionLanguage(UiLanguage, LanguageApplied complete) { complete(std::nullopt); }
     virtual void showSessionNotice(SessionNotice kind, const QString& title, const QString& message) = 0;
     virtual void sessionViewChanged(SessionViewChange change, bool immediate = false) = 0;
-    virtual void acknowledgeSessionRevision(std::uint64_t before, bool playlistMaster) = 0;
+    virtual void acknowledgeSessionRevision(std::uint64_t before) = 0;
     virtual void refreshSessionBgmWindow(PlaylistId playlist) = 0;
     virtual void closeSessionBgmWindow(PlaylistId playlist) = 0;
     virtual void closeAllSessionBgmWindows() = 0;

@@ -14,7 +14,6 @@
 #include <QJsonObject>
 #include <QTimer>
 #include <array>
-#include <chrono>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -339,7 +338,6 @@ private:
     void cancelTimelineDrag();
     void invalidateTimelineHoverPreview();
     void invalidateTimelinePreviewPreloadTarget();
-    void reconcileTimelinePreviewPreloadTarget();
     void cancelRuntimeHover();
     void updateBoundDisplayUi();
     void updateDesktopDeploymentButton();
@@ -422,8 +420,6 @@ private:
     QTimer audioEffectsPollTimer_;
     QTimer tickTimer_;
     QTimer desktopReconciliationContinuationTimer_;
-    std::chrono::steady_clock::time_point previousTick_{};
-    float statusElapsed_ = 0.0F;
     // Private deterministic native seams; no presentation owns these values.
     std::function<std::optional<std::filesystem::path>(bool)> documentPickerForTesting_;
     std::function<QStringList()> mediaPickerForTesting_;

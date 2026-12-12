@@ -5,6 +5,8 @@
 #include <wincodec.h>
 #include <wrl/client.h>
 
+#include <algorithm>
+#include <cstdint>
 #include <limits>
 #include <new>
 #include <utility>
@@ -54,7 +56,7 @@ MediaType ImageResource::type() const noexcept
     return MediaType::Image;
 }
 
-bool ImageResource::loadFromFile(const std::filesystem::path& path)
+bool ImageResource::loadFromFile(const std::filesystem::path& path, unsigned maxEdge)
 {
     pixels_.clear();
     width_ = 0;
@@ -108,10 +110,34 @@ bool ImageResource::loadFromFile(const std::filesystem::path& path)
             return false;
         }
 
+        constexpr UINT channels = 4;
+        // The same source must be representable as engine RGBA, even when the
+        // caller requests only a reduced copy for a filmstrip.
+        if (static_cast<std::uint64_t>(sourceWidth) * sourceHeight * channels > (std::numeric_limits<UINT>::max)())
+            return false;
+
+        UINT width = sourceWidth, height = sourceHeight;
+        IWICBitmapSource* pixels = frame.Get();
+        ComPtr<IWICBitmapScaler> scaler;
+        const auto longEdge = (std::max)(width, height);
+        if (maxEdge && maxEdge < longEdge)
+        {
+            const auto fit = [longEdge, maxEdge](UINT dimension) {
+                const auto rounded = (static_cast<std::uint64_t>(dimension) * maxEdge + longEdge / 2) / longEdge;
+                return (std::max)(1u, static_cast<UINT>(rounded));
+            };
+            width = fit(width);
+            height = fit(height);
+            if (FAILED(factory->CreateBitmapScaler(&scaler))
+                || FAILED(scaler->Initialize(pixels, width, height, WICBitmapInterpolationModeFant)))
+                return false;
+            pixels = scaler.Get();
+        }
+
         ComPtr<IWICFormatConverter> converter{};
         if (FAILED(factory->CreateFormatConverter(&converter))
             || FAILED(converter->Initialize(
-                frame.Get(),
+                pixels,
                 GUID_WICPixelFormat32bppRGBA,
                 WICBitmapDitherTypeNone,
                 nullptr,
@@ -121,27 +147,9 @@ bool ImageResource::loadFromFile(const std::filesystem::path& path)
             return false;
         }
 
-        constexpr std::size_t channels = 4;
-        const std::size_t pixelCount =
-            static_cast<std::size_t>(sourceWidth)
-            * static_cast<std::size_t>(sourceHeight);
-        if (pixelCount > (std::numeric_limits<std::size_t>::max)() / channels)
-        {
-            return false;
-        }
-
-        const std::size_t decodedSize = pixelCount * channels;
-        const std::size_t strideSize =
-            static_cast<std::size_t>(sourceWidth) * channels;
-        if (strideSize > (std::numeric_limits<UINT>::max)()
-            || decodedSize > (std::numeric_limits<UINT>::max)())
-        {
-            return false;
-        }
-
-        std::vector<unsigned char> decodedPixels(decodedSize);
-        const UINT stride = static_cast<UINT>(strideSize);
-        const UINT bufferSize = static_cast<UINT>(decodedSize);
+        const UINT stride = width * channels;
+        const UINT bufferSize = stride * height;
+        std::vector<unsigned char> decodedPixels(bufferSize);
         if (FAILED(converter->CopyPixels(
             nullptr,
             stride,
@@ -152,10 +160,10 @@ bool ImageResource::loadFromFile(const std::filesystem::path& path)
         }
 
         pixels_ = std::move(decodedPixels);
-        width_ = static_cast<int>(sourceWidth);
-        height_ = static_cast<int>(sourceHeight);
+        width_ = static_cast<int>(width);
+        height_ = static_cast<int>(height);
         channels_ = static_cast<int>(channels);
-        rowStride_ = strideSize;
+        rowStride_ = stride;
         return true;
     }
     catch (const std::bad_alloc&)

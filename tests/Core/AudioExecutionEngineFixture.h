@@ -81,6 +81,10 @@ class AudioCaptureDevice final : public Audio::AudioExecutionTestDevice
 {
 public:
     static constexpr std::size_t CaptureFrames = 262144;
+    // A test grant opens exactly that many frames in a 40 ms render buffer.
+    // A larger simulated buffer would count withheld credits as queued audio
+    // beyond the four-period render horizon and starve even a one-frame grant.
+    static constexpr std::size_t DeviceBufferFrames = 1920;
     AudioCaptureDevice() : capture_(CaptureFrames * 2) {}
     bool open() noexcept override
     {
@@ -120,7 +124,7 @@ public:
         if (result == Audio::AudioDeviceMuteResult::Applied) muted.store(value);
         return result;
     }
-    std::size_t bufferFrames() const noexcept override { return 4800; }
+    std::size_t bufferFrames() const noexcept override { return DeviceBufferFrames; }
     std::uint64_t queuedFrames() const noexcept override { return 0; }
     std::uint64_t underflowCount() const noexcept override { return 0; }
     std::uint64_t endpointGeneration() const noexcept override { return endpoint.load(); }
@@ -132,7 +136,7 @@ public:
         { lastFaultTime.store(Audio::audioMonotonicNow()); return {0, fault}; }
         if (!opened.load() || !configured.load()) return {0, Audio::AudioBlockStatus::NotInitialized};
         if (paused.load()) return {0, Audio::AudioBlockStatus::Paused};
-        return {static_cast<std::size_t>((std::min)(credits.load(), std::uint64_t{4800})), Audio::AudioBlockStatus::Success};
+        return {static_cast<std::size_t>((std::min)(credits.load(), std::uint64_t{DeviceBufferFrames})), Audio::AudioBlockStatus::Success};
     }
     Audio::AudioBlockStatus writeFrames(std::span<const std::int16_t> samples) noexcept override
     {

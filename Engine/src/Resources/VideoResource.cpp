@@ -1216,8 +1216,8 @@ bool VideoResource::frameAt(float time) noexcept
                     impl_->pixelFormat);
             }
 
-            if (frameTimestamp != AV_NOPTS_VALUE
-                && frameTimestamp < targetTimestamp)
+            if (frameTimestamp != AV_NOPTS_VALUE && frameTimestamp < targetTimestamp
+                && !(requiresSeek && impl_->activeDecodeOptions.firstFrameAfterSeek))
             {
                 av_frame_unref(impl_->decodedFrame.get());
                 continue;
@@ -1400,6 +1400,21 @@ std::uint64_t VideoResource::cancellationCheckCount() const noexcept
 float VideoResource::duration() const noexcept
 {
     return impl_ ? impl_->mediaDuration : 0.0F;
+}
+
+VideoDisplayTransform VideoResource::displayTransform() const noexcept
+{
+    if (!impl_ || !impl_->format) return {};
+    auto* stream = impl_->format->streams[impl_->videoStreamIndex];
+    const auto aspect = av_guess_sample_aspect_ratio(impl_->format.get(), stream, nullptr);
+    const double pixelWidth = aspect.num > 0 && aspect.den > 0 ? av_q2d(aspect) : 1.0;
+    const auto* params = stream->codecpar;
+    const auto* data = av_packet_side_data_get(params->coded_side_data, params->nb_coded_side_data,
+        AV_PKT_DATA_DISPLAYMATRIX);
+    if (!data || data->size < 9 * sizeof(std::int32_t)) return {pixelWidth, 0.0, 0.0, 1.0};
+    const auto* matrix = reinterpret_cast<const std::int32_t*>(data->data);
+    constexpr double unit = 65536.0; // FFmpeg display matrix coefficients use 16.16 fixed point.
+    return {pixelWidth * matrix[0] / unit, pixelWidth * matrix[1] / unit, matrix[3] / unit, matrix[4] / unit};
 }
 
 }

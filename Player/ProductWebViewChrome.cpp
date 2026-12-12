@@ -156,6 +156,27 @@ void closeProductCompositionController(ICoreWebView2CompositionController* value
     if (value && SUCCEEDED(value->QueryInterface(IID_PPV_ARGS(&controller)))) controller->Close();
 }
 
+bool prepareProductController(ICoreWebView2Environment* environment, WId parent,
+    std::function<void(ICoreWebView2CompositionController*)> ready)
+{
+    ComPtr<ICoreWebView2Environment3> env3;
+    if (FAILED(environment->QueryInterface(IID_PPV_ARGS(&env3)))) return false;
+    const auto status = env3->CreateCoreWebView2CompositionController(reinterpret_cast<HWND>(parent),
+        Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler>(
+            [ready = std::move(ready)](HRESULT result, ICoreWebView2CompositionController* value) -> HRESULT {
+                ComPtr<ICoreWebView2Controller> hidden;
+                if (SUCCEEDED(result) && value && SUCCEEDED(value->QueryInterface(IID_PPV_ARGS(&hidden)))
+                    && SUCCEEDED(hidden->put_IsVisible(FALSE))) ready(value);
+                else
+                {
+                    closeProductCompositionController(value);
+                    ready(nullptr);
+                }
+                return S_OK;
+            }).Get());
+    return SUCCEEDED(status);
+}
+
 struct ProductWebViewChrome::State : std::enable_shared_from_this<State>
 {
     QPointer<ProductWindowHost> frame;

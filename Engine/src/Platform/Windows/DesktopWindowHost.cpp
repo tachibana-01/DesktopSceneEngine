@@ -330,7 +330,7 @@ void DesktopWindowHost::initialize()
 
     impl_ = std::make_unique<Impl>();
     impl_->instance = GetModuleHandleW(nullptr);
-    impl_->className = L"DesktopSceneEngineWindow_"
+    impl_->className = L"DSEFWindow_"
         + std::to_wstring(reinterpret_cast<std::uintptr_t>(impl_.get()));
 
     WNDCLASSW windowClass{};

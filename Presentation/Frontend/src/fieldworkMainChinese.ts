@@ -1,0 +1,18 @@
+export const fieldworkMainChinese: Record<string,string> = {
+  'Preview':'预览',
+  'Resize playlist index':'调整播放列表栏宽度', 'Opening workspace…':'正在打开工作区…', 'Workspace unavailable':'工作区不可用', 'Main Window':'主窗口', 'Untitled project':'未命名工程', 'Project':'工程', 'Display':'显示器', 'Saved':'已保存',
+  'New document':'新建文档', 'playlist':'个播放列表', 'playlists':'个播放列表', 'media item':'项媒体', 'media items':'项媒体', 'File':'文件', 'View':'视图', 'Music':'音乐',
+  'Deploy':'部署', 'Playlists and properties':'播放列表与属性', 'Playlists':'播放列表', 'Inspector':'检查器',
+  'Commands for playlist':'播放列表命令', 'Commands for item':'媒体命令', 'No playlists':'暂无播放列表',
+  'Media':'媒体', 'Duration':'时长', 'Canvas fit':'画布适配', 'Sequence':'序列', 'Length':'总时长', 'Media gain':'媒体增益',
+  'Playlist volume':'播放列表音量', 'Mute playlist':'静音播放列表', 'Restore playlist volume':'恢复播放列表音量',
+  'Edit properties':'编辑属性', 'Select a media frame to inspect its settings.':'选择媒体以查看其设置。',
+  'Create a playlist to begin.':'创建播放列表以开始。', 'Add images or videos to this playlist.':'将图像或视频添加到此播放列表。',
+  'Select a playlist to see its media.':'选择播放列表以查看媒体。', 'Create your first playlist to add media.':'先创建播放列表，然后添加媒体。',
+  'Deployed':'已部署', 'Cleanup required':'需要清理', 'Preview only':'仅预览', 'Identify':'识别',
+  'Cover Entire Desktop Background':'覆盖整个桌面背景', 'Reveal Wallpaper in Uncovered Areas':'在未覆盖的区域显示壁纸',
+  'Media properties':'媒体属性', 'Playlist properties':'播放列表属性', 'Done':'完成', 'Preview monitor':'预览监视器',
+  'Exit focus view':'退出专注视图', 'Focus preview':'专注预览', 'No active media':'暂无活动媒体',
+  'Play a media item to preview it here.':'播放媒体即可在此预览。', 'Frame':'画面', 'Idle':'空闲', 'Stopped':'已停止',
+  'Unmute output':'取消输出静音', 'Mute output':'输出静音', 'Project sequence policy':'工程播放顺序', 'Playlist Item sequence policy':'媒体播放顺序',
+};

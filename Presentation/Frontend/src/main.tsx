@@ -1,0 +1,29 @@
+import { createRoot } from 'react-dom/client';
+import './spike.css';
+import { launcherEntryMode } from './ProductionLauncherFacade.ts';
+import { isModelCSessionPage } from './sessionComposition.ts';
+import './sessionComposition.css';
+
+const rootElement = document.getElementById('root');
+if (rootElement === null) throw new Error('The application root element is missing.');
+const mode = launcherEntryMode(window.location.search, false);
+const view = new URLSearchParams(window.location.search).get('view');
+// Set before the first React paint. A URL flag alone cannot make a prototype,
+// Launcher, or nonnative Session transparent.
+if(isModelCSessionPage(window.location.search))document.documentElement.dataset.sessionComposition='model-c-production';
+else delete document.documentElement.dataset.sessionComposition;
+document.title = 'DSEF — ' + (view === 'background-music' ? 'Music' : view === 'session' ? 'Main Window' : 'Launcher');
+async function loadSurface() {
+  if (mode === 'production' && view === 'background-music') {
+    const {ProductionBackgroundMusicShell} = await import('./ProductionBackgroundMusicShell');
+    return <ProductionBackgroundMusicShell />;
+  }
+  if (mode === 'production' && view === 'session') {
+    const {ProductionSessionShell} = await import('./ProductionSessionShell');
+    return <ProductionSessionShell />;
+  }
+  const {LauncherEntryFailure, ProductionLauncherShell} = await import('./ProductionLauncherShell');
+  return mode === 'production' ? <ProductionLauncherShell /> : <LauncherEntryFailure />;
+}
+const root = createRoot(rootElement);
+void loadSurface().then(surface => root.render(surface));

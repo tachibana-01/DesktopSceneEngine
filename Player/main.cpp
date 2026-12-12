@@ -37,12 +37,14 @@ int showStartupFailure(QApplication& application,
 int main(int argc, char* argv[])
 {
     QApplication application(argc, argv);
-    application.setWindowIcon(QIcon(QStringLiteral(":/icons/DesktopSceneEngine.ico")));
+    application.setApplicationName(QStringLiteral("DSEF"));
+    application.setApplicationDisplayName(QStringLiteral("DSEF"));
+    application.setWindowIcon(QIcon(QStringLiteral(":/icons/DSEF.ico")));
 
     QSettings settings{
         QSettings::NativeFormat,
         QSettings::UserScope,
-        QStringLiteral("DesktopSceneEngine"),
+        QStringLiteral("DSEF"),
         QStringLiteral("Player")};
     DesktopSceneEngine::Player::ApplicationPreferencesStore preferencesStore{settings};
     DesktopSceneEngine::Player::ApplicationPreferences preferences = preferencesStore.load();
@@ -181,7 +183,7 @@ int main(int argc, char* argv[])
         });
         control.start(displaySessionMode.displayId, preferences, [] {
             return std::make_unique<QSettings>(QSettings::NativeFormat, QSettings::UserScope,
-                QStringLiteral("DesktopSceneEngine"), QStringLiteral("Player"));
+                QStringLiteral("DSEF"), QStringLiteral("Player"));
         }, [&, guard = QPointer<ModelCSessionWindow>{&window}](bool ready) {
             (void)relay.post([&, guard, ready] {
                 if (!guard) return;
@@ -205,7 +207,7 @@ int main(int argc, char* argv[])
                 join.start(window);
             });
         }, window.platformFactory());
-        window.show();
+        window.showForStartup();
         const int result = application.exec();
         window.releasePresentation();
         control.stop();
@@ -216,7 +218,7 @@ int main(int argc, char* argv[])
     {
         std::cerr << "[SessionControl] Model C startup failed: " << error.what() << '\n';
         const int result = showStartupFailure(application, ProductWindowRole::Session,
-            QStringLiteral("DesktopSceneEngine"),
+            QStringLiteral("DSEF"),
             QCoreApplication::translate("ApplicationBootstrap", "The production Session presentation could not start."));
         activation.beginShutdown();
         return result;

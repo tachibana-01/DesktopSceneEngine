@@ -64,7 +64,7 @@ int main(int argc, char** argv)
             });
         }, window.platformFactory());
 
-        window.show();
+        window.showForStartup();
         if (!waitFor([&] { return (controlStarted && !controlSucceeded)
                 || window.productFrameFailed() || window.isProductPresentationAvailable(); })
             || !controlSucceeded || window.productFrameFailed() || !window.isVisible()

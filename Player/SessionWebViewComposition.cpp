@@ -98,7 +98,10 @@ struct SessionWebViewComposition::State
     }
     HRESULT geometry(const QRect& value, const CompositionContentLease& lease, bool open) noexcept
     {
-        HRESULT hr = previewClip->SetOffsetX(float(value.x()));
+        // The dark backing belongs to a positioned Preview. Until its first
+        // accepted rectangle the native paper can show through the WebView.
+        HRESULT hr = matte->SetContent(open ? matteSurface.Get() : nullptr);
+        if (SUCCEEDED(hr)) hr = previewClip->SetOffsetX(float(value.x()));
         if (SUCCEEDED(hr)) hr = previewClip->SetOffsetY(float(value.y()));
         if (SUCCEEDED(hr)) hr = previewClip->SetClip(D2D_RECT_F{0, 0, open ? float(value.width()) : 0,
             open ? float(value.height()) : 0});
@@ -116,6 +119,7 @@ struct SessionWebViewComposition::State
         if (closed) return;
         if (GetCurrentThreadId() != thread) { error(RPC_E_WRONG_THREAD, "retire-preview-thread"); return; }
         HRESULT hr = previewClip->SetClip(D2D_RECT_F{0, 0, 0, 0});
+        if (SUCCEEDED(hr)) hr = matte->SetContent(nullptr);
         if (SUCCEEDED(hr)) hr = composition->Commit();
         error(hr, "retire-preview-clip-or-commit");
         if (FAILED(hr)) healthy = false;
@@ -199,12 +203,12 @@ struct SessionWebViewComposition::State
         if (SUCCEEDED(hr)) hr = end;
         if (FAILED(hr)) return hr;
         const QRect oldRect = matteRect;
-        hr = matte->SetContent(surface.Get());
+        hr = matte->SetContent(hasAccepted ? surface.Get() : nullptr);
         if (SUCCEEDED(hr)) hr = backingGeometry();
         if (SUCCEEDED(hr)) hr = composition->Commit();
         if (FAILED(hr))
         {
-            const HRESULT restore = matte->SetContent(matteSurface.Get()); error(restore, "backing-rollback-content");
+            const HRESULT restore = matte->SetContent(hasAccepted ? matteSurface.Get() : nullptr); error(restore, "backing-rollback-content");
             const HRESULT transform = backingGeometry(oldRect); error(transform, "backing-rollback-transform");
             const HRESULT commit = composition->Commit(); error(commit, "backing-rollback-commit");
             if (FAILED(restore) || FAILED(transform) || FAILED(commit)) { ++rollbackFailures; healthy = false; }

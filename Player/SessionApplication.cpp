@@ -338,7 +338,6 @@ void SessionApplication::closeAllBackgroundMusicWindows()
 void SessionApplication::cancelTimelineDrag() { view(SessionViewChange::CancelTimelineDrag); }
 void SessionApplication::invalidateTimelineHoverPreview() { view(SessionViewChange::InvalidateTimeline); }
 void SessionApplication::invalidateTimelinePreviewPreloadTarget() { view(SessionViewChange::InvalidateTimelinePreload); }
-void SessionApplication::reconcileTimelinePreviewPreloadTarget() { view(SessionViewChange::ReconcileTimelinePreload); }
 void SessionApplication::cancelRuntimeHover() { view(SessionViewChange::CancelRuntimeHover); }
 void SessionApplication::updateBoundDisplayUi() { view(SessionViewChange::BoundDisplay); }
 void SessionApplication::updateDesktopDeploymentButton() { view(SessionViewChange::DesktopDeployment); }
@@ -355,7 +354,6 @@ bool SessionApplication::initializeEngine()
     engineInitialized_ = true;
     updateEffectiveOutputVolume();
     updateBoundDisplayUi();
-    previousTick_ = std::chrono::steady_clock::now();
     tickTimer_.start(16);
     if (desktopDeploymentDesired_) requestDesktopPresentationReconciliation();
     refreshStatus();
@@ -371,7 +369,6 @@ bool SessionApplication::initializeAutonomousRuntime(void* controlWakeEvent)
     autonomousRuntime_ = true;
     engineInitialized_ = true;
     updateEffectiveOutputVolume();
-    previousTick_ = std::chrono::steady_clock::now();
     tickTimer_.setTimerType(Qt::PreciseTimer);
     tickTimer_.start(16);
     schedulePreferenceResourceWork();
@@ -437,16 +434,13 @@ void SessionApplication::onTick()
 {
     requireExecutor();
     pollNativeAudioEffects();
-    // The Host checks its delivery deadline before reading the clock. Ordinary
-    // discontinuity/BGM reconciliation remains at status/explicit hooks.
+    // One sampled projection covers the clock, timeline and both BGM scopes.
+    // Edits, binding changes and audio receipts still publish immediately.
     view(SessionViewChange::RuntimeSample);
     if (!engineInitialized_ || closing()) return;
     const bool inlineRendering = !autonomousRuntime_ && platform_ && !desktopReplacementInProgress_
         && platform_->sessionRuntimePresentationReady();
     if (!autonomousRuntime_ && !inlineRendering) return;
-    const auto now = std::chrono::steady_clock::now();
-    const float delta = (std::min)(std::chrono::duration<float>(now - previousTick_).count(), 0.1F);
-    previousTick_ = now;
     engine_.update();
     if (autonomousMediaPreparation_)
     {
@@ -463,13 +457,10 @@ void SessionApplication::onTick()
             (void)finishNativeAudioEffect(*effect, consumed);
         }
     synchronizeActivePlaybackItem();
-    synchronizeBackgroundMusicPlaybackDisplay();
     if (inlineRendering)
         platform_->renderSession(engine_, workspaceModel_.desktopCanvas().aspectRatio, currentCanvasOutsideMode_);
     else
         publishDetachedFrame();
-    statusElapsed_ += delta;
-    if (statusElapsed_ >= 0.1F) { statusElapsed_ = 0.0F; refreshStatus(); }
 }
 
 std::optional<SessionApplication::AudioEffectToken> SessionApplication::beginNativeAudioEffect(
@@ -1467,7 +1458,7 @@ AuthoredResult SessionApplication::executeAuthoredOperation(const AuthoredReques
                 result.runtime = RuntimeOutcome::Synchronized;
             }
         }
-        if (platform_) platform_->acknowledgeSessionRevision(before, true);
+        if (platform_) platform_->acknowledgeSessionRevision(before);
         break;
     case AuthoredAction::RenameItem:
         accepted = workspaceModel_.renameItem(*request.itemId, request.alias);
@@ -1996,10 +1987,7 @@ SessionApplication::PlaybackSequence::Collections SessionApplication::playbackSe
     for (const DesktopSceneEngine::Player::WorkspacePlaylist& playlist
          : workspaceModel_.playlists())
     {
-        if (!workspaceModel_.isPlaylistPlayable(playlist.id))
-        {
-            continue;
-        }
+        if (!playlist.enabled) continue;
 
         PlaybackSequence::PlaylistItems items{};
         items.playlistId = playlist.id;
@@ -2007,12 +1995,13 @@ SessionApplication::PlaybackSequence::Collections SessionApplication::playbackSe
         items.itemIds.reserve(static_cast<std::size_t>(playlist.items.size()));
         for (const DesktopSceneEngine::Player::WorkspaceItem& item : playlist.items)
         {
-            if (workspaceModel_.isItemPlayable(playlist.id, item.id))
+            if (item.enabled)
             {
                 items.itemIds.push_back(item.id);
             }
         }
 
+        if (items.itemIds.empty()) continue;
         collections.playlistIds.push_back(playlist.id);
         collections.itemsByPlaylist.push_back(std::move(items));
     }
@@ -2657,17 +2646,7 @@ void SessionApplication::stopActivePlayback() noexcept
 
 void SessionApplication::synchronizeActivePlaybackItem()
 {
-    if (!activePlaybackProjection_.has_value())
-    {
-        invalidateTimelineHoverPreview();
-        invalidateTimelinePreviewPreloadTarget();
-        return;
-    }
-
-    view(SessionViewChange::ReconcileTimelineSource);
-
-    reconcileTimelinePreviewPreloadTarget();
-
+    if (!activePlaybackProjection_) return;
     const auto itemId = activePlaybackProjection_->itemForSceneIndex(
         engine_.activeSceneIndex());
     if (!itemId.has_value() || workspaceModel_.activeItemId() == itemId)
@@ -3422,7 +3401,7 @@ AuthoredResult SessionApplication::executeBgmMutation(const DesktopSceneEngine::
     const bool scalar = request.action == BgmAuthoredAction::SetQueueVolume || request.action == BgmAuthoredAction::SetTrackVolume;
     if (scalar)
     {
-        if (platform_) platform_->acknowledgeSessionRevision(before, false);
+        if (platform_) platform_->acknowledgeSessionRevision(before);
         view(SessionViewChange::ScalarReadSnapshot);
     }
     else publishReadOnlyInvalidation();

@@ -19,20 +19,13 @@ public:
     [[nodiscard]] const QUuid& sessionIncarnation() const { return incarnation_; }
     [[nodiscard]] QJsonObject bgmEditorHeader(const QUuid& permit, PlaylistId playlist) const;
     [[nodiscard]] QJsonObject bgmEditorSnapshot(const QUuid& permit, PlaylistId playlist, std::optional<ItemId> item) const;
-    // Low-frequency invalidation using existing native status observation. The
-    // playback clock is deliberately excluded; B1 is not runtime streaming.
-    [[nodiscard]] bool pollChanged();
-    // A command read-back carries only this revision change. Leave every other
-    // signature field (and any already-unobserved mutation) for normal polling.
-    void acknowledgePlaylistMasterRevision(std::uint64_t before);
-    void acknowledgeScalarAuthoredRevision(std::uint64_t before);
+    // Editor invalidation facts. The continuously changing clock is excluded.
+    [[nodiscard]] QJsonObject signature() const;
 
 private:
     [[nodiscard]] QJsonObject desktopSnapshot() const;
     [[nodiscard]] QJsonObject mediaImportSnapshot() const;
-    [[nodiscard]] QJsonObject signature() const;
     const SessionApplication& owner_;
     const QUuid incarnation_;
-    QJsonObject observed_;
 };
 }

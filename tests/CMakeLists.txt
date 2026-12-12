@@ -26,7 +26,7 @@ find_package(
 include(${CMAKE_SOURCE_DIR}/Player/SessionApplication.cmake)
 
 if(WIN32 AND BUILD_PLAYER)
-    include(${CMAKE_SOURCE_DIR}/DesktopSceneEngineIII/cmake/WebView2.cmake)
+    include(${CMAKE_SOURCE_DIR}/Presentation/cmake/WebView2.cmake)
 
     function(add_dse_product_test name)
         add_executable(DesktopSceneEngine_${name} Player/${name}.cpp)
@@ -51,6 +51,12 @@ if(WIN32 AND BUILD_PLAYER)
         add_dse_product_test(${name})
         add_test(NAME DesktopSceneEngine_${name} COMMAND DesktopSceneEngine_${name})
     endforeach()
+    add_dse_product_test(FieldworkStillThumbnailTest)
+    add_test(NAME DesktopSceneEngine_FieldworkStillThumbnailTest
+        COMMAND DesktopSceneEngine_FieldworkStillThumbnailTest "${CMAKE_CURRENT_SOURCE_DIR}/TestData/Images")
+    add_dse_product_test(FieldworkVideoThumbnailTest)
+    add_test(NAME DesktopSceneEngine_FieldworkVideoThumbnailTest
+        COMMAND DesktopSceneEngine_FieldworkVideoThumbnailTest "${CMAKE_CURRENT_SOURCE_DIR}/TestData/VideoPosters")
     set_tests_properties(DesktopSceneEngine_SessionBridgeContractTest DesktopSceneEngine_SessionHostLifetimeTest
         PROPERTIES RUN_SERIAL TRUE TIMEOUT 30)
     set_tests_properties(DesktopSceneEngine_LauncherLanguageTest DesktopSceneEngine_SessionModelCProductionTest
@@ -59,8 +65,8 @@ if(WIN32 AND BUILD_PLAYER)
     set_tests_properties(DesktopSceneEngine_LauncherCreateOpenTest DesktopSceneEngine_LauncherCreateOpenLifecycleTest
         DesktopSceneEngine_LauncherHostLifetimeTest DesktopSceneEngine_LauncherHardeningLifecycleTest
         PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
-    target_link_libraries(DesktopSceneEngine_LauncherHostLifetimeTest PRIVATE DSEIII::WebView2Loader)
-    target_link_libraries(DesktopSceneEngine_SessionHostLifetimeTest PRIVATE DSEIII::WebView2Loader)
+    target_link_libraries(DesktopSceneEngine_LauncherHostLifetimeTest PRIVATE DSEF::WebView2Loader)
+    target_link_libraries(DesktopSceneEngine_SessionHostLifetimeTest PRIVATE DSEF::WebView2Loader)
 
     # The frontend language check launches this real host against isolated preferences.
     add_dse_product_test(LauncherLanguageHostFixture)
@@ -3753,7 +3759,7 @@ if(WIN32)
             PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/W4>)
         target_compile_definitions(DesktopSceneEngine_ApplicationIconTest PRIVATE
             APPLICATION_ICON_PLAYER="$<TARGET_FILE:DesktopSceneEngine_QtPlayer>"
-            APPLICATION_ICON_SOURCE="${CMAKE_SOURCE_DIR}/Player/resources/DesktopSceneEngine.ico")
+            APPLICATION_ICON_SOURCE="${CMAKE_SOURCE_DIR}/Player/resources/DSEF.ico")
         target_link_libraries(DesktopSceneEngine_ApplicationIconTest
             PRIVATE DesktopSceneEngine::Engine Qt6::Widgets user32)
         add_dependencies(DesktopSceneEngine_ApplicationIconTest DesktopSceneEngine_QtPlayer)
@@ -3815,7 +3821,7 @@ if(WIN32 AND BUILD_PLAYER)
     target_include_directories(DesktopSceneEngine_SessionCompositionInputTest PRIVATE ${CMAKE_SOURCE_DIR}/Player)
     target_compile_features(DesktopSceneEngine_SessionCompositionInputTest PRIVATE cxx_std_20)
     target_link_libraries(DesktopSceneEngine_SessionCompositionInputTest PRIVATE
-        DSE::ProductPresentation DSEIII::WebView2Loader Qt6::Widgets user32 UIAutomationCore)
+        DSE::ProductPresentation DSEF::WebView2Loader Qt6::Widgets user32 UIAutomationCore)
     add_test(NAME DesktopSceneEngine_SessionCompositionInputTest COMMAND DesktopSceneEngine_SessionCompositionInputTest)
     set_tests_properties(DesktopSceneEngine_SessionCompositionInputTest PROPERTIES RUN_SERIAL TRUE TIMEOUT 30)
     add_executable(DesktopSceneEngine_SessionWebViewCompositionTest Player/SessionWebViewCompositionTest.cpp)

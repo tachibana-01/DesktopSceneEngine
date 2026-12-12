@@ -120,7 +120,6 @@ SessionReadModel::SessionReadModel(const SessionApplication& owner, QUuid incarn
     : owner_(owner), incarnation_(std::move(incarnation))
 {
     if (incarnation_.isNull()) throw std::invalid_argument("Session snapshot requires its native Join incarnation");
-    observed_ = signature();
 }
 
 QJsonObject SessionReadModel::desktopSnapshot() const
@@ -216,14 +215,6 @@ QJsonObject SessionReadModel::signature() const
     return result;
 }
 
-bool SessionReadModel::pollChanged()
-{
-    const auto next = signature();
-    if (next == observed_) return false;
-    observed_ = next;
-    return true;
-}
-
 QJsonObject SessionReadModel::bgmEditorHeader(const QUuid& permit, PlaylistId playlist) const
 {
     if (QThread::currentThread() != owner_.thread())
@@ -292,16 +283,4 @@ QJsonObject SessionReadModel::bgmEditorSnapshot(const QUuid& permit, PlaylistId 
         {"busy", header.value("busy")}, {"pending", pending}, {"lastImport", last}};
 }
 
-void SessionReadModel::acknowledgePlaylistMasterRevision(std::uint64_t before)
-{
-    acknowledgeScalarAuthoredRevision(before);
-}
-
-void SessionReadModel::acknowledgeScalarAuthoredRevision(std::uint64_t before)
-{
-    if (QThread::currentThread() != owner_.thread())
-        throw std::logic_error("Scalar authored projection must be observed on the native control thread");
-    if (observed_.value("revision").toString() == QString::number(before))
-        observed_.insert("revision", QString::number(owner_.workspaceModel_.authoredRevision()));
-}
 }

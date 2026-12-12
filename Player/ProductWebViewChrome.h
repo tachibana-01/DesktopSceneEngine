@@ -1,12 +1,14 @@
 #pragma once
 
 #include <QtGui/qwindowdefs.h>
+#include <functional>
 #include <memory>
 
 class QByteArray;
 class QString;
 class QWidget;
 struct ICoreWebView2;
+struct ICoreWebView2Environment;
 struct ICoreWebView2Controller;
 struct ICoreWebView2CompositionController;
 struct IUnknown;
@@ -28,6 +30,9 @@ private:
 };
 
 void closeProductCompositionController(ICoreWebView2CompositionController* value) noexcept;
+// Starts a blank, hidden controller with no navigation or visual attachment.
+bool prepareProductController(ICoreWebView2Environment* environment, WId parent,
+    std::function<void(ICoreWebView2CompositionController*)> ready);
 
 // These messages use the enclosing Host's existing exact source and page
 // admission. This binding owns no window, controller, or product command.

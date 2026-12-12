@@ -33,6 +33,14 @@ struct VideoFrameDecodeOptions
     int maximumOutputWidth = 0;
     int maximumOutputHeight = 0;
     const std::atomic_bool* cancellationRequested = nullptr;
+    bool firstFrameAfterSeek = false;
+};
+
+// Linear map from coded pixels to the container's display orientation and aspect.
+struct VideoDisplayTransform
+{
+    double xx = 1.0, xy = 0.0;
+    double yx = 0.0, yy = 1.0;
 };
 
 enum class VideoFrameDecodeStatus
@@ -82,6 +90,7 @@ public:
     [[nodiscard]] std::uint64_t cancellationCheckCount() const noexcept;
 
     [[nodiscard]] float duration() const noexcept;
+    [[nodiscard]] VideoDisplayTransform displayTransform() const noexcept;
 
 private:
 

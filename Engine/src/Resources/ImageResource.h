@@ -15,7 +15,7 @@ public:
 
     [[nodiscard]] MediaType type() const noexcept override;
 
-    [[nodiscard]] bool loadFromFile(const std::filesystem::path& path);
+    [[nodiscard]] bool loadFromFile(const std::filesystem::path& path, unsigned maxEdge = 0);
 
     [[nodiscard]] const unsigned char* data() const noexcept;
 

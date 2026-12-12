@@ -167,7 +167,7 @@ bool testWeakIdentityFailsClosed()
 bool testDetachedLaunchRequest()
 {
     const QString program = QStringLiteral(
-        "C:/Program Files/DesktopSceneEngine/DesktopSceneEngine_QtPlayer.exe"
+        "C:/Program Files/DesktopSceneEngine/DSEF.exe"
     );
     const DisplayId strong = DisplayId::fromTargetDevicePath("display: route\\segment");
     const QString canonical = canonicalArgument(strong);

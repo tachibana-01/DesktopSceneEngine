@@ -7,6 +7,7 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QProcess>
+#include <QPainter>
 #include <QWinEventNotifier>
 #include <QtEndian>
 
@@ -29,6 +30,21 @@ enum class VisibilityMessage : char { Renew = 'R', Qualified = 'Q', HidePermit =
     Close = 'C', CloseQuery = 'K', CloseCapability = 'B', CloseReceived = 'J', CloseState = 'O' };
 constexpr qsizetype VisibilityFrameBytes = 42; // kind, epoch, incarnation, request, result/state
 constexpr qsizetype MaximumVisibilityBufferedBytes = VisibilityFrameBytes * 16;
+
+QIcon displayMenuIcon()
+{
+    QPixmap image(32, 32);
+    image.setDevicePixelRatio(2);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen(QColor(85, 95, 76), 1.2));
+    painter.drawRoundedRect(QRectF(1.5, 2.5, 13, 9), 1, 1);
+    painter.drawLine(QLineF(8, 12, 8, 14));
+    painter.drawLine(QLineF(5, 14, 11, 14));
+    painter.end();
+    return QIcon(image);
+}
 
 // Qt's own tray message window performs NIM_ADD on TaskbarCreated. This receiver
 // only refreshes coordinator-owned projections after that broadcast, including
@@ -263,7 +279,16 @@ ApplicationCoordinator::ApplicationCoordinator(const InstanceSlot& launcherSlot,
     });
     updateActivationProvider();
     tray_.setIcon(QApplication::windowIcon());
-    tray_.setContextMenu(&trayMenu_);
+    tray_.setToolTip(QStringLiteral("DSEF"));
+    trayMenu_.setStyleSheet(QStringLiteral(R"(
+        QMenu { background: #f5f2e9; color: #24251f; border: 1px solid #bcbfae;
+                padding: 4px; font-family: "Segoe UI"; font-size: 13px; }
+        QMenu::item { padding: 5px 23px 5px 8px; border-left: 2px solid transparent; }
+        QMenu::item:selected { background: #d8dfca; border-left-color: #bd442a; }
+        QMenu::item:disabled { color: #818477; }
+        QMenu::separator { height: 1px; background: #cbcabe; margin: 3px 5px; }
+    )"));
+
     closeAllSeparator_ = trayMenu_.addSeparator();
     closeAllAction_ = trayMenu_.addAction(QString{});
     connect(closeAllAction_, &QAction::triggered, this, [this] { closeAll(); });
@@ -271,9 +296,23 @@ ApplicationCoordinator::ApplicationCoordinator(const InstanceSlot& launcherSlot,
     closeAllStatus_->setEnabled(false);
     closeAllStatus_->setVisible(false);
     connect(&trayMenu_, &QMenu::aboutToShow, this, [this] { updateTray(); });
+    connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if (state != Qt::ApplicationActive && trayMenu_.isVisible()) trayMenu_.close();
+    });
     trayClickGuard_.setSingleShot(true);
     connect(&tray_, &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason reason) {
-        // Context uses Qt's real menu; double/middle click have no independent command.
+        if (reason == QSystemTrayIcon::Context)
+        {
+            const QRect icon = tray_.geometry();
+            const QPoint cursor = QCursor::pos();
+            const QPoint anchor = icon.isValid() && !icon.contains(cursor) ? icon.center() : cursor;
+            // Transfer activation before Qt establishes its popup grab. In
+            // particular, letting Explorer dismiss its overflow flyout after
+            // the grab has started can cancel that grab.
+            if (SetForegroundWindow(reinterpret_cast<HWND>(shellEvents_->winId())))
+                trayMenu_.popup(anchor);
+            return;
+        }
         if (reason != QSystemTrayIcon::Trigger || trayClickGuard_.isActive() || !showAllSnapshot_.empty()) return;
         trayClickGuard_.start(QApplication::doubleClickInterval());
         showAll();
@@ -958,6 +997,7 @@ void ApplicationCoordinator::refreshRoleMenu()
         for (const auto& role : menuRoles_)
         {
             auto* submenu = new QMenu(role.label, &trayMenu_);
+            submenu->setIcon(role.launcher ? tray_.icon() : displayMenuIcon());
             submenu->menuAction()->setData(role.incarnation);
             auto* show = submenu->addAction(QCoreApplication::translate("ApplicationCoordinator", "Show"));
             connect(show, &QAction::triggered, this, [this, incarnation = role.incarnation] { showRole(incarnation); });

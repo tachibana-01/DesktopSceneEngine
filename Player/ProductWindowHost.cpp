@@ -3,6 +3,8 @@
 #include <QCoreApplication>
 #include <QEvent>
 #include <QGuiApplication>
+#include <QHBoxLayout>
+#include <QIcon>
 #include <QLabel>
 #include <QPushButton>
 #include <QStackedLayout>
@@ -26,7 +28,7 @@ namespace
 {
 constexpr UINT_PTR FrameSubclass = 1;
 constexpr auto RoleProperty = L"DSE.ProductWindowRole";
-constexpr COLORREF BgmBodyColor = RGB(11, 12, 14);
+constexpr COLORREF Paper = RGB(245, 242, 233);
 
 bool highContrast() noexcept
 {
@@ -63,11 +65,11 @@ void applyTitleTheme(HWND hwnd)
     DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
 }
 
-bool eraseBgmFrame(HWND hwnd, HDC target)
+bool eraseProductFrame(HWND hwnd, HDC target)
 {
     RECT bounds{};
     if (!target || !GetClientRect(hwnd, &bounds)) return false;
-    const auto previous = SetDCBrushColor(target, highContrast() ? GetSysColor(COLOR_WINDOW) : BgmBodyColor);
+    const auto previous = SetDCBrushColor(target, highContrast() ? GetSysColor(COLOR_WINDOW) : Paper);
     const auto erased = FillRect(target, &bounds, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
     if (previous != CLR_INVALID) SetDCBrushColor(target, previous);
     return erased != FALSE;
@@ -325,7 +327,7 @@ struct ProductWindowHost::NativeChrome
         case WM_NCHITTEST:
             return self.hitTest(messagePoint(lp));
         case WM_ERASEBKGND:
-            if (self.owner.role_ == ProductWindowRole::BackgroundMusic && eraseBgmFrame(hwnd, reinterpret_cast<HDC>(wp)))
+            if (eraseProductFrame(hwnd, reinterpret_cast<HDC>(wp)))
                 return TRUE;
             break;
         case WM_SIZE:
@@ -427,6 +429,38 @@ ProductWindowHost::ProductWindowHost(ProductWindowRole role, QWidget* parent)
     contentLayout_->setContentsMargins(0, 0, 0, 0);
     fallback_ = new QWidget(body);
     auto* fallbackLayout = new QVBoxLayout(fallback_);
+    fallbackLayout->setContentsMargins(0, 0, 0, 0);
+    auto* caption = new QWidget(fallback_);
+    caption->setObjectName(QStringLiteral("dseStartupCaption"));
+    caption->setFixedHeight(43);
+    auto* row = new QHBoxLayout(caption);
+    row->setContentsMargins(17, 0, 5, 0);
+    row->setSpacing(8);
+    auto* icon = new QLabel(caption);
+    icon->setPixmap(QGuiApplication::windowIcon().pixmap(23, 23));
+    row->addWidget(icon);
+    auto* brand = new QLabel(QStringLiteral("DSEF"), caption);
+    auto brandFont = brand->font();
+    brandFont.setBold(true);
+    brandFont.setPixelSize(13);
+    brand->setFont(brandFont);
+    row->addWidget(brand);
+    const char* title = role == ProductWindowRole::Launcher ? "Launcher"
+        : role == ProductWindowRole::Session ? "Main Window" : "Music";
+    row->addWidget(new QLabel(QCoreApplication::translate("ProductWindowHost", title), caption));
+    row->addStretch();
+    const auto closeText = QCoreApplication::translate("ProductWindowHost", "Close");
+    auto* closeAction = new QPushButton(QStringLiteral("×"), caption);
+    closeAction->setObjectName(QStringLiteral("dseProductFallbackClose"));
+    closeAction->setAccessibleName(closeText);
+    closeAction->setToolTip(closeText);
+    closeAction->setFixedSize(35, 32);
+    connect(closeAction, &QPushButton::clicked, this, [this] {
+        if (frameWindow_) requestProductChromeAction(ProductChromeControl::Close);
+        else close();
+    });
+    row->addWidget(closeAction);
+    fallbackLayout->addWidget(caption);
     fallbackLayout->addStretch();
     startup_ = new QLabel(fallback_);
     startup_->setObjectName(QStringLiteral("dseProductStartupStatus"));
@@ -435,30 +469,22 @@ ProductWindowHost::ProductWindowHost(ProductWindowRole role, QWidget* parent)
     startup_->setWordWrap(true);
     startup_->setMargin(24);
     fallbackLayout->addWidget(startup_);
-    auto* closeAction = new QPushButton(QCoreApplication::translate("ProductWindowHost", "Close"), fallback_);
-    closeAction->setObjectName(QStringLiteral("dseProductFallbackClose"));
-    connect(closeAction, &QPushButton::clicked, this, [this] {
-        if (frameWindow_) requestProductChromeAction(ProductChromeControl::Close);
-        else close();
-    });
-    fallbackLayout->addWidget(closeAction, 0, Qt::AlignHCenter);
     fallbackLayout->addStretch();
     bodyLayout_->addWidget(fallback_);
 
     QPalette palette = viewport_->palette();
     if (!highContrast())
     {
-        palette.setColor(QPalette::Window, role_ == ProductWindowRole::BackgroundMusic
-            ? QColor{GetRValue(BgmBodyColor), GetGValue(BgmBodyColor), GetBValue(BgmBodyColor)} : QColor{22, 22, 27});
-        palette.setColor(QPalette::WindowText, QColor{224, 225, 231});
-        if (role_ == ProductWindowRole::BackgroundMusic) setPalette(palette);
+        palette.setColor(QPalette::Window, QColor{GetRValue(Paper), GetGValue(Paper), GetBValue(Paper)});
+        palette.setColor(QPalette::WindowText, QColor{36, 37, 31});
+        caption->setStyleSheet(QStringLiteral(
+            "#dseStartupCaption { background: #eeeadf; border-bottom: 1px solid #c5beae; }"
+            "#dseProductFallbackClose { background: transparent; color: #403d34; border: none; font-size: 18px; }"
+            "#dseProductFallbackClose:hover { background: #aa3a25; color: #fff9e9; }"));
+        setPalette(palette);
     }
-    if (role_ == ProductWindowRole::BackgroundMusic)
-    {
-        // Paint the top-level and native child on their first exposed frame.
-        setAutoFillBackground(true);
-        viewport_->setAutoFillBackground(true);
-    }
+    setAutoFillBackground(true);
+    viewport_->setAutoFillBackground(true);
     body->setPalette(palette);
     body->setAutoFillBackground(true);
     setProductPresentationStage(ProductPresentationStage::Starting);
@@ -486,6 +512,10 @@ void ProductWindowHost::setProductContent(QWidget* content)
     {
         contentLayout_->addWidget(content_);
         contentLayout_->setCurrentWidget(content_);
+        // QStackedLayout normally sizes only its visible page. Give the
+        // offscreen controller its final client bounds before navigation.
+        viewport_->setGeometry(rect());
+        content_->setGeometry(viewport_->rect());
     }
     showPresentationBody();
 }
@@ -595,6 +625,11 @@ bool ProductWindowHost::event(QEvent* event)
 {
     const auto type = event->type();
     const bool result = QWidget::event(event);
+    if (type == QEvent::Resize && viewport_ && viewport_->isHidden())
+    {
+        viewport_->setGeometry(rect());
+        if (content_) content_->setGeometry(viewport_->rect());
+    }
     if (type == QEvent::WinIdChange || type == QEvent::Show) attachWindowFrame();
     return result;
 }

@@ -207,6 +207,10 @@
 </context>
 <context>
     <name>ProductWindowHost</name>
+    <message><source>Launcher</source><translation>启动器</translation></message>
+    <message><source>Main Window</source><translation>主窗口</translation></message>
+    <message><source>Music</source><translation>音乐</translation></message>
+    <message><source>Close</source><translation>关闭</translation></message>
     <message><source>Connecting…</source><translation>正在连接…</translation></message>
     <message><source>Presentation unavailable.</source><translation>界面不可用。</translation></message>
     <message><source>The native window frame could not be initialized.</source><translation>无法初始化原生窗口框架。</translation></message>

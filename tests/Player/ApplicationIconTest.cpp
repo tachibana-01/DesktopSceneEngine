@@ -105,7 +105,7 @@ HWND roleWindow(DWORD expectedPid)
         wchar_t title[256]{};
         GetWindowTextW(window, title, 256);
         if (pid == query.pid && IsWindowVisible(window) && GetWindow(window, GW_OWNER) == nullptr
-            && wcsstr(title, L"DesktopSceneEngine"))
+            && wcsstr(title, L"DSEF"))
             query.window = window;
         return TRUE;
     }, reinterpret_cast<LPARAM>(&query));

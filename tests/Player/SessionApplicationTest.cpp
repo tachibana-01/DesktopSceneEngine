@@ -7,6 +7,7 @@
 #include <QTemporaryDir>
 #include <QThread>
 #include <QtCore/qt_windows.h>
+#include <algorithm>
 #include <filesystem>
 #include <functional>
 #include <iostream>
@@ -135,8 +136,9 @@ public:
     {
         if (kind == SessionNotice::Warning && title == "Desktop Background") ++preferenceWarnings;
     }
-    void sessionViewChanged(SessionViewChange, bool) override {}
-    void acknowledgeSessionRevision(std::uint64_t, bool) override {}
+    std::vector<SessionViewChange> viewChanges;
+    void sessionViewChanged(SessionViewChange change, bool) override { viewChanges.push_back(change); }
+    void acknowledgeSessionRevision(std::uint64_t) override {}
     void refreshSessionBgmWindow(PlaylistId) override {}
     void closeSessionBgmWindow(PlaylistId) override {}
     void closeAllSessionBgmWindows() override {}
@@ -783,6 +785,15 @@ void verifyDetachedDesktopAcknowledgment()
     });
     require(application.initializeAutonomousRuntime(wake.get()), "Detached Desktop uses the real autonomous runtime");
     application.attachPlatform(presentation);
+    presentation.viewChanges.clear();
+    for (int tick = 0; tick < 64; ++tick) application.onTick();
+    const auto& changes = presentation.viewChanges;
+    require(std::count(changes.begin(), changes.end(), SessionViewChange::RuntimeSample) == 64
+        && std::all_of(changes.begin(), changes.end(), [](SessionViewChange change) {
+            return change == SessionViewChange::RuntimeSample || change == SessionViewChange::AudioEffects
+                || change == SessionViewChange::ReadSnapshot;
+        }), "Engine ticks use the sampled projection and still publish initial audio receipts immediately");
+
     std::vector<DesktopDeploymentResult> outcomes;
     const auto record = [&](DesktopDeploymentResult result) { outcomes.push_back(result); };
 

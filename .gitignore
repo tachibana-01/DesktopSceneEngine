@@ -66,3 +66,15 @@ Desktop.ini
 
 .vscode/
 vcpkg_installed/
+
+# DSEF local dependencies, builds and design studies
+/build-*/
+/out/
+/fieldwork/
+/experiments/
+/Presentation/.deps/
+node_modules/
+dist/
+.env
+.env.*
+*.local

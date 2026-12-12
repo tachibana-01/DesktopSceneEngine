@@ -15,7 +15,7 @@ namespace DesktopSceneEngine::Player
 inline std::uint32_t globalSettingsChangedMessageId()
 {
 #ifdef _WIN32
-    return RegisterWindowMessageW(L"DesktopSceneEngine.Player.GlobalSettingsChanged.v1");
+    return RegisterWindowMessageW(L"DSEF.Player.GlobalSettingsChanged.v1");
 #else
     return 0U;
 #endif

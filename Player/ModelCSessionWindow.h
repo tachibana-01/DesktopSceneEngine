@@ -33,6 +33,7 @@ public:
     ModelCSessionWindow(SessionControlExecutor& control, SessionGuiRelay& guiRelay,
         DisplayId display, ApplicationTranslationState& translation, QUuid incarnation);
     ~ModelCSessionWindow() override;
+    void showForStartup();
     void startPresentation();
     void failControlStartup(const QString& detail);
     [[nodiscard]] SessionControlExecutor::PlatformFactory platformFactory();

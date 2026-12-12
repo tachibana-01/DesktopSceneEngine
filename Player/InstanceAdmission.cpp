@@ -45,7 +45,7 @@ std::optional<InstanceSlot> InstanceSlot::fromProcessMode(
     }
     const auto userDigest = QCryptographicHash::hash(scope.userSid.toUtf8(), QCryptographicHash::Sha256).toHex();
     const auto identityDigest = QCryptographicHash::hash(slot.canonicalIdentity_, QCryptographicHash::Sha256).toHex();
-    const QString name = QStringLiteral("DesktopSceneEngine.Instance.v1.u%1.s%2.%3")
+    const QString name = QStringLiteral("DSEF.Instance.v1.u%1.s%2.%3")
         .arg(QString::fromLatin1(userDigest)).arg(scope.windowsSessionId)
         .arg(slot.launcher_ ? QStringLiteral("Launcher") : QStringLiteral("Session.") + QString::fromLatin1(identityDigest));
     slot.mutexName_ = QStringLiteral("Local\\") + name;

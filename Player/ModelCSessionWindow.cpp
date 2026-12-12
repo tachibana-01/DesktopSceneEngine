@@ -75,7 +75,7 @@ public:
     ModelCControlPlatform(SessionApplication& application, SessionControlExecutor& control,
         SessionGuiRelay& guiRelay, QPointer<ModelCSessionWindow> window, const QUuid& incarnation)
         : application_(application), control_(control), relay_(guiRelay), window_(std::move(window)),
-          model_(application, incarnation)
+          model_(application, incarnation), lastSignature_(model_.signature())
     {}
 
     SessionPlatformFacts sessionPlatformFacts() const override { return observed_; }
@@ -130,10 +130,12 @@ public:
         });
     }
 
-    void acknowledgeSessionRevision(std::uint64_t before, bool playlist) override
+    void acknowledgeSessionRevision(std::uint64_t before) override
     {
-        if (playlist) model_.acknowledgePlaylistMasterRevision(before);
-        else model_.acknowledgeScalarAuthoredRevision(before);
+        // The scalar readback covers this revision only. Pending unrelated edits
+        // must still invalidate the next snapshot.
+        if (lastSignature_.value("revision").toString() == QString::number(before))
+            lastSignature_.insert("revision", QString::number(application_.workspace().authoredRevision()));
     }
 
     void sessionViewChanged(SessionViewChange change, bool) override
@@ -144,7 +146,12 @@ public:
         viewQueued_ = true;
         QTimer::singleShot(0, &application_, [this] {
             lastSample_.start();
-            invalidationPending_ = model_.pollChanged() || invalidationPending_;
+            const auto nextSignature = model_.signature();
+            if (nextSignature != lastSignature_)
+            {
+                lastSignature_ = nextSignature;
+                invalidationPending_ = true;
+            }
             auto snapshot = captureSessionWebViewFacts(application_);
             QHash<QUuid, QJsonObject> peerHeaders;
             for (auto i = application_.bgmEditPermits().cbegin(); i != application_.bgmEditPermits().cend(); ++i)
@@ -291,6 +298,7 @@ private:
     SessionGuiRelay& relay_;
     const QPointer<ModelCSessionWindow> window_;
     SessionReadModel model_;
+    QJsonObject lastSignature_;
     SessionPlatformFacts observed_;
     QElapsedTimer lastSample_;
     bool viewQueued_ = false;
@@ -307,10 +315,18 @@ ModelCSessionWindow::ModelCSessionWindow(SessionControlExecutor& control, Sessio
 {
     setMinimumSize(800, 650);
     resize(1280, 720);
-    setWindowTitle(QStringLiteral("DesktopSceneEngine — ") + text("Untitled"));
+    setWindowTitle(text("Untitled") + QStringLiteral(" — DSEF"));
     settingsMessage_ = globalSettingsChangedMessageId();
     taskbarCreatedMessage_ = RegisterWindowMessageW(L"TaskbarCreated");
     desktopHost_.setExternalDestructionCallback([this] { scheduleDetachedDesktopTopology(); });
+}
+
+void ModelCSessionWindow::showForStartup()
+{
+    // The control worker is starting. Paint the native cover, then prepare
+    // graphics on its owning GUI thread before entering the event loop.
+    show();
+    repaint();
     try
     {
         composition_ = std::make_unique<SessionWebViewComposition>(productViewport()->winId());
@@ -557,8 +573,8 @@ void ModelCSessionWindow::receiveFacts(SessionWebViewFacts facts, QHash<QUuid, Q
     reconcileHoverPreload();
     peerHeaders_ = std::move(peerHeaders);
     if (!facts_.documentDisplayName.isEmpty())
-        setWindowTitle(QStringLiteral("DesktopSceneEngine — ") + facts_.documentDisplayName
-            + (facts_.dirty ? QStringLiteral("*") : QString{}));
+        setWindowTitle(facts_.documentDisplayName + (facts_.dirty ? QStringLiteral("*") : QString{})
+            + QStringLiteral(" — DSEF"));
     if (startRequested_ && !started_) startPresentation();
     if (host_)
     {
