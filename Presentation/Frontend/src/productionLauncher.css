@@ -13,8 +13,7 @@
   margin:0;max-width:none;width:100%;flex:1;padding:0;display:grid;
   grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto 1fr auto;
   gap:0;
-  background:url('./contours.svg') left bottom 8% / calc(var(--rail) * 1.74) min(35vh,290px) no-repeat,
-    radial-gradient(ellipse 62% 110% at 0 0,#2c4652,transparent 68%) left top/var(--rail) 100% no-repeat,
+  background:radial-gradient(ellipse 62% 110% at 0 0,#2c4652,transparent 68%) left top/var(--rail) 100% no-repeat,
     linear-gradient(to right,#192c36 var(--rail),#37515b var(--rail) calc(var(--rail) + 1px),transparent 0);
 }
 .fl-body,.fl-controls{display:contents}

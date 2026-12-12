@@ -25,8 +25,7 @@
 .fm-screen {
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;
   padding:clamp(13px,1.95vw,22px);border-radius:10px;border:1px solid var(--fm-line);
-  background:url('./contours.svg') left 19% top 26% / 490px min(42%,260px) no-repeat,
-    radial-gradient(ellipse 110% 80% at 42% 12%,#32575e,transparent 86%),linear-gradient(#1f3542,#17262f);
+  background:radial-gradient(ellipse 110% 80% at 42% 12%,#32575e,transparent 86%),linear-gradient(#1f3542,#17262f);
   border-color:#3b535c;
 }
 .fm-screen h1,.fm-bus-copy small,.fm-lamp,.fm-state{display:flex;align-items:center;gap:7px}

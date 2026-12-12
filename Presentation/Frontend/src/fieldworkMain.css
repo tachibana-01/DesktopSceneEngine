@@ -455,8 +455,7 @@
 }
 
 .field-main .ed-index{
-  background:url('./contours.svg') left bottom / 570px 215px no-repeat,
-    radial-gradient(ellipse 112% 75% at 0 0,#2c4652,transparent),
+  background:radial-gradient(ellipse 112% 75% at 0 0,#2c4652,transparent),
     linear-gradient(145deg,#1f313c,#16242e 68%,#1e393d);
   border-color:#415762
 }
@@ -465,8 +464,7 @@
 .field-main .ed-list-row:not(.chosen) small{color:#b1c6d1}
 .field-main .ed-seq-head{anchor-name:--sequence}
 .field-main .ed-sequence{
-  background:url('./contours.svg') calc(-1 * var(--ed-index-width)) bottom / 570px 215px no-repeat,
-    linear-gradient(108deg,#1e393d,#1b2b38 34%,#192730);
+  background:linear-gradient(108deg,#1e393d,#1b2b38 34%,#192730);
   border-top:1px solid #354650
 }
 .field-main .ed-grid .ed-sequence{

@@ -1,4 +1,5 @@
-import { memo, useId } from 'react';
+import { memo, useId, type CSSProperties } from 'react';
+import './duskMotion.css';
 
 type ArtProps = {
   kind: 'display' | 'preview' | 'music';
@@ -81,22 +82,28 @@ export const DuskArt = memo(function DuskArt({kind, source, aspect = 1}: ArtProp
     <rect width="100%" height="100%" fill={paint('dots')}/>
     {music ? <svg viewBox="0 0 320 320">
       <g transform={'rotate(' + seed % 180 + ' 160 160)'}>
-        {Array.from({length:48}, (_,i) =>
-          <ellipse key={i} cx="160" cy={130 + i * 1.28} rx="126" ry="79"
-            transform={'rotate(' + i * 3.75 + ' 160 160)'} stroke={paint('edge')} strokeWidth="1.25"/>)}
+        <g className="dusk-orbit">
+          {Array.from({length:48}, (_,i) =>
+            <ellipse key={i} cx="160" cy={130 + i * 1.28} rx="126" ry="79"
+              transform={'rotate(' + i * 3.75 + ' 160 160)'} stroke={paint('edge')} strokeWidth="1.25"/>)}
+        </g>
       </g>
       <circle cx="160" cy="160" r="9" fill={light}/>
     </svg> : <svg viewBox="0 0 1000 660" preserveAspectRatio="none">
-      <use href={'#'+id+'threads'} transform="translate(0 521) scale(1 -.62)" opacity=".22"/>
-      <use href={'#'+id+'threads'} opacity={display ? .34 : .94}/>
+      <g transform="translate(0 521) scale(1 -.62)" opacity=".22">
+        <use className="dusk-wave dusk-echo" href={'#'+id+'threads'}/>
+      </g>
+      <use className="dusk-wave" href={'#'+id+'threads'} opacity={display ? .34 : .94}/>
     </svg>}
     {display && <svg y="20" height="calc(100% - 76px)" viewBox="0 0 1000 660">
       {[0,1,2].map(i => <g key={i} transform={'translate(' + (405+i*95) + ' ' + (237+i*65) + ') skewY(-14) scale(.91 1)'}>
         <rect {...pane} x={pane.x-4} y={pane.y+3} fill="#091724" opacity=".38" stroke={paint('edge')} strokeWidth="3"/>
         <rect {...pane} fill={paint('glass')}/>
         <g clipPath={paint('face')}>
-          <use href={'#'+id+'etching'} opacity={i===2 ? 1 : .62}
-            transform={'scale(' + width/742 + ' ' + height/526 + ') translate(' + (-430-i*70) + ' -320)'}/>
+          <g transform={'scale(' + width/742 + ' ' + height/526 + ') translate(' + (-430-i*70) + ' -320)'}>
+            <use className="dusk-wave" href={'#'+id+'etching'} opacity={i===2 ? 1 : .62}
+              style={{'--dusk-offset': (80 - i * 32) + 'deg'} as CSSProperties}/>
+          </g>
         </g>
         <rect {...pane} stroke={paint('edge')} strokeWidth={i===2 ? 2.4 : 1.5}/>
       </g>)}
