@@ -18,7 +18,6 @@
 #include <QFocusEvent>
 #include <QHideEvent>
 #include <QJsonDocument>
-#include <QLabel>
 #include <QMoveEvent>
 #include <QPalette>
 #include <QPointer>
@@ -27,7 +26,6 @@
 #include <QStandardPaths>
 #include <QThread>
 #include <QTimer>
-#include <QVBoxLayout>
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -114,7 +112,6 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
 
     const SessionBridge::Surface surface;
     QPointer<WebViewSessionHost> owner;
-    QPointer<QLabel> statusLabel;
     ComPtr<ICoreWebView2Environment> environment;
     std::shared_ptr<MusicControllerPreparation> preparedMusic;
     ComPtr<ICoreWebView2Controller> controller;
@@ -353,12 +350,6 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         if (compositionController) compositionController->put_RootVisualTarget(nullptr);
         compositionBinding.reset();
         opaqueVisual.reset();
-        if (statusLabel)
-        {
-            statusLabel->setText(QStringLiteral("Session presentation unavailable: %1\nThe native Session remains open.").arg(reason));
-            statusLabel->show();
-            statusLabel->raise();
-        }
         qInfo().noquote() << "[SessionHost] failed:" << reason;
         reportProductStage(ProductPresentationStage::Failed, reason);
         retireNotices();
@@ -668,7 +659,6 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
                 if (!success) state->fail(QStringLiteral("session-page-load-failed"));
                 else
                 {
-                    if (state->statusLabel) state->statusLabel->hide();
                     qInfo().noquote() << "[SessionHost] document_ready" << state->page.generation();
                     state->completeProductNavigation();
                 }
@@ -1663,10 +1653,11 @@ struct WebViewSessionHost::State : std::enable_shared_from_this<State>
         const auto positionResult = currentController->NotifyParentWindowPositionChanged();
         if (!require(positionResult, "Session WebView controller position")) return;
         if (!active() || geometryEpoch != epoch) return;
-        // Rasterize at the staged client size while the native opening surface
-        // covers this child. Preview admission still uses actual visibility.
-        const bool preparing = !productReady && IsWindowVisible(root) && !IsIconic(root);
-        const auto visibleResult = currentController->put_IsVisible(visible || preparing ? TRUE : FALSE);
+        // Let WebView rasterize before the top-level HWND is mapped. During Qt Show
+        // the child is logically visible before Windows maps its ancestors.
+        // Native Preview admission above still uses physical visibility.
+        const bool renderPage = !IsIconic(root) && (!productReady || owner->isVisible());
+        const auto visibleResult = currentController->put_IsVisible(renderPage ? TRUE : FALSE);
         if (!require(visibleResult, "Session WebView controller visibility")) return;
         refreshChrome();
         // Publish only after controller bounds/visibility are coherent; posting
@@ -1745,13 +1736,7 @@ WebViewSessionHost::WebViewSessionHost(QWidget* parent, std::shared_ptr<State> s
 {
     setAttribute(Qt::WA_NativeWindow);
     setFocusPolicy(Qt::StrongFocus);
-    auto* layout = new QVBoxLayout(this);
-    auto* status = new QLabel(QStringLiteral("Starting native-backed Session presentation…"), this);
-    status->setAlignment(Qt::AlignCenter);
-    status->setWordWrap(true);
-    layout->addWidget(status);
     state_->owner = this;
-    state_->statusLabel = status;
     // A failed page/controller can retain a valid Session environment. Closed
     // Hosts release it; presentation health grants no environment authority.
     if (environmentOwner && environmentOwner->state_->environment)

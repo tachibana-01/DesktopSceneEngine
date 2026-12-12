@@ -108,6 +108,7 @@ private:
     void beginPresentationTeardown();
     void settleClose(bool accepted, bool pending);
     void resumeStartupClose();
+    void startHoverWorker();
     void requestHover(const TimelineHoverRequest& request, std::function<void(TimelineHoverResult)> complete);
     void cancelHover();
     void retireHover();

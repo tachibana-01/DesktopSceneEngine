@@ -45,6 +45,7 @@ public:
     [[nodiscard]] bool isProductChromeClientPoint(const QPoint& physicalScreenPoint) const;
 
 protected:
+    void showWhenReady();
     bool event(QEvent* event) override;
     void setRecoverableLauncherPageFailure();
 
@@ -54,6 +55,7 @@ private:
     void detachWindowFrame() noexcept;
     void updatePresentationStage(ProductPresentationStage stage, const QString& detail, bool keepFailedPage);
     void showPresentationBody();
+    void createFallback();
     void updateStartupText(const QString& detail);
 
     const ProductWindowRole role_;
@@ -66,6 +68,7 @@ private:
     QPointer<QWidget> content_;
     WId frameWindow_ = 0;
     bool frameFailed_ = false;
+    bool firstShowPending_ = false;
     bool hasPresentedContent_ = false;
     bool keepFailedPage_ = false;
     ProductPresentationStage stage_ = ProductPresentationStage::Starting;

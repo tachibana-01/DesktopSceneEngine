@@ -42,8 +42,8 @@ bool BgmPeerWindow::showForFirstPresentation()
         return false;
     };
     if (!winId()) return withdraw();
-    show();
-    return current && current->retired_ && current->isVisible() ? true : withdraw();
+    showWhenReady();
+    return current && current->retired_ ? true : withdraw();
 }
 
 void BgmPeerWindow::createHost(WebViewSessionHost* environmentOwner)

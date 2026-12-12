@@ -323,10 +323,8 @@ ModelCSessionWindow::ModelCSessionWindow(SessionControlExecutor& control, Sessio
 
 void ModelCSessionWindow::showForStartup()
 {
-    // The control worker is starting. Paint the native cover, then prepare
-    // graphics on its owning GUI thread before entering the event loop.
-    show();
-    repaint();
+    // Create the native target now, leaving the top level hidden until its first frame.
+    showWhenReady();
     try
     {
         composition_ = std::make_unique<SessionWebViewComposition>(productViewport()->winId());
@@ -340,6 +338,10 @@ void ModelCSessionWindow::showForStartup()
         qCritical("[SessionPresentation] Model C initialization failed: %s", error.what());
         setProductPresentationStage(ProductPresentationStage::Failed, QString::fromUtf8(error.what()));
     }
+}
+
+void ModelCSessionWindow::startHoverWorker()
+{
     try { hoverCard_ = std::make_unique<NativeTimelineHoverWindow>(winId()); }
     catch (const std::exception& error) { qWarning("[NativeHover] surface creation unavailable: %s", error.what()); }
 
@@ -570,6 +572,7 @@ void ModelCSessionWindow::receiveFacts(SessionWebViewFacts facts, QHash<QUuid, Q
         || timelineDurationMilliseconds(facts.hoverDuration) != timelineDurationMilliseconds(facts_.hoverDuration);
     facts_ = std::move(facts);
     if (retirePreviousHover) retireHover();
+    if (facts_.hoverSource && !hoverWorker_) startHoverWorker();
     reconcileHoverPreload();
     peerHeaders_ = std::move(peerHeaders);
     if (!facts_.documentDisplayName.isEmpty())
@@ -770,13 +773,8 @@ void ModelCSessionWindow::receiveBgmAdmission(BgmPeerAdmission admission, const 
         peer->publish();
         if (guard && guard->showForFirstPresentation())
         {
-            if (guard && guard->isVisible()) guard->raise();
-            if (guard && guard->isVisible()) guard->activateWindow();
-            if (guard && guard->isVisible())
-            {
-                complete(Reply{});
-                return;
-            }
+            complete(Reply{});
+            return;
         }
         complete(Reply{QStringLiteral("Native Background Music editor is unavailable.")});
     }

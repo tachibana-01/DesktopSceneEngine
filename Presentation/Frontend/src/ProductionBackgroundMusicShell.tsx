@@ -161,9 +161,10 @@ export function ProductionBackgroundMusicShell(){
     try{const result=await f.use(owner,id);if(!live.current||wire.current!==f)return;if(result.state&&version===runtimeEpoch.current[scope])runtime(result.state);setNotice(result.status==='rejected'?text('Native Use rejected')+' · '+result.reason:'');}
     catch(error){if(live.current&&wire.current===f)setNotice(error instanceof Error?error.message:text('Native Use rejected'));}
   }
-  if(!snapshot)return <div className="bgm-entry-shell" data-bootstrap-state={failure?'failure':'loading'}>
+  if(!snapshot && !failure)return null;
+  if(!snapshot)return <div className="bgm-entry-shell" data-bootstrap-state="failure">
     <ProductTitleBar text={text} beforeDrag={<span className="bgm-chrome-title">{text('Background Music')}</span>} />
-    <main className="bgm-entry-status"><h1>{text(failure?'Music editor unavailable':'Connecting to the music editor…')}</h1>{failure&&<p role="alert">{failure}</p>}</main>
+    <main className="bgm-entry-status"><h1>{text('Music editor unavailable')}</h1><p role="alert">{failure}</p></main>
   </div>;
   return <SessionLanguageProvider language={snapshot.language}><BackgroundMusicShell snapshot={snapshot} outputMute={outputMute} playlistRuntime={playlistRuntime} itemRuntime={itemRuntime}
     playlistSelection={playlistSelection} itemSelection={itemSelection} onSelect={(scope,id)=>scope==='playlist'?setPlaylistSelection(id):setItemSelection(id)}

@@ -114,14 +114,15 @@ export function ProductionSessionShell(){
     try{return await owner.view.send(intent);}
     finally{if(native.current===owner)await owner.controller.refresh();}
   },[]);
-  if(state.status!=='ready'){
+  if(state.status==='loading')return null;
+  if(state.status==='failure'){
     const language = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('language') === 'zh_CN' ? 'zh_CN' : 'en';
     const text = (message:string)=>translateSession(language,message);
-    return <div className="production-session session-entry-shell" data-bootstrap-state={state.status} data-failure-code={state.status==='failure'?state.code:undefined}>
+    return <div className="production-session session-entry-shell" data-bootstrap-state={state.status} data-failure-code={state.code}>
       <ProductTitleBar text={text} beforeDrag={<span className="session-entry-title">{text('Main Window')}</span>} />
       <main className="session-entry-status">
-        <h1>{text(state.status==='loading'?'Opening workspace…':'Workspace unavailable')}</h1>
-        {state.status==='failure'&&<p role="alert">{state.code}: {state.message}</p>}
+        <h1>{text('Workspace unavailable')}</h1>
+        <p role="alert">{state.code}: {state.message}</p>
       </main>
     </div>;
   }

@@ -54,15 +54,50 @@ export function readProductChromeState(message: unknown, generation: string): Pr
   return {active, maximized, minimized, hovered, pressed};
 }
 
-// Report that React committed the current document's useful presentation.
+// Main and Music mount no placeholder. Their first contentful paint therefore
+// belongs to the editor. The large CSS cover can still decode independently.
+function firstContentPaint() {
+  return new Promise<void>(resolve => {
+    const observer = new PerformanceObserver(list => {
+      if (list.getEntriesByName('first-contentful-paint').length) {
+        observer.disconnect();
+        resolve();
+      }
+    });
+    observer.observe({type:'paint', buffered:true});
+  });
+}
+
+async function firstWindowFrame() {
+  const paint = firstContentPaint();
+  const art = document.querySelector('.art-preview, .art-music');
+  const url = art && /^url\("(.*)"\)$/.exec(getComputedStyle(art).backgroundImage)?.[1];
+  if (url) {
+    const image = new Image();
+    image.src = url;
+    await image.decode().catch(() => {}); // A missing cover must not block the editor.
+  }
+  await paint;
+  await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+}
+
 // This event carries no authority over native window or application state.
 export function useProductPresentation(state: 'loading' | 'ready' | 'failed') {
   const previous = useRef('');
   useLayoutEffect(() => {
     const context = productWindowContext();
     if (!context || state === 'loading' || previous.current === state) return;
-    context.bridge.postMessage({kind: 'shell-presentation', version: 1, generation: context.generation, state});
-    previous.current = state;
+    let cancelled = false;
+    const report = () => {
+      if (cancelled) return;
+      context.bridge.postMessage({kind: 'shell-presentation', version: 1, generation: context.generation, state});
+      previous.current = state;
+    };
+    const view = new URLSearchParams(window.location.search).get('view');
+    if (state === 'ready' && (view === 'session' || view === 'background-music'))
+      void firstWindowFrame().then(report);
+    else report();
+    return () => { cancelled = true; };
   }, [state]);
 }
 

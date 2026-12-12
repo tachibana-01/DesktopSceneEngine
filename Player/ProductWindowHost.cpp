@@ -10,6 +10,7 @@
 #include <QStackedLayout>
 #include <QVariant>
 #include <QVBoxLayout>
+#include <QWindow>
 
 #include <QtCore/qt_windows.h>
 #include <CommCtrl.h>
@@ -427,6 +428,26 @@ ProductWindowHost::ProductWindowHost(ProductWindowRole role, QWidget* parent)
     contentLayout_ = new QStackedLayout(viewport_);
     contentLayout_->setContentsMargins(0, 0, 0, 0);
     fallback_ = new QWidget(body);
+    bodyLayout_->addWidget(fallback_);
+
+    QPalette palette = viewport_->palette();
+    if (!highContrast())
+    {
+        palette.setColor(QPalette::Window, QColor{GetRValue(WindowCanvas), GetGValue(WindowCanvas), GetBValue(WindowCanvas)});
+        palette.setColor(QPalette::WindowText, QColor{238, 244, 245});
+        setPalette(palette);
+    }
+    setAutoFillBackground(true);
+    viewport_->setAutoFillBackground(true);
+    body->setPalette(palette);
+    body->setAutoFillBackground(true);
+    setProductPresentationStage(ProductPresentationStage::Starting);
+}
+
+// Most Session and Music windows never need the fallback. Build its fonts
+// and native controls only if it will actually be shown.
+void ProductWindowHost::createFallback()
+{
     auto* fallbackLayout = new QVBoxLayout(fallback_);
     fallbackLayout->setContentsMargins(0, 0, 0, 0);
     auto* caption = new QWidget(fallback_);
@@ -444,8 +465,8 @@ ProductWindowHost::ProductWindowHost(ProductWindowRole role, QWidget* parent)
     brandFont.setPixelSize(13);
     brand->setFont(brandFont);
     row->addWidget(brand);
-    const char* title = role == ProductWindowRole::Launcher ? "Launcher"
-        : role == ProductWindowRole::Session ? "Main Window" : "Music";
+    const char* title = role_ == ProductWindowRole::Launcher ? "Launcher"
+        : role_ == ProductWindowRole::Session ? "Main Window" : "Music";
     row->addWidget(new QLabel(QCoreApplication::translate("ProductWindowHost", title), caption));
     row->addStretch();
     const auto closeText = QCoreApplication::translate("ProductWindowHost", "Close");
@@ -469,13 +490,7 @@ ProductWindowHost::ProductWindowHost(ProductWindowRole role, QWidget* parent)
     startup_->setMargin(24);
     fallbackLayout->addWidget(startup_);
     fallbackLayout->addStretch();
-    bodyLayout_->addWidget(fallback_);
-
-    QPalette palette = viewport_->palette();
     if (!highContrast())
-    {
-        palette.setColor(QPalette::Window, QColor{GetRValue(WindowCanvas), GetGValue(WindowCanvas), GetBValue(WindowCanvas)});
-        palette.setColor(QPalette::WindowText, QColor{238, 244, 245});
         fallback_->setStyleSheet(QStringLiteral(R"(
             QLabel { font-family: "Segoe UI Variable", "Microsoft YaHei UI"; }
             #dseStartupCaption { background: #182128; border-bottom: 1px solid #30404a; }
@@ -483,13 +498,6 @@ ProductWindowHost::ProductWindowHost(ProductWindowRole role, QWidget* parent)
             #dseProductFallbackClose { background: transparent; color: #eef4f5; border: none; border-radius: 6px; font-size: 18px; }
             #dseProductFallbackClose:hover { background: #ff9585; color: #112925; }
         )"));
-        setPalette(palette);
-    }
-    setAutoFillBackground(true);
-    viewport_->setAutoFillBackground(true);
-    body->setPalette(palette);
-    body->setAutoFillBackground(true);
-    setProductPresentationStage(ProductPresentationStage::Starting);
 }
 
 ProductWindowHost::~ProductWindowHost()
@@ -518,6 +526,14 @@ void ProductWindowHost::setProductContent(QWidget* content)
         // offscreen controller its final client bounds before navigation.
         viewport_->setGeometry(rect());
         content_->setGeometry(viewport_->rect());
+        if (!isVisible() && content_->testAttribute(Qt::WA_NativeWindow))
+        {
+            // Qt defers resizing a hidden widget's native child until Show. WebView2
+            // reads the HWND, so size both composition surfaces before navigation.
+            (void)content_->winId();
+            viewport_->windowHandle()->resize(size());
+            content_->windowHandle()->resize(size());
+        }
     }
     showPresentationBody();
 }
@@ -541,7 +557,13 @@ void ProductWindowHost::updatePresentationStage(ProductPresentationStage stage, 
     setProperty("dseProductPresentation", stageName(stage_));
     if (stage == ProductPresentationStage::Retired || stage == ProductPresentationStage::Navigating
         || stage == ProductPresentationStage::Failed) clearProductChromeGeometry();
-    updateStartupText(detail);
+    if (stage == ProductPresentationStage::Failed || startup_) updateStartupText(detail);
+    showPresentationBody();
+}
+
+void ProductWindowHost::showWhenReady()
+{
+    firstShowPending_ = true;
     showPresentationBody();
 }
 
@@ -551,6 +573,12 @@ void ProductWindowHost::showPresentationBody()
     hasPresentedContent_ = content_ && (hasPresentedContent_ || stage_ == ProductPresentationStage::Ready || keepFailedPage_);
     const bool showPage = hasPresentedContent_ && (stage_ != ProductPresentationStage::Failed || keepFailedPage_);
     bodyLayout_->setCurrentWidget(showPage ? viewport_ : fallback_);
+    // Only the initial open owns visibility. Reloads must never restore a hidden window.
+    if (firstShowPending_ && (stage_ == ProductPresentationStage::Ready || stage_ == ProductPresentationStage::Failed))
+    {
+        firstShowPending_ = false;
+        show();
+    }
 }
 
 bool ProductWindowHost::setProductChromeGeometry(WId inputHost, const ProductChromeGeometry& rootPhysical)
@@ -578,7 +606,7 @@ bool ProductWindowHost::isProductChromeClientPoint(const QPoint& physicalScreenP
 
 void ProductWindowHost::updateStartupText(const QString& detail)
 {
-    if (!startup_) return;
+    if (!startup_) createFallback();
     if (!detail.isEmpty()) startup_->setText(detail);
     else if (stage_ == ProductPresentationStage::Failed)
         startup_->setText(QCoreApplication::translate("ProductWindowHost", "Presentation unavailable."));
@@ -626,6 +654,7 @@ void ProductWindowHost::detachWindowFrame() noexcept
 bool ProductWindowHost::event(QEvent* event)
 {
     const auto type = event->type();
+    if (type == QEvent::Show && !hasPresentedContent_ && !startup_) updateStartupText({});
     const bool result = QWidget::event(event);
     if (type == QEvent::Resize && viewport_ && viewport_->isHidden())
     {

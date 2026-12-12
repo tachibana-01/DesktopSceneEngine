@@ -37,13 +37,14 @@
 .fm-sleeve {
   width:76%;border-radius:4px;
   isolation:isolate;overflow:hidden;background:#0c1926;
-  box-shadow:inset 1px 1px 0 #fff3,inset 3px 0 1px #08121933,3px 8px 18px #050b0d59;
+  /* Thin contact shadows keep the first record frame free of blur passes. */
+  box-shadow:2px 4px #050b0d26,3px 7px #050b0d16;
 }
 .fm-record {
   top:4%;right:0;width:70%;border:2px solid #060b10;border-radius:50%;
   background:repeating-radial-gradient(transparent 0 2px,#b5e4ec18 2px 2.6px,transparent 3px),
     conic-gradient(from 10deg,#0a0e11,#3d4e55 15%,#10161b 25%,#0a0e11 51%,#34434f 64%,#0a0e11 77%);
-  box-shadow:0 0 0 1px #69848b4a,0 0 8px #0005;
+  box-shadow:0 0 0 1px #69848b4a;
 }
 .fm-record i{position:absolute;inset:34%;background:var(--accent);border:3px solid #162021;border-radius:50%}
 .fm-record.is-turning{animation:fm-turn 5s linear infinite}
