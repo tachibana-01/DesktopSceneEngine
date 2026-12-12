@@ -191,11 +191,11 @@ void paintOverlay(HWND window, const OverlayWindowState& state)
     RECT client{};
     GetClientRect(window, &client);
 
-    HBRUSH background = CreateSolidBrush(RGB(0, 0, 0));
+    HBRUSH background = CreateSolidBrush(RGB(16, 22, 27));
     FillRect(deviceContext, &client, background);
     DeleteObject(background);
 
-    HPEN border = CreatePen(PS_SOLID, OverlayBorderThickness, RGB(0, 220, 255));
+    HPEN border = CreatePen(PS_SOLID, OverlayBorderThickness, RGB(150, 230, 206));
     HGDIOBJ previousPen = SelectObject(deviceContext, border);
     HGDIOBJ previousBrush = SelectObject(deviceContext, GetStockObject(HOLLOW_BRUSH));
     const int borderRight = (std::max)(
@@ -228,10 +228,10 @@ void paintOverlay(HWND window, const OverlayWindowState& state)
         CLIP_DEFAULT_PRECIS,
         CLEARTYPE_QUALITY,
         DEFAULT_PITCH | FF_SWISS,
-        L"Segoe UI");
+        L"Segoe UI Variable");
     HGDIOBJ previousFont = SelectObject(deviceContext, font);
     SetBkMode(deviceContext, TRANSPARENT);
-    SetTextColor(deviceContext, RGB(255, 255, 255));
+    SetTextColor(deviceContext, RGB(238, 244, 245));
     const std::wstring number = std::to_wstring(state.displayNumber);
     DrawTextW(
         deviceContext,

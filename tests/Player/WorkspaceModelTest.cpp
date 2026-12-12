@@ -1017,12 +1017,18 @@ bool verifyAvailabilityAndOrdering()
                 && model.playlists().at(1).id == playlistB
                 && model.playlists().at(2).id == playlistC,
             "Moving the playlist down should restore its original workspace order")
+        || !require(model.movePlaylist(playlistA, 2)
+                && model.playlists().at(0).id == playlistB
+                && model.playlists().at(1).id == playlistC
+                && model.playlists().at(2).id == playlistA
+                && model.movePlaylist(playlistA, -2),
+            "Moving the first playlist to the end must preserve the intervening order")
         || !require(!model.movePlaylist(playlistA, -1)
                 && !model.movePlaylist(playlistC, 1)
                 && !model.movePlaylist(playlistA, 0)
-                && !model.movePlaylist(playlistA, 2)
+                && !model.movePlaylist(playlistA, 3)
                 && !model.movePlaylist(DesktopSceneEngine::Player::PlaylistId{}, 1),
-            "Playlist movement must reject boundaries, invalid directions, and stale identities")
+            "Playlist movement must reject out-of-range and zero offsets, and stale identities")
         || !require(model.playlists().at(0).id == playlistA
                 && model.playlists().at(1).id == playlistB
                 && model.playlists().at(2).id == playlistC,
@@ -1036,6 +1042,7 @@ bool verifyAvailabilityAndOrdering()
         return false;
     }
 
+    const auto beforeMoves = model.authoredRevision();
     if (!require(model.moveItem(*itemA3, -1),
             "Moving an item up should swap it with its predecessor in its owning playlist")
         || !require(model.playlist(playlistA)->items.at(0).id == *itemA1
@@ -1045,12 +1052,19 @@ bool verifyAvailabilityAndOrdering()
             "Item movement must preserve identities and update first-playable order")
         || !require(model.moveItem(*itemA1, 1) && !model.itemEnabled(*itemA1),
             "A disabled item should remain disabled and movable within its owning playlist")
+        || !require(model.moveItem(*itemA2, -2)
+                && model.authoredRevision() == beforeMoves + 3
+                && model.playlist(playlistA)->items.at(0).id == *itemA2
+                && model.playlist(playlistA)->items.at(1).id == *itemA3
+                && model.playlist(playlistA)->items.at(2).id == *itemA1
+                && model.moveItem(*itemA2, 2),
+            "A drag to the front should commit once and shift the other items in order")
         || !require(!model.moveItem(*itemA2, 1)
                 && !model.moveItem(*itemA2, 0)
-                && !model.moveItem(*itemA2, -2)
+                && !model.moveItem(*itemA2, -3)
                 && !model.moveItem(DesktopSceneEngine::Player::ItemId{}, 1)
                 && !model.moveItem(*itemB1, 1),
-            "Item movement must reject boundaries, invalid directions, stale IDs, and cross-playlist moves")
+            "Item movement must reject out-of-range and zero offsets, stale IDs, and cross-playlist moves")
         || !require(model.playlist(playlistA)->items.at(0).id == *itemA3
                 && model.playlist(playlistA)->items.at(1).id == *itemA1
                 && model.playlist(playlistA)->items.at(2).id == *itemA2,

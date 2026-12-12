@@ -172,7 +172,7 @@ await check('Chinese Launcher uses public display names and workspace language w
   value.displayEnumeration.displays[0].friendlyName = '';
   value.displayEnumeration.displays[1].friendlyName = '24G40E';
   const text = visibleText(render(value, targetId));
-  for (const expected of ['显示器 1', '24G40E', '未登记', '创建工作区', '在这块屏幕上打开一个工作区。'])
+  for (const expected of ['显示器 1', '24G40E', '未打开', '创建工作区', '为这块屏幕编辑和播放场景。'])
     assert(text.includes(expected), expected);
   for (const forbidden of ['DISPLAY1', '显示器目录', '持久会话归属', '经过验证', '当前语言', '已提交'])
     assert(!text.includes(forbidden), forbidden);
@@ -196,7 +196,7 @@ await check('Production JSX renders actual metadata and only verified registrati
 await check('Registry absence is unknown occupancy, weak identities are explained without fake UI states', () => {
   const value = snapshot(); value.registeredSessions = [];
   const html = render(value, weakId);
-  assert(visibleText(html).includes('Unregistered')); assert(html.includes('data-session-status="noRegisteredSession"'));
+  assert(visibleText(html).includes('Not open')); assert(html.includes('data-session-status="noRegisteredSession"'));
   assert(visibleText(html).includes('Workspaces can’t be opened on this display right now.'));
   assert.match(html, /data-session-action="Create"[^>]* disabled=""/);
   for (const forbidden of ['STARTING', 'CLOSING', 'DISCONNECTED', 'AVAILABLE']) assert(!html.includes(forbidden));

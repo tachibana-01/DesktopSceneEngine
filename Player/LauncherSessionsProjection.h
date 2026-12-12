@@ -19,11 +19,12 @@ struct LauncherRegisteredSession
     QUuid incarnation;
     bool controlConnected = false;
     std::optional<RoleCloseOperation> closeOperation;
+    QString mainCaption;
 
     friend bool operator==(const LauncherRegisteredSession& left, const LauncherRegisteredSession& right)
     {
         if (left.boundDisplayId != right.boundDisplayId || left.incarnation != right.incarnation
-            || left.controlConnected != right.controlConnected
+            || left.controlConnected != right.controlConnected || left.mainCaption != right.mainCaption
             || left.closeOperation.has_value() != right.closeOperation.has_value()) return false;
         return !left.closeOperation || (left.closeOperation->key == right.closeOperation->key
             && left.closeOperation->result == right.closeOperation->result);

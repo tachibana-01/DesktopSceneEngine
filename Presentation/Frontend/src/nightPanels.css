@@ -1,0 +1,91 @@
+/* Main's transient surfaces use the same palette above the editor and native preview. */
+.field-main {
+  :is(.session-modal,.ed-property-panel,.ed-mode-menu) {
+    color-scheme: dark;
+    background: #182128;
+    color: var(--ink);
+    border: 1px solid #394954;
+    border-radius: 10px;
+    box-shadow: 0 12px 36px #0007, 0 2px 6px #0003;
+    font: 13px var(--sans);
+  }
+
+  /* File, entity, sequence and property choice menus */
+  .session-command-menu, .ed-mode-menu { padding: 5px; border-radius: 9px; }
+  .session-command-menu { width: 224px; }
+  .inspector-choice-menu { width: 184px; min-width: 0; }
+  .ed-mode-menu { min-width: 146px; }
+  :is(.session-command-menu,.ed-mode-menu) button[role] {
+    min-height: 32px; padding: 6px 10px;
+    font: 12.5px/1.35 var(--sans);
+    background: transparent; color: var(--ink); border-radius: 6px;
+    &:enabled:is(:hover,:focus-visible) { background: #293842; color: var(--ink); }
+    &:is([aria-selected=true],[aria-checked=true]) { color: var(--accent); background: #203b3b; }
+    &:is([aria-selected=true],[aria-checked=true]):hover { background: #294848; }
+    &:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+    &[data-command=delete] { color: #ff9585; }
+    &[data-command=delete]:enabled:is(:hover,:focus-visible) { color: #ffb1a4; background: #452e30; }
+    &:disabled { color: var(--muted); opacity: .55; background: transparent; }
+  }
+  .session-command-menu hr { border-color: var(--line); margin: 4px 8px; }
+  .session-command-menu .session-menu-shortcut { color: var(--muted); font: 11px var(--mono); }
+
+  /* Confirmation, save and rename */
+  .session-modal:not(.session-command-menu) { padding: 20px 22px; width: min(420px,calc(100vw - 32px)); }
+  .session-modal:not(.session-command-menu)::backdrop { background: #02080db3; }
+  .session-modal-heading { margin-bottom: 14px; }
+  .session-modal-heading h2, .ed-property-heading h2 { font: 600 17px/1.3 var(--sans); letter-spacing: 0; }
+  .session-modal p { margin: 6px 0; line-height: 1.55; }
+  .session-modal .session-dialog-note, .session-dialog-label { color: var(--muted); font-size: 12px; }
+  .session-modal [data-level=error] { color: #ff9585; }
+  .session-dialog-close { color: var(--muted); border-radius: 6px; }
+  .session-dialog-close:hover { color: var(--ink); background: #30404a; }
+  .session-dialog-actions { margin-top: 18px; padding-top: 14px; gap: 8px; }
+  :is(.session-modal,.ed-property-panel) .session-dialog-actions button, .ed-pref-actions .fw-btn {
+    padding: 6px 14px; min-width: 72px; min-height: 32px;
+    font: 550 12.5px var(--sans); border-radius: 6px;
+    background: var(--light); color: var(--ink); border: 1px solid #3a4b56;
+    &:enabled:hover { background: #2a3943; border-color: #546875; }
+    &.session-dialog-primary { background: var(--accent); border-color: transparent; color: #112925; }
+    &.session-dialog-primary:enabled:hover { background: #b1f3df; border-color: transparent; }
+    &[data-decision-discard] { margin-right: auto; background: transparent; border-color: transparent; color: #ff9585; }
+    &[data-dialog-confirm]:not(.session-dialog-primary) { background: #ff9585; border-color: transparent; color: #361619; }
+    &[data-dialog-confirm]:not(.session-dialog-primary):enabled:hover { background: #ffb1a4; }
+  }
+
+  /* Floating view, rename and property editors */
+  .ed-property-panel {
+    width: 556px;
+    & > header { align-items: center; padding-right: 8px; background: #1c272f; }
+    & > header button { margin: 0; }
+    .ed-property-grip { padding: 11px 0 11px 16px; cursor: move; }
+    .ed-property-grip small { margin-bottom: 3px; font: 600 10.5px var(--sans); letter-spacing: .07em; }
+    .ed-property-heading span { font-size: 12px; }
+    .ed-property-body { padding: 14px 16px 16px; }
+    .ed-options label { font-size: 12.5px; }
+    .ed-options input { accent-color: var(--accent); width: 15px; height: 15px; }
+    .ed-options label:has(select) { display: grid; gap: 7px; grid-template-columns: minmax(0,1fr); }
+    .ed-options select { width: 100%; max-width: none; }
+    .ed-options select, [data-rename-value] { height: 34px; padding: 5px 9px; font: 13px var(--sans); }
+    :is(input:not([type=range]):not([readonly]),.session-choice,select) {
+      color: var(--ink); background: var(--light); border: 1px solid #394954; border-radius: 6px;
+      &:enabled:is(:hover,[aria-expanded=true]) { background: #26353e; border-color: #526874; }
+      &:disabled { background: var(--light); border-color: var(--line); color: var(--muted); }
+    }
+    .ed-property-fields { gap: 16px 22px; }
+    .inspector-identity .inspector-property { grid-template-columns: minmax(0,1fr); gap: 5px; }
+    .inspector-section h3 { color: var(--accent); font: 600 11px var(--sans); letter-spacing: .07em; margin-bottom: 7px; }
+    .ed-property-fields :is(.inspector-property,.inspector-ratio-pair) { min-height: 36px; }
+    .ed-property-fields :is(.inspector-property-label,.inspector-ratio-pair>span) { font-size: 12px; }
+    .ed-property-fields :is(.inspector-number,.inspector-name,.inspector-rate-entry,.session-choice,.inspector-source) {
+      height: 30px; font: 12px var(--sans);
+    }
+    .ed-property-fields .inspector-source { padding-inline: 8px; border-radius: 6px; background: var(--paper); }
+    .ed-property-fields :is(.inspector-number,.inspector-readout,.property-output) { font: 12px var(--mono); color: var(--ink); }
+    .session-choice > span:last-child { color: var(--muted); }
+    .inspector-apply { color: var(--accent); background: #203b3b; border-color: #395957; border-radius: 6px; font-size: 11px; }
+    .inspector-apply:enabled:hover { background: #294848; }
+    .range-property input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: #43555f; }
+    .range-property input::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: var(--accent); }
+  }
+}

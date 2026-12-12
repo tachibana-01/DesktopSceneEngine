@@ -8,7 +8,6 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QStackedLayout>
-#include <QStyleHints>
 #include <QVariant>
 #include <QVBoxLayout>
 
@@ -28,7 +27,7 @@ namespace
 {
 constexpr UINT_PTR FrameSubclass = 1;
 constexpr auto RoleProperty = L"DSE.ProductWindowRole";
-constexpr COLORREF Paper = RGB(245, 242, 233);
+constexpr COLORREF WindowCanvas = RGB(16, 22, 27);
 
 bool highContrast() noexcept
 {
@@ -61,7 +60,7 @@ Qt::WindowFlags productWindowFlags()
 
 void applyTitleTheme(HWND hwnd)
 {
-    const BOOL dark = QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark && !highContrast();
+    const BOOL dark = !highContrast();
     DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
 }
 
@@ -69,7 +68,7 @@ bool eraseProductFrame(HWND hwnd, HDC target)
 {
     RECT bounds{};
     if (!target || !GetClientRect(hwnd, &bounds)) return false;
-    const auto previous = SetDCBrushColor(target, highContrast() ? GetSysColor(COLOR_WINDOW) : Paper);
+    const auto previous = SetDCBrushColor(target, highContrast() ? GetSysColor(COLOR_WINDOW) : WindowCanvas);
     const auto erased = FillRect(target, &bounds, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
     if (previous != CLR_INVALID) SetDCBrushColor(target, previous);
     return erased != FALSE;
@@ -475,12 +474,15 @@ ProductWindowHost::ProductWindowHost(ProductWindowRole role, QWidget* parent)
     QPalette palette = viewport_->palette();
     if (!highContrast())
     {
-        palette.setColor(QPalette::Window, QColor{GetRValue(Paper), GetGValue(Paper), GetBValue(Paper)});
-        palette.setColor(QPalette::WindowText, QColor{36, 37, 31});
-        caption->setStyleSheet(QStringLiteral(
-            "#dseStartupCaption { background: #eeeadf; border-bottom: 1px solid #c5beae; }"
-            "#dseProductFallbackClose { background: transparent; color: #403d34; border: none; font-size: 18px; }"
-            "#dseProductFallbackClose:hover { background: #aa3a25; color: #fff9e9; }"));
+        palette.setColor(QPalette::Window, QColor{GetRValue(WindowCanvas), GetGValue(WindowCanvas), GetBValue(WindowCanvas)});
+        palette.setColor(QPalette::WindowText, QColor{238, 244, 245});
+        fallback_->setStyleSheet(QStringLiteral(R"(
+            QLabel { font-family: "Segoe UI Variable", "Microsoft YaHei UI"; }
+            #dseStartupCaption { background: #182128; border-bottom: 1px solid #30404a; }
+            #dseProductStartupStatus { color: #a0b1ba; }
+            #dseProductFallbackClose { background: transparent; color: #eef4f5; border: none; border-radius: 6px; font-size: 18px; }
+            #dseProductFallbackClose:hover { background: #ff9585; color: #112925; }
+        )"));
         setPalette(palette);
     }
     setAutoFillBackground(true);

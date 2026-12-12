@@ -67,7 +67,7 @@ try {
   await load();
   await check('Initial registry absence remains neutral with explicit Create intent', async () => {
     const value = await facts(); assert.equal(value.status, 'noRegisteredSession'); assert.equal(value.incarnation, '');
-    assert.equal(value.statusLabel, 'Unregistered'); assert.equal(value.actionLabel, 'Start workspace');
+    assert.equal(value.statusLabel, 'Not open'); assert.equal(value.actionLabel, 'Start workspace');
     assert(await evaluate('document.querySelector("[data-session-action=Create]")?.disabled === false'));
   });
   await check('Live join appears on exact physical Display card without Refresh', async () => {

@@ -1204,6 +1204,9 @@ void SessionApplication::commitOpenProject(OpenProjectCandidate candidate)
     stopActivePlayback();
     closeAllBackgroundMusicWindows();
     workspaceModel_.replaceAuthoredProject(std::move(candidate.project));
+    const auto& lists = workspaceModel_.playlists();
+    if (!lists.isEmpty())
+        (void)workspaceModel_.selectPlaylist(lists.constFirst().id);
     documentState_.currentPath = std::move(candidate.path);
     documentState_.markClean(workspaceModel_.authoredRevision());
 
@@ -1425,7 +1428,7 @@ AuthoredResult SessionApplication::executeAuthoredOperation(const AuthoredReques
         refreshLists = true;
         break;
     case AuthoredAction::MovePlaylist:
-        if (request.direction != -1 && request.direction != 1)
+        if (request.direction == 0)
             return reject(AuthoredStatus::InvalidValue);
         (void)workspaceModel_.movePlaylist(request.playlistId, request.direction);
         accepted = true; // A current-order boundary is a semantic no-op.
@@ -1471,7 +1474,7 @@ AuthoredResult SessionApplication::executeAuthoredOperation(const AuthoredReques
         refreshLists = true;
         break;
     case AuthoredAction::MoveItem:
-        if (request.direction != -1 && request.direction != 1)
+        if (request.direction == 0)
             return reject(AuthoredStatus::InvalidValue);
         (void)workspaceModel_.moveItem(*request.itemId, request.direction);
         accepted = true; // Existing ordering changes do not rebind playback.

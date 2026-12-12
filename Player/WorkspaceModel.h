@@ -190,7 +190,7 @@ public:
     [[nodiscard]] bool selectPlaylist(PlaylistId id);
     [[nodiscard]] bool activatePlaylist(PlaylistId id);
     [[nodiscard]] bool setPlaylistEnabled(PlaylistId id, bool enabled);
-    [[nodiscard]] bool movePlaylist(PlaylistId id, int direction);
+    [[nodiscard]] bool movePlaylist(PlaylistId id, int offset);
     [[nodiscard]] bool setPlaylistPlaybackMode(PlaybackSequenceMode mode) noexcept;
     [[nodiscard]] bool setPlaylistItemPlaybackMode(
         PlaylistId id,
@@ -224,7 +224,7 @@ public:
     [[nodiscard]] bool activateItem(ItemId id);
     [[nodiscard]] bool setActiveItem(ItemId id);
     [[nodiscard]] bool setItemEnabled(ItemId id, bool enabled);
-    [[nodiscard]] bool moveItem(ItemId id, int direction);
+    [[nodiscard]] bool moveItem(ItemId id, int offset);
     void clearActivePlayback() noexcept;
     [[nodiscard]] bool setImageDisplayDuration(ItemId id, double durationSeconds);
     [[nodiscard]] bool setVideoPlaybackRate(ItemId id, double playbackRate);

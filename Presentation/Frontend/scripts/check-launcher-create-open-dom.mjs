@@ -165,7 +165,7 @@ try {
       assert(facts.height<=height && facts.width<=width && facts.top>=0 && facts.bottom<=height && facts.hit,
         JSON.stringify({width,height,facts}));
       assert(facts.overflow.every(value=>value!=='hidden'&&value!=='clip'));
-      for (const label of ['显示器 1','24G40E','未登记','创建工作区']) assert(facts.text.includes(label), label);
+      for (const label of ['显示器 1','24G40E','未打开','创建工作区']) assert(facts.text.includes(label), label);
       assert(!/DISPLAY1|经过验证|持久会话归属|当前语言/.test(facts.text));
     }
   });

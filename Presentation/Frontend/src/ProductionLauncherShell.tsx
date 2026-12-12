@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ProductionLauncherFacade, type LauncherBootstrapSnapshot, type LauncherDisplay, type LauncherDisplayCatalog } from './ProductionLauncherFacade.ts';
 import { ProductionLauncherController, type LauncherIdentifyFeedback, type LauncherSessionActionFeedback, type ProductionLauncherState } from './ProductionLauncherController.ts';
 import type { LauncherLanguageFeedback } from './ProductionLauncherController.ts';
@@ -90,22 +90,15 @@ function MonitorStudy({ display, language, onIdentify, identifyPending }: {
   const copy = launcherCopy(language);
   const name = displayName(display, language);
   const number = numberLabel(display.displayNumber);
-  const aspect = display.pixelWidth > 0 && display.pixelHeight > 0 ? display.pixelWidth / display.pixelHeight : 16 / 9;
   const rate = display.refreshRate;
-  return <figure className="fl-plate">
+  return <figure className="fl-plate" data-primary={display.primary}>
     <div className="fl-studio">
-      <span className="fl-plate-ref">{copy.display} / {number}</span>
+      <span className="fl-plate-ref"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" width="20" height="20"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3M7 21h10"/></svg>{copy.display} {number}</span>
       <FieldworkIdentify data-identify-display data-identify-target={display.id}
         aria-label={copy.identify + ' ' + name} aria-busy={identifyPending} aria-disabled={identifyPending}
         onClick={() => { if (!identifyPending) onIdentify(); }}>
         {copy.identifyShort}
       </FieldworkIdentify>
-      <div className="fl-wall-line" aria-hidden="true" /><div className="fl-ruler" aria-hidden="true" />
-      <div className="fl-monitor" aria-hidden="true"
-        style={{'--panel-width': (Math.min(1, aspect / (16 / 9)) * 73) + '%', '--screen-ratio': aspect} as CSSProperties}>
-        <div className="fl-monitor-case"><div className="fl-monitor-glass fl-idle"><span className="fl-screen-number">{number}</span></div><i className="fl-light"/></div>
-        <div className="fl-neck"/><div className="fl-foot"/>
-      </div>
     </div>
     <figcaption><div><strong className="fl-hardware-name">{name}</strong><small className="fl-spec">
       {display.pixelWidth} × {display.pixelHeight}{rate && rate.denominator > 0 ? ' · ' + Number((rate.numerator / rate.denominator).toFixed(2)) + ' Hz' : ''}
@@ -133,12 +126,16 @@ function DisplayIndex({snapshot, catalog, selectedId, language, onSelect}: {
       {catalog.displays.map((d, index) => {
         const selected = d.id === selectedId;
         const action = launcherDisplayAction(snapshot, catalog, d.id);
+        const project = action.session?.facts.project;
         return <button key={d.id} type="button" className="fl-display-row" data-display-id={d.id}
-          aria-label={copy.select + ' ' + displayName(d, language)} aria-pressed={selected}
+          aria-label={copy.select + ' ' + displayName(d, language) + (project ? ' · ' + project.name : '')} aria-pressed={selected}
           data-selected={selected} onClick={() => onSelect(d.id)} onKeyDown={event => onKey(event,index)}>
           <span className="fl-display-number">{numberLabel(d.displayNumber)}</span>
           <span className="fl-display-name"><strong>{displayName(d, language)}</strong><small>{d.primary ? copy.primary : copy.secondary} · {d.pixelWidth} × {d.pixelHeight}</small></span>
-          <RegistrationFact session={action.session} starting={action.status === 'STARTING'} language={language}/>
+          <span className="fl-display-status">
+            <RegistrationFact session={action.session} starting={action.status === 'STARTING'} language={language}/>
+            {project && <span className="fl-row-project" title={project.name}>{project.name}</span>}
+          </span>
         </button>;
       })}
     </div></section>;
@@ -173,6 +170,7 @@ export function ProductionLauncherView({ snapshot, catalog, selectedId, onSelect
   const sessions = [...launcherSessionPresentation(snapshot, catalog).values()];
   const selectedSession = selected ? sessions.find(session => session.facts.boundDisplayId === selected.id) : undefined;
   const selectedAction = selected ? launcherDisplayAction(snapshot, catalog, selected.id) : undefined;
+  const project = selectedSession?.facts.project;
   const selectedFeedback = selected && sessionActionFeedback?.displayId === selected.id
     && (sessionActionFeedback.kind === 'Create' || sessionActionFeedback.incarnation === selectedSession?.facts.incarnation) ? sessionActionFeedback : null;
   const selectedReceipt = !selectedSession ? selectedAction?.operation : undefined;
@@ -206,7 +204,7 @@ export function ProductionLauncherView({ snapshot, catalog, selectedId, onSelect
             aria-busy={refreshing} disabled={refreshing} onClick={onRefresh}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/></svg>
           </button>
-          {onSettings && <button className="fl-button" type="button" data-settings-open onClick={onSettings} aria-label={copy.settings}>
+          {onSettings && <button className="fl-button" type="button" data-settings-open title={copy.settings} onClick={onSettings} aria-label={copy.settings}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h9m4 0h5M3 12h2m4 0h12M3 18h12m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>{copy.settings}
           </button>}
         </div></header>
@@ -219,10 +217,13 @@ export function ProductionLauncherView({ snapshot, catalog, selectedId, onSelect
             data-create-operation-id={selectedAction.operation?.operationId ?? ''} data-create-operation-state={selectedAction.operation?.state ?? ''}
             data-session-control-connected={selectedSession?.facts.controlConnected} data-session-close-result={selectedSession?.facts.closeOperation?.result ?? ''}>
             <div className="fl-subhead"><span>{copy.workspace}</span><span>{copy.display} {numberLabel(selected.displayNumber)}</span></div>
-            <h2 id="detail-title">{selectedSession ? selectedSession.status === 'CLOSING' ? copy.closing : copy.registered :
-              selectedAction.status === 'STARTING' ? copy.starting : copy.noWorkspace}</h2>
-            {(!selectedSession || selectedAction.enabled) && <p>{selectedSession ? copy.sessionRegistered : selectedAction.status === 'STARTING' ? copy.sendingCreate :
-              selected.persistentOwnerCapable ? copy.sessionUnknown : copy.notOwnerCapable}</p>}
+            <h2 id="detail-title" title={project?.name}>{project?.name ?? (selectedSession ?
+              selectedSession.status === 'CLOSING' ? copy.closing : copy.registered :
+              selectedAction.status === 'STARTING' ? copy.starting : copy.noWorkspace)}</h2>
+            {project ? <p>{selectedSession?.status === 'CLOSING' ? copy.closing : copy.registered}
+              {project.dirty && <span className="fl-unsaved">{translateSession(language, 'Unsaved changes')}</span>}
+            </p> : (!selectedSession || selectedAction.enabled) && <p>{selectedSession ? copy.sessionRegistered :
+              selectedAction.status === 'STARTING' ? copy.sendingCreate : selected.persistentOwnerCapable ? copy.sessionUnknown : copy.notOwnerCapable}</p>}
             <SessionSecondaryFacts session={selectedSession} language={language}/>
             <SessionAction action={selectedAction} displayId={selected.id} language={language}
               createPending={createRequestDisplayIds.includes(selected.id)} openPending={openRequestIncarnations.includes(selectedSession?.facts.incarnation ?? '')}
@@ -241,7 +242,10 @@ export function ProductionLauncherView({ snapshot, catalog, selectedId, onSelect
         {unresolvedSessions.map((session, index) => <div className="production-session-record" key={session.facts.incarnation}
           data-session-incarnation={session.facts.incarnation} data-bound-display-id={session.facts.boundDisplayId}
           data-session-control-connected={session.facts.controlConnected} data-session-close-result={session.facts.closeOperation?.result ?? ''}>
-          <div className="production-session-record-heading"><span className="production-session-bound">{copy.workspace}{unresolvedSessions.length > 1 ? ' ' + (index + 1) : ''}</span>
+          <div className="production-session-record-heading">
+            <span className="production-session-bound" title={session.facts.project?.name}>
+              {session.facts.project?.name ?? (copy.workspace + (unresolvedSessions.length > 1 ? ' ' + (index + 1) : ''))}
+            </span>
             <RegistrationFact session={session} language={language} /></div>
           <SessionSecondaryFacts session={session} language={language} />
           <SessionAction action={launcherDisplayAction(snapshot, catalog, session.facts.boundDisplayId)} displayId={session.facts.boundDisplayId}

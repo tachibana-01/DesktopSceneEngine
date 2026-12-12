@@ -23,7 +23,7 @@ body { margin: 0; min-width: 360px; }
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 2px solid var(--text-secondary); outline-offset: 5px; }
 svg { flex-shrink: 0; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
-::selection { background: #D8DFCA; color: #24251F; }
+::selection { background: #96e6ce; color: #112925; }
 .launcher-shell { min-height: 100svh; }
 .title-bar { height: 64px; display: flex; align-items: center; padding: 0 18px 0 30px; user-select: none; }
 .application-identity { font-size: 11px; font-weight: 600; letter-spacing: .15em; color: #b8bdc6; white-space: nowrap; }

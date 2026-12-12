@@ -41,6 +41,7 @@ export interface LauncherRegisteredSession {
   boundDisplayId: string;
   incarnation: string;
   controlConnected: boolean;
+  project?: { name: string; dirty: boolean };
   closeOperation?: { generation: string; request: string; result: LauncherCloseResult };
 }
 export type LauncherCreateState = 'Pending' | 'Registered' | 'LaunchFailed' | 'ExitedBeforeRegistration' | 'Uncertain';
@@ -151,10 +152,14 @@ function sessionFacts(value: Record<string, unknown>): boolean {
   }
   const displays = new Set<string>(), incarnations = new Set<string>();
   for (const item of value.registeredSessions) {
-    if (!record(item) || !exactKeys(item, ['boundDisplayId', 'incarnation', 'controlConnected'], ['closeOperation'])
+    if (!record(item) || !exactKeys(item, ['boundDisplayId', 'incarnation', 'controlConnected'], ['closeOperation', 'project'])
       || !text(item.boundDisplayId) || !uuid(item.incarnation) || typeof item.controlConnected !== 'boolean'
       || displays.has(item.boundDisplayId) || incarnations.has(launcherEpochIdentity(item.incarnation))) return false;
     displays.add(item.boundDisplayId); incarnations.add(launcherEpochIdentity(item.incarnation));
+    if (Object.hasOwn(item, 'project')) {
+      const project = item.project;
+      if (!record(project) || !exactKeys(project, ['name', 'dirty']) || !text(project.name) || typeof project.dirty !== 'boolean') return false;
+    }
     if (Object.hasOwn(item, 'closeOperation')) {
       const close = item.closeOperation;
       if (!record(close) || !exactKeys(close, ['generation', 'request', 'result']) || !uuid(close.generation)

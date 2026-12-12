@@ -72,7 +72,9 @@ const glyphs = {
   up:'m6 14 6-6 6 6', down:'m6 10 6 6 6-6',
   trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   cue:'m5 7 8 5-8 5Zm10 0 6 5-6 5',
-  playlist:'M3 5h17M3 11h12M3 17h7',
+  playlist:'M3 5h17M3 11h10M3 17h6M19 10v8a3 3 0 1 1-3-3h3',
+  levels:'M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4',
+  note:'M9 17V5l11-2v12M9 9l11-2M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
   item:'m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5',
   warning:'m12 3 9 17H3l9-17Zm0 6v4m0 3v.2'
 };
@@ -102,7 +104,7 @@ function SourceChannel({scope, queue, runtime}:{scope:BgmScope;queue:BgmQueue|nu
   const gain=track && queue ? Math.round(100*track.volume*queue.volume) : 0;
   return <div className="fm-bus" data-bgm-monitor={scope} data-current-track-id={runtime?.currentTrackId??''}>
     <div className="fm-bus-copy">
-      <small>{t(scope==='playlist'?'Playlist source':'Item source')}{track&&<em data-bgm-runtime-status>{status}</em>}</small>
+      <small><Glyph name={scope}/>{t(scope==='playlist'?'Playlist source':'Item source')}{track&&<em data-bgm-runtime-status>{status}</em>}</small>
       <strong className={track?'':'fm-instrument-idle'} title={track?.source}>
         {track ? track.alias||track.source : status}
       </strong>
@@ -122,10 +124,19 @@ function SourceMonitor({snapshot, playlist, item, outputMute}:{
   const turning=[playlist,item].some(r=>r?.playbackState==='playing' && r.active && r.phase==='playing' && r.currentTrackId);
   const sceneState=transport==='playing'?'Scene playing':transport==='paused'?'Scene paused':transport==='stopped'?'Scene stopped':'Connecting…';
   return <section className="fm-screen" aria-label={t('Source monitor')}>
-    <div className="fm-deck" aria-hidden="true"><div className={'fm-record'+(turning?' is-turning':'')}><i/></div><b className="fm-arm"/></div>
-    <div className="fm-signals"><div className="fm-status-line"><span>{t('Source monitor')}</span>
-      <span className={'fm-lamp'+(outputMute?' muted':turning?' on':'')} role="status" data-output-mute={outputMute??'off'}><i/>
-        {outputMute && <strong>{t(outputMute==='applied'?'Output muted':'Mute requested')} · </strong>}{t(sceneState)}</span></div>
+    <h1><Glyph name="levels"/>{t('Source monitor')}</h1>
+    <div className="fm-album"><div className="fm-deck" aria-hidden="true">
+      <div className={'fm-record'+(turning?' is-turning':'')}><i/></div>
+      <div className="fm-sleeve"/>
+    </div>
+    <div className="fm-playing">
+      <h2 title={snapshot.playlist.alias}>{snapshot.playlist.alias}</h2>
+      <div className={'fm-lamp'+(outputMute?' muted':turning?' on':'')} role="status" data-output-mute={outputMute??'off'}><i/>
+        {outputMute&&<strong>{t(outputMute==='applied'?'Output muted':'Mute requested')} · </strong>}{t(sceneState)}
+      </div>
+    </div>
+    </div>
+    <div className="fm-signals">
       <SourceChannel scope="playlist" queue={snapshot.playlistQueue} runtime={playlist}/>
       <SourceChannel scope="item" queue={snapshot.itemQueue} runtime={item}/>
     </div>
@@ -163,6 +174,9 @@ function QueueEditor({scope, snapshot, runtime, selection, onSelect, onItem, onE
   const tracks=queue?.tracks??[];
   const index=tracks.findIndex(track=>track.id===selection);
   const selected=tracks[index];
+  useLayoutEffect(()=>{
+    if(selection)rows.current.get(selection)?.scrollIntoView({block:'nearest'});
+  },[selection,index]);
   const failure=runtime?.lastFailedAttempt;
   const failed=tracks.find(track=>track.id===failure?.trackId);
   const canUse=Boolean(queue?.enabled && runtime?.active && runtime.exists && runtime.switchEligible
@@ -196,7 +210,10 @@ function QueueEditor({scope, snapshot, runtime, selection, onSelect, onItem, onE
     <div className="fm-table">
       <div className="fm-columns" aria-hidden="true"><span>{t('No.')}</span><span>{t('Track')}</span><span>{t('State')}</span><span>{t('File')}</span></div>
       <div className="fm-rows" role="group" aria-label={scopeName+' '+t('tracks')}>
-        {!tracks.length&&<p className="fm-no-tracks">{t(queue?'No music added':'No Item selected')}</p>}
+        {!tracks.length&&<div className="fm-no-tracks">
+          <span aria-hidden="true"><Glyph name="note"/></span>
+          {t(queue?'No music added':'No Item selected')}
+        </div>}
         {tracks.map((track,i)=>{
           const chosen=track.id===selection,current=track.id===runtime?.currentTrackId,attempt=track.id===failure?.trackId;
           const extension=track.source.match(/\.([a-z\d]{1,5})$/i)?.[1]?.toUpperCase()??'—';
@@ -205,14 +222,14 @@ function QueueEditor({scope, snapshot, runtime, selection, onSelect, onItem, onE
             aria-current={current?'true':undefined} tabIndex={(index<0?0:index)===i?0:-1}
             ref={node=>{if(node)rows.current.set(track.id,node);else rows.current.delete(track.id);}}
             onClick={()=>onSelect(scope,track.id)} onKeyDown={event=>rowKey(event,i)}>
-            <span className="fm-num">{String(i+1).padStart(2,'0')}</span><span className="fm-tname">{track.alias||track.source}</span>
+            <span className="fm-num">{current?<Glyph name="levels"/>:String(i+1).padStart(2,'0')}</span><span className="fm-tname">{track.alias||track.source}</span>
             <span className={'fm-state'+(attempt?' is-failed':'')}>{current&&<><i/>{t('Current')}</>}{attempt&&<Glyph name="warning"/>}
               {attempt&&!current&&t('Failed attempt')}</span><span className="fm-format">{extension}</span>
           </button>;
         })}
       </div>
     </div>
-    {selected&&<><div className="fm-inspect"><div className="fm-selected"><span className="fm-small">{t('Selected track')}</span>
+    {selected&&<div className="fm-inspector"><div className="fm-inspect"><div className="fm-selected"><span className="fm-small">{t('Selected track')}</span>
       <strong><BgmText text={selected.alias||selected.source}/></strong><small><BgmText text={selected.source}/></small></div>
       <BgmVolume key={selected.id} kind="track" trackId={selected.id} label={t('Track Volume')}
         value={selected.volume} disabled={disabled} onChange={value=>onEdit(scope,{type:'BgmSetTrackVolume',trackId:selected.id,value})}/></div>
@@ -220,8 +237,8 @@ function QueueEditor({scope, snapshot, runtime, selection, onSelect, onItem, onE
         <span/><Tool control="move-up" label={t('Move Up')} glyph="up" disabled={disabled||index<=0} onClick={()=>void onEdit(scope,{type:'BgmMoveTrack',trackId:selected.id,direction:-1})}/>
         <Tool control="move-down" label={t('Move Down')} glyph="down" disabled={disabled||index>=tracks.length-1} onClick={()=>void onEdit(scope,{type:'BgmMoveTrack',trackId:selected.id,direction:1})}/>
         <Tool control="remove" label={t('Remove')} glyph="trash" disabled={disabled} onClick={()=>void onEdit(scope,{type:'BgmRemoveTrack',trackId:selected.id})}/>
-      </div></>}
-    {failure&&<p className="fm-failure" role="status" data-bgm-failure><Glyph name="warning"/>{t('Failed attempt')} · {failed?.alias||failed?.source||t('Previous source')} · {t(failures[failure.code]??'Unknown cause')}</p>}
+      </div></div>}
+    {failure&&<p className="fm-failure" role="status" data-bgm-failure><Glyph name="warning"/>{t('Failed attempt')} · <span title={failed?.source}>{failed?.alias||failed?.source||t('Previous source')}</span> · {t(failures[failure.code]??'Unknown cause')}</p>}
   </section>;
 }
 
@@ -235,12 +252,12 @@ export function BackgroundMusicShell({snapshot,outputMute,playlistRuntime,itemRu
     data-selected-item-id={snapshot.selectedItemId??''} data-language={snapshot.language}>
     <ProductTitleBar text={t} beforeDrag={<span className="bgm-chrome-title">{t('Background Music')}</span>}/>
     <main className="bgm-scroller" aria-label={t('Background music configuration')}><div className="fm-room">
-      <header className="fm-heading"><div><h1>{t('Music')} <em>{t('console')}</em></h1><p>{snapshot.playlist.alias}</p></div></header>
       <SourceMonitor snapshot={snapshot} outputMute={outputMute} playlist={playlistRuntime} item={itemRuntime}/>
       <section className="fm-library"><div className="fm-tabs"><div role="group" aria-label={t('Music queue')}>
         {(['playlist','item'] as const).map(id=><button key={id} type="button" data-bgm-scope-tab={id} aria-pressed={scope===id}
           aria-label={t(id==='playlist'?'Playlist Global BGM':'Item BGM')} disabled={id==='item'&&!snapshot.selectedItemId}
-          onClick={()=>setScope(id)}><Glyph name={id}/>{t(id==='playlist'?'Playlist music':'Item music')}</button>)}</div>
+          onClick={()=>setScope(id)}><Glyph name={id}/>{t(id==='playlist'?'Playlist music':'Item music')}
+          <span>{id==='playlist'?snapshot.playlistQueue.tracks.length:snapshot.itemQueue?.tracks.length??0}</span></button>)}</div>
         <Tool control="add" glyph="plus" label={t(snapshot.pending?.scope===scope?'Choosing files…':'Add tracks')} showLabel
           disabled={busy||!queue||!!snapshot.pending} onClick={()=>void onEdit(scope,{type:'BgmAddTracks'})}/>
       </div>

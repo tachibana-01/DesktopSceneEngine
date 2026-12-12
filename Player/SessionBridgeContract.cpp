@@ -282,8 +282,8 @@ std::optional<AuthoredRequest> authoredIntent(AuthoredAction action, const QJson
         break;
     case AuthoredAction::MovePlaylist: case AuthoredAction::MoveItem:
         fields.insert("direction");
-        if (payload.value("direction") != QJsonValue{-1} && payload.value("direction") != QJsonValue{1}) return {};
         request.direction = payload.value("direction").toInt();
+        if (request.direction == 0) return {};
         break;
     case AuthoredAction::SetPlaylistEnabled: case AuthoredAction::SetItemEnabled:
         fields.insert("enabled");

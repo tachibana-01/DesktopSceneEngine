@@ -13,12 +13,13 @@ export interface PresentationPatch {
 }
 type PlaylistTarget={playlistId:string};
 type ItemTarget=PlaylistTarget&{itemId:string};
+type Move={direction:number}; // Signed displacement within the same list.
 export interface AuthoredPayloads {
   SelectPlaylist:PlaylistTarget;
   AddPlaylist:Record<string,never>;
   RenamePlaylist:PlaylistTarget&{alias:string;expectedAlias:string};
   RemovePlaylist:PlaylistTarget&{expectedAlias:string};
-  MovePlaylist:PlaylistTarget&{direction:-1|1};
+  MovePlaylist:PlaylistTarget&Move;
   SetPlaylistEnabled:PlaylistTarget&{enabled:boolean};
   SetProjectPolicy:{mode:SequenceMode};
   SetPlaylistPolicy:PlaylistTarget&{mode:SequenceMode};
@@ -27,7 +28,7 @@ export interface AuthoredPayloads {
   AddMedia:PlaylistTarget;
   RenameItem:ItemTarget&{alias:string;expectedAlias:string};
   RemoveItem:ItemTarget&{expectedAlias:string};
-  MoveItem:ItemTarget&{direction:-1|1};
+  MoveItem:ItemTarget&Move;
   SetItemEnabled:ItemTarget&{enabled:boolean};
   SetImageDuration:ItemTarget&{value:number};
   ApplyVideoRate:ItemTarget&{value:number};

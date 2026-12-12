@@ -327,6 +327,23 @@ enum class MutationResult
     return true;
 }
 
+// Insert at the destination without disturbing the order of the other entries.
+template<class Iterator>
+[[nodiscard]] bool moveBy(Iterator first, Iterator current, Iterator last, int offset)
+{
+    if (offset == 0 || offset < first - current || offset >= last - current)
+    {
+        return false;
+    }
+
+    const auto target = current + offset;
+    if (offset < 0)
+        std::rotate(target, current, current + 1);
+    else
+        std::rotate(current, current + 1, target + 1);
+    return true;
+}
+
 [[nodiscard]] bool moveMusicTrack(
     Domain::BackgroundMusicQueue& queue,
     TrackId trackId,
@@ -886,35 +903,17 @@ bool WorkspaceModel::setPlaylistEnabled(PlaylistId id, bool enabled)
     return true;
 }
 
-bool WorkspaceModel::movePlaylist(PlaylistId id, int direction)
+bool WorkspaceModel::movePlaylist(PlaylistId id, int offset)
 {
-    if (direction != -1 && direction != 1)
+    auto& playlists = authoredProject_.playlists;
+    const auto authoredId = toAuthoredId(id);
+    const auto current = std::find_if(playlists.begin(), playlists.end(),
+        [&authoredId](const auto& entry) { return entry.id == authoredId; });
+    if (current == playlists.end() || !moveBy(playlists.begin(), current, playlists.end(), offset))
     {
         return false;
     }
 
-    const Domain::PlaylistId authoredId = toAuthoredId(id);
-    const auto iterator = std::find_if(
-        authoredProject_.playlists.begin(),
-        authoredProject_.playlists.end(),
-        [&authoredId](const Domain::AuthoredPlaylist& candidate)
-        {
-            return candidate.id == authoredId;
-        });
-    if (iterator == authoredProject_.playlists.end())
-    {
-        return false;
-    }
-
-    const auto currentIndex = std::distance(authoredProject_.playlists.begin(), iterator);
-    const auto targetIndex = currentIndex + direction;
-    if (targetIndex < 0
-        || targetIndex >= static_cast<decltype(targetIndex)>(authoredProject_.playlists.size()))
-    {
-        return false;
-    }
-
-    std::iter_swap(iterator, authoredProject_.playlists.begin() + targetIndex);
     rebuildCompatibilityView();
     bumpAuthoredRevision();
     return true;
@@ -1273,31 +1272,21 @@ bool WorkspaceModel::setItemEnabled(ItemId id, bool enabled)
     return true;
 }
 
-bool WorkspaceModel::moveItem(ItemId id, int direction)
+bool WorkspaceModel::moveItem(ItemId id, int offset)
 {
-    if (direction != -1 && direction != 1)
-    {
-        return false;
-    }
-
     const auto location = itemLocation(id);
     if (!location.has_value())
     {
         return false;
     }
 
-    Domain::AuthoredPlaylist& playlistEntry =
-        authoredProject_.playlists[location->playlistIndex];
-    const auto targetIndex = static_cast<std::ptrdiff_t>(location->itemIndex) + direction;
-    if (targetIndex < 0
-        || targetIndex >= static_cast<std::ptrdiff_t>(playlistEntry.items.size()))
+    auto& items = authoredProject_.playlists[location->playlistIndex].items;
+    const auto current = items.begin() + static_cast<std::ptrdiff_t>(location->itemIndex);
+    if (!moveBy(items.begin(), current, items.end(), offset))
     {
         return false;
     }
 
-    std::iter_swap(
-        playlistEntry.items.begin() + static_cast<std::ptrdiff_t>(location->itemIndex),
-        playlistEntry.items.begin() + targetIndex);
     rebuildCompatibilityView();
     bumpAuthoredRevision();
     return true;

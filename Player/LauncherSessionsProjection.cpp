@@ -111,6 +111,16 @@ QJsonObject launcherSessionsProjection(const LauncherSessionsSnapshot& snapshot)
         QJsonObject row{{"boundDisplayId", display},
             {"incarnation", session.incarnation.toString(QUuid::WithoutBraces)},
             {"controlConnected", session.controlConnected}};
+        // ModelCSessionWindow captions contain just the file name (or localized
+        // Untitled), an optional dirty marker and the product suffix.
+        const auto suffix = QStringLiteral(" — DSEF");
+        if (session.mainCaption.endsWith(suffix))
+        {
+            auto name = session.mainCaption.chopped(suffix.size());
+            const bool dirty = name.endsWith(u'*');
+            if (dirty) name.chop(1);
+            row.insert("project", QJsonObject{{"name", name}, {"dirty", dirty}});
+        }
         if (session.closeOperation)
         {
             const auto& operation = *session.closeOperation;

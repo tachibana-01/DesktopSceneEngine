@@ -1,4 +1,9 @@
 export const fieldworkMainChinese: Record<string,string> = {
+  'Thumbnail size':'缩略图大小','Start preview':'开始预览','Open project':'打开工程',
+  'Overview':'总览', 'Filmstrip':'胶片条', 'Results':'搜索结果','Search project':'搜索整个工程',
+  'Search project by name or filename':'搜索整个工程的媒体名或文件名', 'Show playing item in sequence':'定位当前播放项',
+  'Drag to reorder · Double-click to play':'拖动排序 · 双击播放', 'No matching media in this project.':'工程中没有匹配的媒体。', 'Esc to clear search':'按 Esc 清除搜索',
+  'Some video durations are unknown. Only known durations are included.':'部分视频时长未知，仅统计已知时长。',
   'Preview':'预览',
   'Resize playlist index':'调整播放列表栏宽度', 'Opening workspace…':'正在打开工作区…', 'Workspace unavailable':'工作区不可用', 'Main Window':'主窗口', 'Untitled project':'未命名工程', 'Project':'工程', 'Display':'显示器', 'Saved':'已保存',
   'New document':'新建文档', 'playlist':'个播放列表', 'playlists':'个播放列表', 'media item':'项媒体', 'media items':'项媒体', 'File':'文件', 'View':'视图', 'Music':'音乐',

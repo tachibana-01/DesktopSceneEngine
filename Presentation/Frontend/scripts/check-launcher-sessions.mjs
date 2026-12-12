@@ -167,6 +167,9 @@ function statusText(html, status) {
 for (const language of ['en', 'zh_CN']) await check('presentation', language + ' labels active, idle, disconnected and unknown workspaces without exposing their identifiers', () => {
   const copy = launcherCopy(language);
   assert(statusText(render(sessions(), catalog(), language), 'ACTIVE').includes(copy.active));
+  const project = { name: 'Winter 夕暮れ.json', dirty: true };
+  const open = render(readLauncherSessionsSnapshot(sessions(1, [role({ project })])), catalog(), language);
+  assert(open.includes(project.name) && open.includes(language === 'en' ? 'Unsaved changes' : '未保存的更改'));
   assert(statusText(render(sessions(1, []), catalog(), language), 'noRegisteredSession').includes(copy.noRegisteredSession));
   const disconnected = render(sessions(), catalog([]), language);
   assert.deepEqual(statusText(disconnected, 'DISCONNECTED'), [copy.disconnected]);

@@ -33,6 +33,7 @@ import './sessionPhaseA.css';
 import './sessionRemaining.css';
 import './productionSession.css';
 import './fieldworkMain.css';
+import './nightPanels.css';
 
 const unavailable=()=>{};
 type DocumentIntent={action:DocumentAction}|{token:string;choice:DocumentChoice};
@@ -470,6 +471,8 @@ function ProductionSessionView({snapshot,runtimeSample,runtimeFacade,runtimeFail
     return()=>{previewObserver.current?.dispose();previewObserver.current=null;facade?.dispose();};
   },[snapshot.session.incarnation]);
   const activeFrame=findItem(state,state.activeItemId), running=runtimeSample?.state==='playing';
+  const editingList=findPlaylist(state,state.selectedPlaylistId);
+  const cue=editingList?.enabled && (editingList.items.find(row=>row.id===state.selectedItemId&&row.enabled)??editingList.items.find(row=>row.enabled));
   return <NativePreviewOverlayScope.Provider value={true}><SessionLanguageProvider language={language}><div className="production-session session-shell field-main"
     data-bootstrap-state="ready" data-session-incarnation={snapshot.session.incarnation} data-bound-display-id={snapshot.session.boundDisplayId}
     data-authored-revision={snapshot.document.authoredRevision} data-clean-revision={snapshot.document.cleanRevision} data-dirty={snapshot.document.dirty}
@@ -487,7 +490,7 @@ function ProductionSessionView({snapshot,runtimeSample,runtimeFacade,runtimeFail
       onMusic={id=>void configureBgm(id)} onMode={requestMode} onMasterToggle={toggleMaster}
       masterBusy={id=>masterWrites.has(masterWriteKey(documentIncarnation,id))} onDeploy={toggleDeployment}
       deployPending={deploymentPending} onIdentify={()=>void identifyDisplay()} onBoundary={highlight} onBackground={desktopBackground}
-      monitor={(focused,toggleFocus)=><SessionPreviewView state={state} facts={facts} highlighted={snapshot.preferences.highlight}
+      monitor={(focused,toggleFocus,locate)=><SessionPreviewView state={state} facts={facts} highlighted={snapshot.preferences.highlight}
         background={snapshot.preferences.background} language={language} resetEpoch={snapshot.session.incarnation} actionFeedback={viewFeedback}
         nativePreviewSurfaceRef={previewSurface} nativePreviewState={previewState} onNativePreviewLayout={notifyPreviewLayout}
         diagnostics={{'data-host-owned':snapshot.desktop.hostOwned,'data-target-registered':snapshot.desktop.targetRegistered,'data-desired':snapshot.desktop.desired,
@@ -497,9 +500,17 @@ function ProductionSessionView({snapshot,runtimeSample,runtimeFacade,runtimeFail
             <div className="ed-slate">
               {activeFrame&&<span className="ed-source-cue"><span className="ed-active-playlist" title={activeFrame.playlist.alias}>{activeFrame.playlist.alias}</span> / {String(activeFrame.playlist.items.indexOf(activeFrame.item)+1).padStart(2,'0')}</span>}
               <strong title={activeFrame?.item.alias}>{activeFrame?.item.alias??t('No active media')}</strong>
-            </div><span className="ed-source-info">{state.project.canvasAspect.join('∶')}</span>
+            </div>{activeFrame&&<Tool glyph="locate" label={t('Show playing item in sequence')} iconOnly run={locate} disabled={!authoredAllowed}/>}
+            <span className="ed-source-info">{state.project.canvasAspect.join('∶')}</span>
             <Tool glyph="focus" label={t(focused?'Exit focus view':'Focus preview')} iconOnly pressed={focused} run={toggleFocus}/></div>,
-          empty:<><FIcon name="monitor" size={28}/><strong>{t('No active media')}</strong><span>{t('Play a media item to preview it here.')}</span></>,
+          empty:<div className="ed-start">
+            {cue ? <><strong title={cue.alias}>{cue.alias}</strong>
+              <Tool glyph="play" label={t('Start preview')} disabled={!runtimeAllowed} run={()=>play('item',cue.id)}/></> :
+              editingList?<Tool glyph="plus" label={t('Add Media')} disabled={!authoredAllowed}
+                run={()=>void requestAuthored({type:'AddMedia',payload:{playlistId:editingList.id}})}/>:
+              <><Tool glyph="folder" label={t('Open project')} disabled={!documentAllowed} run={()=>void requestDocument({action:'open'})}/>
+                <Tool glyph="plus" label={t('Add Playlist')} disabled={!authoredAllowed} run={()=>void requestAuthored({type:'AddPlaylist',payload:{}})}/></>}
+          </div>,
         }}>
         <div className="ed-transport"><div className="ed-transport-keys">
           <Tool label={t('Previous')} glyph="prev" iconOnly disabled={!runtimeAllowed||!runtimeSample?.canPrevious||runtimePendingTypes.has('Previous')}

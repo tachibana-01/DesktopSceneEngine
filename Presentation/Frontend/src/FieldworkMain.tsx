@@ -8,9 +8,9 @@ import {FieldworkPanel} from './FieldworkPanel';
 import {PlaybackModeIcon} from './PlaybackModeIcon';
 import {useNativePreviewOverlay} from './NativePreviewOverlayScope';
 import {prepareProductWindow} from './productWindowHost';
-import {formatRuntimeTime} from './sessionTime';
+import {useSequenceOrder} from './useSequenceOrder';
 import type {SequenceMode} from './sessionPlaybackSequence';
-import {FilmstripPhoto} from './FieldworkFilmstrip';
+import {FilmstripPhoto, FilmstripDuration} from './FieldworkFilmstrip';
 import {FieldworkIdentify} from './FieldworkIdentify.tsx';
 import {ProductSessionBar} from './ShellTitleBar';
 import type {MainWindowSnapshot} from './ProductionSessionTypes';
@@ -18,6 +18,11 @@ import {snapshotDisplayFacts} from './ProductionSessionProjection';
 import type {SessionItem, SessionPlaylist} from './sessionTypes';
 
 const paths = {
+  grid:'M3 3h6v6H3z M13 3h6v6h-6z M3 13h6v6H3z M13 13h6v6h-6z',
+  strip:'M2 3h18v10H2z M2 17h4 M9 17h4 M16 17h4',
+  search:'M16 9.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z M14 14l6 6',
+  locate:'M18 11a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M11 1v4 M11 17v4 M1 11h4 M17 11h4 M12 11a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+  layers:'M2 7l9-4 9 4-9 4zM2 11l9 4 9-4M2 15l9 4 9-4',
   file:'M4 2h10l4 4v14H4z M13 2v5h5 M7 11h8 M7 15h8',
   folder:'M2 6h6l2 2h10v10H2z', eye:'M1 11s4-6 10-6 10 6 10 6-4 6-10 6S1 11 1 11z M14 11a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   music:'M8 17V6l10-2v11 M8 9l10-2 M8 17a3 2 0 1 1-6 0 3 2 0 0 1 6 0z M18 15a3 2 0 1 1-6 0 3 2 0 0 1 6 0z',
@@ -48,7 +53,7 @@ type Props={
   onPlay:(entity:'playlist'|'item',id:string)=>void; onAddPlaylist:()=>void; onAddMedia:(id:string)=>void; onMusic:(id:string)=>void;
   onMode:(id:string|null,mode:SequenceMode)=>void; onMasterToggle:(id:string)=>void; masterBusy:(id:string)=>boolean;
   onDeploy:()=>void;deployPending?:'deploy'|'undeploy'; onIdentify:()=>void;onBoundary:(value:boolean)=>void;onBackground:(mode:'cover'|'reveal')=>void;
-  previewSurface:RefObject<HTMLDivElement|null>;monitor:(focus:boolean,toggleFocus:()=>void)=>ReactNode;
+  previewSurface:RefObject<HTMLDivElement|null>;monitor:(focus:boolean,toggleFocus:()=>void,locate:()=>void)=>ReactNode;
 };
 function Policy({value,onChange,label,disabled,scope}:{value:SequenceMode;onChange:(v:SequenceMode)=>void;label:string;disabled?:boolean;scope:'project'|'playlist'}) {
   const t=useSessionText(), overlay=useNativePreviewOverlay('floating');
@@ -70,25 +75,25 @@ function Policy({value,onChange,label,disabled,scope}:{value:SequenceMode;onChan
     </div></>;
 }
 
-function IndexDivider({onWidth}:{onWidth:(width:number)=>void}) {
+function IndexDivider({onWidth,min}:{min:number;onWidth:(width:number)=>void}) {
   const t=useSessionText(), divider=useRef<HTMLDivElement>(null), capture=usePointerDragCapture<HTMLDivElement>();
   const anchor=useRef({client:0,width:0});
   const [size,setSize]=useState({width:182,max:400});
   useLayoutEffect(()=>{
     const index=divider.current!.previousElementSibling as HTMLElement, layout=index.parentElement!;
-    const measure=()=>{const width=Math.round(index.getBoundingClientRect().width), max=Math.max(158,Math.min(600,Math.floor(layout.clientWidth*.44)));
+    const measure=()=>{const width=Math.round(index.getBoundingClientRect().width), max=Math.max(min,Math.min(600,Math.floor(layout.clientWidth*.44)));
       setSize(old=>old.width===width&&old.max===max?old:{width,max});};
     const watch=new ResizeObserver(measure);watch.observe(layout);watch.observe(index);measure();
     return ()=>watch.disconnect();
   },[]);
-  const change=(value:number)=>onWidth(Math.max(158,Math.min(size.max,Math.round(value))));
+  const change=(value:number)=>onWidth(Math.max(min,Math.min(size.max,Math.round(value))));
   return <div ref={divider} className="ed-divider" role="separator" aria-label={t('Resize playlist index')} aria-orientation="vertical"
-    aria-valuemin={158} aria-valuemax={size.max} aria-valuenow={size.width} aria-controls="ed-project-index" tabIndex={0}
+    aria-valuemin={min} aria-valuemax={size.max} aria-valuenow={size.width} aria-controls="ed-project-index" tabIndex={0}
     onPointerDown={e=>{if(capture.start(e)){e.preventDefault();e.currentTarget.focus();anchor.current={client:e.clientX,width:size.width};}}}
     onPointerMove={e=>{if(!capture.owns(e))return;if(e.pointerType==='mouse'&&!(e.buttons&1)){capture.end();return;}change(anchor.current.width+e.clientX-anchor.current.client);}}
     onPointerUp={e=>{if(capture.owns(e))capture.end();}} onPointerCancel={capture.end} onLostPointerCapture={capture.end}
     onKeyDown={e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End')return;
-      e.preventDefault();change(e.key==='Home'?158:e.key==='End'?size.max:size.width+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?32:8));}}/>;
+      e.preventDefault();change(e.key==='Home'?min:e.key==='End'?size.max:size.width+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?32:8));}}/>;
 }
 
 export function FieldworkMain(props:Props) {
@@ -104,32 +109,84 @@ export function FieldworkMain(props:Props) {
   const [indexWidth,setIndexWidth]=useState<number|null>(null);
   const disabled=Boolean(model.readOnly),target=scope==='media'?i:p;
   const displayed=snapshot.document.path?snapshot.document.displayName:t('Untitled project');
-  const split=displayed.lastIndexOf(' '), titleStart=displayed.slice(0,split+1),titleEnd=displayed.slice(split+1);
   const display=displayText(snapshot.language.effective,facts.label);
   const deployText=props.deployPending ? t(props.deployPending==='deploy'?'Deploying…':'Undeploying…') : t(facts.retained?'Undeploy':'Deploy');
-  const reset=()=>{setIndexWidth(null);setExpanded(false);setFocused(false);setScope('media');setView(false)};
-  useEffect(()=>{setProperties(null);setScope(state.selectedItemId?'media':'playlist')},[doc]);
+  const [tileSize,setTileSize]=useState(164);
+  const [grid,setGrid]=useState(false), [query,setQuery]=useState('');
+  const search=useRef<HTMLInputElement>(null), strip=useRef<HTMLDivElement>(null);
+  const filter=query.trim().toLowerCase();
+  const orderLists=useSequenceOrder('vertical',(playlistId,direction)=>
+    model.authoredIntent?.({type:'MovePlaylist',payload:{playlistId,direction}}));
+  const orderItems=useSequenceOrder('horizontal',(itemId,direction)=>
+    model.authoredIntent?.({type:'MoveItem',payload:{playlistId:p!.id,itemId,direction}}));
+  const reset=()=>{setIndexWidth(null);setTileSize(164);setGrid(false);setQuery('');setExpanded(false);setFocused(false);setScope('media');setView(false)};
+  useEffect(()=>{setProperties(null);setQuery('');setScope(state.selectedItemId?'media':'playlist')},[doc]);
+  function openSearch(){
+    setFocused(false);setExpanded(false);setGrid(true);
+    requestAnimationFrame(()=>{search.current?.focus();search.current?.select();});
+  }
+  function locate(){
+    if(!state.activeItemId)return;
+    setFocused(false);setExpanded(false);setQuery('');setScope('media');
+    onSelect('item',state.activeItemId);
+    if(i?.id===state.activeItemId)strip.current?.querySelector('.chosen')?.scrollIntoView({block:'nearest',inline:'center'});
+  }
+  useLayoutEffect(()=>{
+    const root=strip.current;
+    if(!root||focused||filter)return;
+    const selected=root.querySelector('.chosen');
+    if(selected)selected.scrollIntoView({block:'nearest',inline:'nearest'});
+    else root.scrollTo(0,0);
+  },[doc,p?.id,i?.id,grid,focused,filter]);
+  useLayoutEffect(()=>{
+    document.querySelector('.ed-list-row.chosen')?.scrollIntoView({block:'nearest'});
+  },[p?.id]);
+  useEffect(()=>{
+    const root=strip.current;
+    if(!root||grid)return;
+    const wheel=(e:WheelEvent)=>{
+      if(!e.deltaY||e.deltaX||e.ctrlKey||e.shiftKey)return;
+      e.preventDefault();
+      root.scrollLeft+=e.deltaY*(e.deltaMode===1?16:1);
+    }
+    root.addEventListener('wheel',wheel,{passive:false});
+    return ()=>root.removeEventListener('wheel',wheel);
+  },[grid]);
   useEffect(()=>{
     function key(event:KeyboardEvent){
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return;
-      if (event.key==='Escape') {setFocused(false);setExpanded(false);}
-      else if(event.key.toLowerCase()==='f' && !(event.target as Element)?.closest('input,select,button,textarea,[contenteditable]')) setFocused(v=>!v);
+      if(event.defaultPrevented||event.isComposing||event.metaKey||event.altKey||document.querySelector('dialog[open],:popover-open'))return;
+      if(event.ctrlKey){
+        if(event.key.toLowerCase()==='f'){event.preventDefault();openSearch();}
+        return;
+      }
+      if(event.key==='Escape'){
+        if(focused||expanded){setFocused(false);setExpanded(false);}
+        else if(query)setQuery('');
+        else if(grid)setGrid(false);
+      }else if(event.key.toLowerCase()==='f' && !(event.target as Element)?.closest('input,select,button,textarea,[contenteditable]')) setFocused(v=>!v);
     }
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
-  },[]);
+  },[focused,expanded,grid,query]);
   function menu(entity:'playlist'|'item',id:string,anchor:HTMLElement){
     const box=anchor.getBoundingClientRect();onMenu({entity,id,x:box.left,y:box.bottom+3});
   }
   const contextMenu=(entity:'playlist'|'item',id:string)=>(e:React.MouseEvent)=>{
     e.preventDefault();if(!disabled)onMenu({entity,id,x:e.clientX,y:e.clientY});
   };
-  function browseFrame(event:React.KeyboardEvent<HTMLButtonElement>,index:number){
+  function browseFrame(event:React.KeyboardEvent<HTMLButtonElement>){
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     const cards=event.currentTarget.closest('.ed-filmstrip')!.querySelectorAll<HTMLButtonElement>('.ed-card-pick');
+    const index=Array.prototype.indexOf.call(cards,event.currentTarget);
     let next:number;
     switch(event.key){
       case 'ArrowLeft': next=Math.max(0,index-1);break;
       case 'ArrowRight': next=Math.min(cards.length-1,index+1);break;
+      case 'ArrowUp':case 'ArrowDown':{
+        if(!grid)return;
+        const columns=getComputedStyle(strip.current!).gridTemplateColumns.split(' ').length;
+        next=Math.max(0,Math.min(cards.length-1,index+(event.key==='ArrowUp'?-columns:columns)));
+        break;
+      }
       case 'Home': next=0;break;
       case 'End': next=cards.length-1;break;
       default: return;
@@ -142,12 +199,26 @@ export function FieldworkMain(props:Props) {
     if(scope==='media'&&i)return model.authoredIntent?.({type:'SetItemGain',payload:{playlistId:p.id,itemId:i.id,value}});
     return model.authoredIntent?.({type:'SetPlaylistMaster',payload:{playlistId:p.id,value}});
   }
-  const mediaSeconds=(item:SessionItem)=>item.kind==='image'?item.duration:item.id===state.activeItemId?state.runtime?.duration:undefined;
-  const listDuration=(list:SessionPlaylist)=>list.items.every(row=>(mediaSeconds(row)??0)>0)?
-    formatRuntimeTime(list.items.reduce((sum,row)=>sum+(mediaSeconds(row)||0)/(row.kind==='video'?row.rate:1),0)):'—';
+  const duration={documentId:doc,activeId:state.activeItemId,activeSeconds:state.runtime?.duration};
+  function frame(list:SessionPlaylist,row:SessionItem,n:number){
+    const filename=row.source.split(/[\\/]/).pop()!;
+    if(filter && !row.alias.toLowerCase().includes(filter) && !filename.toLowerCase().includes(filter))return null;
+    return <article key={row.id} data-entity-id={row.id}
+      className={'ed-cell item-entity'+(i?.id===row.id?' chosen':'')+(!row.enabled||!list.enabled?' disabled':'')} onContextMenu={contextMenu('item',row.id)}>
+      <button className="ed-card-pick" {...(!filter&&orderItems(row.id,n))} aria-pressed={i?.id===row.id} disabled={disabled}
+        title={[row.alias,filename!==row.alias&&filename].filter(Boolean).join('\n')} onKeyDown={browseFrame}
+        onClick={()=>{setScope('media');onSelect('item',row.id)}} onDoubleClick={()=>props.runtimeAllowed&&list.enabled&&row.enabled&&onPlay('item',row.id)}>
+        <FilmstripPhoto documentId={doc} item={row} ordinal={pad(n+1)} active={row.id===state.activeItemId} metadata/>
+        {filter&&<span className="ed-hit-list">{list.alias}</span>}</button>
+      <div className="ed-hover-actions"><Tool glyph="play" label={t('Play')+' '+row.alias} iconOnly disabled={!props.runtimeAllowed||!list.enabled||!row.enabled} run={()=>onPlay('item',row.id)}/>
+        <Tool glyph="more" label={t('Commands for item')+' '+row.alias} run={b=>menu('item',row.id,b)} disabled={disabled} iconOnly/></div>
+    </article>;
+  }
+  const frames=filter?lists.flatMap(list=>list.items.map((row,n)=>frame(list,row,n))).filter(Boolean):
+    p?.items.map((row,n)=>frame(p,row,n))??[];
   const [sceneWidth,sceneHeight]=state.project.canvasAspect;
   return <><ProductSessionBar text={t} onHide={props.onHide} documentTitle={<div className="ed-document">
-      <h1 title={displayed}>{titleStart}<em>{titleEnd}</em></h1>
+      <h1 title={displayed}>{displayed}</h1>
       <span className={'ed-save'+(snapshot.document.dirty?' changed':'')}>{t(snapshot.document.dirty?'Unsaved changes':snapshot.document.path?'Saved':'New document')}</span>
     </div>} actions={<div className="ed-tools"><Tool label={t('File')} glyph="file" run={props.onFile} disabled={!props.documentAllowed} className="session-project-trigger"/>
         <Tool label={t('Music')} glyph="music" prepare={()=>prepareProductWindow('music')} run={()=>p&&props.onMusic(p.id)} disabled={disabled||!p}/>
@@ -157,23 +228,24 @@ export function FieldworkMain(props:Props) {
         }}/>
         <Tool label={deployText} glyph="monitor" run={props.onDeploy} disabled={!props.viewAllowed||Boolean(props.deployPending)||!facts.deploymentEnabled} primary={!facts.retained} className={'deployment-action'+(facts.retained?' ed-live':'')}/></div>
     }/>
-    <main className={'ed-page'+(focused?' ed-focus':'')} style={{'--strip-ratio':sceneWidth/sceneHeight} as CSSProperties}>
+    <main className={'ed-page'+(focused?' ed-focus':grid?' ed-grid':'')} style={{'--strip-ratio':sceneWidth/sceneHeight} as CSSProperties}>
     <div className="ed-mobile"><button className="fw-btn" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{t('Playlists and properties')}</button></div>
     <div className="ed-layout" style={indexWidth===null?undefined:{'--ed-chosen-width':indexWidth+'px'} as CSSProperties}><aside id="ed-project-index" className={'ed-index'+(expanded?' open':'')}>
-      <div className="ed-block-title"><h2>{t('Playlists')} <small>{pad(lists.length)}</small></h2><div className="ed-list-actions"><Policy scope="project" label="Project sequence policy" value={state.project.playlistMode} onChange={v=>props.onMode(null,v)} disabled={disabled}/><Tool label={t('Add Playlist')} glyph="plus" run={props.onAddPlaylist} iconOnly disabled={disabled}/></div></div>
+      <div className="ed-block-title"><h2><FIcon name="layers"/>{t('Playlists')} <small>{pad(lists.length)}</small></h2><div className="ed-list-actions"><Policy scope="project" label="Project sequence policy" value={state.project.playlistMode} onChange={v=>props.onMode(null,v)} disabled={disabled}/><Tool label={t('Add Playlist')} glyph="plus" run={props.onAddPlaylist} iconOnly disabled={disabled}/></div></div>
       <div className="ed-list" aria-label={t('Project Playlists')}>{lists.map((list,n)=><div key={list.id} data-entity-id={list.id} className={'ed-list-row playlist-entity'+(p?.id===list.id?' chosen':'')} onContextMenu={contextMenu('playlist',list.id)}>
-        <button className="ed-pick-list" type="button" disabled={disabled} aria-pressed={p?.id===list.id} title={list.alias}
-          onClick={()=>{setScope('playlist');onSelect('playlist',list.id)}} onDoubleClick={()=>props.runtimeAllowed&&list.enabled&&onPlay('playlist',list.id)}><span className="ed-ordinal">{pad(n+1)}</span>
+        <button className="ed-pick-list" type="button" {...orderLists(list.id,n)} disabled={disabled} aria-pressed={p?.id===list.id} title={list.alias}
+          onClick={()=>{setQuery('');setScope('playlist');onSelect('playlist',list.id)}} onDoubleClick={()=>props.runtimeAllowed&&list.enabled&&onPlay('playlist',list.id)}>
+          <span className="ed-cover">{list.items[0]?<FilmstripPhoto item={list.items[0]} documentId={doc}/>:<FIcon name="film" size={14}/>}</span>
           <span className={'entity-alias'+(!list.enabled?' ed-disabled':'')}>{list.alias}</span></button>
         {state.activePlaylistId===list.id && <i className="ed-active-list" title={t('Active')}/>}<small>{pad(list.items.length)}</small>
         <Tool glyph="more" label={t('Commands for playlist')+' '+list.alias} run={b=>menu('playlist',list.id,b)} iconOnly disabled={disabled}/></div>)}
         {!lists.length&&<p className="ed-hint">{t('No playlists')}</p>}</div>
-      <section className="ed-inspect" data-inspector-context={target?scope:'none'}><div className="ed-inspector-head"><div className="ed-block-title"><h2>{t('Inspector')}</h2><FIcon name="settings"/></div>
+      <section className="ed-inspect" data-inspector-context={target?scope:'none'}><div className="ed-inspector-head"><div className="ed-block-title"><h2><FIcon name="settings"/>{t('Inspector')}</h2></div>
         <div className="ed-scope">{(['media','playlist'] as const).map(value=><button key={value} aria-pressed={scope===value} onClick={()=>setScope(value)}>{t(value==='media'?'Media':'Playlist')}</button>)}</div></div>
         {target&&p ? <><div className="ed-identity">{(scope==='media'?i:p.items[0]) && <FilmstripPhoto documentId={doc} item={(scope==='media'?i:p.items[0])!}/>}
           <small>{t(scope==='media'?(i?.kind==='video'?'Video':'Image'):'Playlist')}</small><h3 title={target.alias}>{target.alias}</h3></div>
-          {scope==='media'&&i?<div className="ed-facts"><span>{t('Duration')}</span><b>{mediaSeconds(i)?formatRuntimeTime(mediaSeconds(i)!):'—'}</b><span>{t('Canvas fit')}</span><b>{t({'auto-fill':'Auto Fill',native:'Native',custom:'Custom'}[i.presentation.mediaPresentation.mode])}</b></div>:
-          <div className="ed-facts"><span>{t('Sequence')}</span><b>{t(modes[p.itemMode])}</b><span>{t('Length')}</span><b>{listDuration(p)}</b></div>}
+          {scope==='media'&&i?<div className="ed-facts"><span>{t('Duration')}</span><b><FilmstripDuration {...duration} items={[i]}/></b><span>{t('Canvas fit')}</span><b>{t({'auto-fill':'Auto Fill',native:'Native',custom:'Custom'}[i.presentation.mediaPresentation.mode])}</b></div>:
+          <div className="ed-facts"><span>{t('Sequence')}</span><b>{t(modes[p.itemMode])}</b><span>{t('Length')}</span><b><FilmstripDuration {...duration} playlist items={p.items}/></b></div>}
           {(scope==='playlist'||i?.kind==='video')&&<fieldset className="ed-volume" disabled={disabled} style={{'--fill':Math.round(100*(scope==='media'?i!.mediaGain:p.masterVolume))+'%'} as CSSProperties}><div><span>{t(scope==='media'?'Media gain':'Playlist volume')}</span>
             {scope==='playlist'&&<Tool label={t(p.masterVolume?'Mute playlist':'Restore playlist volume')} glyph={p.masterVolume?'sound':'mute'} iconOnly disabled={props.masterBusy(p.id)} run={()=>props.onMasterToggle(p.id)}/>}</div>
             <InspectorPercent key={target.id} value={scope==='media'?i!.mediaGain:p.masterVolume} label={scope==='media'?'Media gain':'Playlist volume'} onValue={editGain} commit="live" readOnly={disabled}/></fieldset>}
@@ -181,19 +253,42 @@ export function FieldworkMain(props:Props) {
             opener.current=button;setProperties({playlistId:p.id,itemId:scope==='media'?i!.id:undefined});
           }}/></>:
           <p className="ed-hint">{t(p?'Select a media frame to inspect its settings.':'Create a playlist to begin.')}</p>}
-      </section></aside><IndexDivider onWidth={setIndexWidth}/>
-      <div className="ed-work">{props.monitor(focused,()=>setFocused(!focused))}</div>
-      <section className="ed-sequence"><div className="ed-seq-head"><div className="ed-seq-name"><FIcon name="film"/><h2>{t('Sequence')}</h2>{p&&<span className="ed-seq-list" title={p.alias}>{p.alias}</span>}<small>{p?pad(p.items.length):'00'}</small></div>
-        <div className="ed-seq-actions">{p&&<Policy key={p.id} scope="playlist" label="Playlist Item sequence policy" value={p.itemMode} disabled={disabled} onChange={v=>props.onMode(p.id,v)}/>}
-          <Tool glyph="plus" label={t('Add Media')} run={()=>p&&props.onAddMedia(p.id)} disabled={!p||disabled}/></div></div>
-        {p?.items.length ? <div className="ed-filmstrip" aria-label={t('Selected Playlist Items')}>{p.items.map((row,n)=><article key={row.id} data-entity-id={row.id}
-          className={'ed-cell item-entity'+(i?.id===row.id?' chosen':'')+(!row.enabled||!p.enabled?' disabled':'')} onContextMenu={contextMenu('item',row.id)}>
-          <button className="ed-card-pick" aria-pressed={i?.id===row.id} disabled={disabled} title={row.alias} onKeyDown={e=>browseFrame(e,n)} onClick={()=>{setScope('media');onSelect('item',row.id)}} onDoubleClick={()=>props.runtimeAllowed&&p.enabled&&row.enabled&&onPlay('item',row.id)}>
-            <FilmstripPhoto documentId={doc} item={row} ordinal={pad(n+1)} active={row.id===state.activeItemId} metadata/></button>
-          <div className="ed-hover-actions"><Tool glyph="play" label={t('Play')+' '+row.alias} iconOnly disabled={!props.runtimeAllowed||!p.enabled||!row.enabled} run={()=>onPlay('item',row.id)}/>
-            <Tool glyph="more" label={t('Commands for item')+' '+row.alias} run={b=>menu('item',row.id,b)} disabled={disabled} iconOnly/></div></article>)}</div>:
-          <div className="ed-blank"><FIcon name="film"/><p>{t(p?'Add images or videos to this playlist.':lists.length?'Select a playlist to see its media.':'Create your first playlist to add media.')}</p>
-            {!lists.length&&<Tool glyph="plus" label={t('Add Playlist')} run={props.onAddPlaylist} disabled={disabled}/>}</div>}
+      </section></aside><IndexDivider min={grid?264:158} onWidth={setIndexWidth}/>
+      <div className="ed-work">{props.monitor(focused,()=>setFocused(!focused),locate)}</div>
+      <section className="ed-sequence">
+        <div className="ed-seq-head">
+          <div className="ed-seq-name"><FIcon name={grid?'grid':'film'}/><h2>{t(filter?'Results':grid?'Overview':'Sequence')}</h2>
+            {p&&!filter&&<span className="ed-seq-list" title={p.alias}>{p.alias}</span>}<small>{pad(frames.length)}</small></div>
+          <div className="ed-seq-actions">
+            {!grid&&<Tool glyph="search" label={t('Search project')+' · Ctrl+F'} iconOnly run={openSearch}/>}
+            <div className="ed-switch">
+              <Tool glyph="strip" label={t('Filmstrip')} pressed={!grid} run={()=>{setQuery('');setGrid(false)}}/>
+              <Tool glyph="grid" label={t('Overview')} pressed={grid} run={()=>setGrid(true)}/>
+            </div>
+            {p&&!filter&&<Policy key={p.id} scope="playlist" label="Playlist Item sequence policy" value={p.itemMode} disabled={disabled} onChange={v=>props.onMode(p.id,v)}/>}
+            {!filter&&<Tool glyph="plus" label={t('Add Media')} run={()=>p&&props.onAddMedia(p.id)} disabled={!p||disabled}/>}
+          </div>
+        </div>
+        {grid&&<div className="ed-find">
+          <label><FIcon name="search"/><input type="search" ref={search} placeholder={t('Search project by name or filename')} aria-label={t('Search project')} value={query}
+            onChange={e=>{setQuery(e.target.value);strip.current?.scrollTo(0,0)}}
+            onKeyDown={e=>{
+              if(e.key==='Enter'&&!e.nativeEvent.isComposing){
+                e.preventDefault();
+                const first=strip.current?.querySelector<HTMLButtonElement>('.ed-card-pick');
+                first?.focus();first?.click();
+              }
+            }}/>{!query&&<kbd>Ctrl F</kbd>}</label>
+          <span>{t(filter?'Esc to clear search':'Drag to reorder · Double-click to play')}</span>
+          <div className="ed-zoom" title={t('Thumbnail size')}>
+            <FIcon name="grid" size={12}/><input type="range" min={116} max={320} step={4} aria-label={t('Thumbnail size')}
+              value={tileSize} onChange={e=>setTileSize(e.currentTarget.valueAsNumber)}/><FIcon name="grid" size={19}/>
+          </div>
+        </div>}
+        <div className="ed-filmstrip" ref={strip} style={{'--tile-size':tileSize+'px'} as CSSProperties} aria-label={t(filter?'Results':'Selected Playlist Items')}>
+          {frames.length?frames:<div className="ed-blank"><FIcon name={filter?'search':'film'}/>
+            <p>{t(filter?'No matching media in this project.':p?'Add images or videos to this playlist.':lists.length?'Select a playlist to see its media.':'Create your first playlist to add media.')}</p></div>}
+        </div>
       </section></div>
   </main><footer className="ed-footer"><i/>{t(facts.healthy?'Deployed':facts.retained?'Cleanup required':'Preview only')}<span>·</span><span title={display}>{display}</span><FieldworkIdentify onClick={props.onIdentify} disabled={!props.viewAllowed||!facts.canIdentify}>{t('Identify')}</FieldworkIdentify></footer>
   {view&&<FieldworkPanel kind="view" previewSurface={props.previewSurface} title={t('View')} onClose={()=>setView(false)}><div className="ed-options">

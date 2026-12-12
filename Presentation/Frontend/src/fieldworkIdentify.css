@@ -1,7 +1,7 @@
 .fl-identify {
   display: flex; align-items: center; gap: 5px; padding: 5px 6px;
   font: 560 11px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  color: #42473c; border: 1px solid transparent; background: transparent;
+  color: #b6c7d0; border-radius:6px; border: 1px solid transparent; background: transparent;
 }
-.fl-identify:hover { background: #eeeedd; border-color: #b0b2a0; }
-.fl-identify:active { background: #cccdba; }
+.fl-identify:hover { background: #30404a; border-color: #415660; }
+.fl-identify:active { background: #182128; }

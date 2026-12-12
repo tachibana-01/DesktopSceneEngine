@@ -1,4 +1,4 @@
-import {useEffect, useState, useRef} from 'react';
+import {useEffect, useState, useRef, useSyncExternalStore} from 'react';
 import type {SessionItem} from './sessionTypes';
 import type {SessionTransport} from './ProductionSessionFacade';
 import {useSessionText} from './sessionLanguage';
@@ -7,7 +7,14 @@ import {formatRuntimeTime} from './sessionTime';
 type Frame = {src: string; duration: number};
 const generation = new URLSearchParams(location.search).get('generation');
 const bridge = (window as Window & {chrome?: {webview?: SessionTransport}}).chrome?.webview;
-const frames = new Map<string, Promise<Frame>>();
+const frames = new Map<string, Frame | Promise<Frame>>();
+const frameKey = (item: SessionItem) => item.kind + ':' + item.source;
+const durationListeners = new Set<() => void>();
+function subscribeDuration(notify: () => void) {
+  durationListeners.add(notify);
+  return () => { durationListeners.delete(notify); };
+}
+
 const waiters = new Map<string, (value: Frame) => void>();
 let currentDocument = '';
 bridge?.addEventListener('message', event => {
@@ -26,16 +33,43 @@ function load(document: string, item: SessionItem) {
     currentDocument = document;
   }
   // Copies of the same source share one read, including while it is still in flight.
-  const key = item.kind + ':' + item.source;
+  const key = frameKey(item);
   let result = frames.get(key);
   if (!result) {
     result = new Promise<Frame>(resolve => {
-      waiters.set(item.id, resolve);
+      waiters.set(item.id, frame => {
+        frames.set(key, frame);
+        resolve(frame);
+        if (frame.duration) durationListeners.forEach(notify => notify());
+      });
       bridge?.postMessage({kind: 'filmstrip-thumbnail', generation, document, itemId: item.id});
     });
     frames.set(key, result);
   }
-  return result;
+  return Promise.resolve(result);
+}
+
+// Observe only thumbnails already requested by the filmstrip, including lazy arrivals.
+export function FilmstripDuration({documentId, items, activeId, activeSeconds, playlist = false}: {
+  documentId: string; items: readonly SessionItem[]; activeId: string | null; activeSeconds?: number; playlist?: boolean;
+}) {
+  const t = useSessionText();
+  const label = useSyncExternalStore(subscribeDuration, () => {
+    let total = 0, partial = false;
+    for (const item of items) {
+      if (playlist && !item.enabled) continue;
+      if (item.kind === 'image') {
+        total += item.duration;
+        continue;
+      }
+      const frame = documentId === currentDocument ? frames.get(frameKey(item)) : undefined;
+      const seconds = (frame && 'duration' in frame && frame.duration) || (item.id === activeId && activeSeconds);
+      if (seconds) total += playlist ? seconds / item.rate : seconds;
+      else partial = true;
+    }
+    return total ? formatRuntimeTime(total) + (partial ? '+' : '') : '—';
+  });
+  return label.endsWith('+') ? <span title={t('Some video durations are unknown. Only known durations are included.')}>{label}</span> : label;
 }
 
 export function FilmstripPhoto({item, documentId, ordinal, active, metadata = false}: {

@@ -53,6 +53,10 @@ int main(int argc, char** argv)
     check(oneRow["controlConnected"].isBool() && oneRow["controlConnected"].toBool()
         && !oneRow.contains("closeOperation"), "control fact is explicit and absent close operation remains absent");
 
+    snapshot.registeredSessions[0].mainCaption = QStringLiteral("Studio — Winter.json* — DSEF");
+    const auto project = launcherSessionsProjection(snapshot)["registeredSessions"].toArray()[0].toObject()["project"].toObject();
+    check(project["name"] == QStringLiteral("Studio — Winter.json") && project["dirty"].toBool(),
+        "Main caption preserves project punctuation and marks unsaved changes");
     snapshot.registeredSessions = {first, second};
     const auto multiple = launcherSessionsProjection(snapshot);
     const auto rows = multiple["registeredSessions"].toArray();

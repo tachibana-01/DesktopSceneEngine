@@ -39,7 +39,7 @@ export function ProductionLauncherSettings({ language, draft, pending, feedback,
       <option value="en">English</option><option value="zh_CN">简体中文</option>
     </select>
     <p className="settings-effective">{copy.effective} · {launcherLanguageName(language.effective)}</p>
-    <p className="settings-effective" data-settings-committed>{copy.committed} · {language.committed ? launcherLanguageName(language.committed) : copy.committedUnavailable}</p>
+    <p className="settings-effective" hidden={language.committed===language.effective} data-settings-committed>{copy.committed} · {language.committed ? launcherLanguageName(language.committed) : copy.committedUnavailable}</p>
     <p className="settings-result" role="status" aria-live="polite">{pending ? copy.saving : launcherLanguageFeedback(feedback, language.effective)
       || (language.readStatus === 'Failure' ? copy.languageReadFailure
         : language.committed !== language.effective ? copy.translationFallback : copy.changesOnApply)}</p>

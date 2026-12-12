@@ -496,8 +496,11 @@ int main(int argc, char** argv)
         check(!parseAuthored("SelectPlaylist", {{"playlistId", value}}).request, "authored identity must be non-null canonical native UUID");
     check(!parseAuthored("RenameItem", with(itemTarget, "alias", "x")).request, "rename draft requires captured target alias precondition");
     check(!parseAuthored("RemoveItem", with(itemTarget, "expectedAlias", true)).request, "delete precondition cannot be coerced");
+    const auto drag = parseAuthored("MoveItem", with(itemTarget, "direction", -12));
+    check(drag.request && drag.request->authored && drag.request->authored->direction == -12,
+        "dragging across multiple entries preserves the signed displacement");
     check(!parseAuthored("MoveItem", with(itemTarget, "direction", 0)).request
-        && !parseAuthored("MoveItem", with(itemTarget, "direction", 1.5)).request, "adjacent move accepts only minus/plus one");
+        && !parseAuthored("MoveItem", with(itemTarget, "direction", 1.5)).request, "a move requires a nonzero integer displacement");
     check(!parseAuthored("SetPlaylistMaster", with(playlistTarget, "value", 1.01)).request
         && !parseAuthored("SetItemGain", with(itemTarget, "value", -0.01)).request, "public gain/master range is exact");
     check(!parseAuthored("SetItemPresentation", with(itemTarget, "patch", QJsonObject{{"crop", QJsonObject{}}})).request

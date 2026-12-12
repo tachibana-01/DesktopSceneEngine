@@ -17,7 +17,8 @@ export function FieldworkPanel({title, name, playlist, kind, initialFocus, previ
   const offset=useRef({x:0,y:0});
   useLayoutEffect(()=>{
     const element=panel.current!, area=element.parentElement!, bounds=area.getBoundingClientRect();
-    const preview=previewSurface.current!.getBoundingClientRect();
+    const targetArea=area.parentElement!.querySelector('.ed-grid .ed-sequence')??previewSurface.current!;
+    const preview=targetArea.getBoundingClientRect();
     placePanel(element,preview.left-bounds.left+(preview.width-element.offsetWidth)/2,
       preview.top-bounds.top+(preview.height-element.offsetHeight)/2);
     const target=initialFocus ? element.querySelector<HTMLElement>(initialFocus) : element;

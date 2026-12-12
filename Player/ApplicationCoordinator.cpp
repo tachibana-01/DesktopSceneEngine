@@ -31,17 +31,28 @@ enum class VisibilityMessage : char { Renew = 'R', Qualified = 'Q', HidePermit =
 constexpr qsizetype VisibilityFrameBytes = 42; // kind, epoch, incarnation, request, result/state
 constexpr qsizetype MaximumVisibilityBufferedBytes = VisibilityFrameBytes * 16;
 
-QIcon displayMenuIcon()
+enum class TrayGlyph { Display, Close };
+
+QIcon trayMenuIcon(TrayGlyph glyph)
 {
     QPixmap image(32, 32);
     image.setDevicePixelRatio(2);
     image.fill(Qt::transparent);
     QPainter painter(&image);
     painter.setRenderHint(QPainter::Antialiasing);
-    painter.setPen(QPen(QColor(85, 95, 76), 1.2));
-    painter.drawRoundedRect(QRectF(1.5, 2.5, 13, 9), 1, 1);
-    painter.drawLine(QLineF(8, 12, 8, 14));
-    painter.drawLine(QLineF(5, 14, 11, 14));
+    if (glyph == TrayGlyph::Display)
+    {
+        painter.setPen(QPen(QColor(150, 230, 206), 1.25, Qt::SolidLine, Qt::RoundCap));
+        painter.drawRoundedRect(QRectF(1.5, 2.5, 13, 9), 1.5, 1.5);
+        painter.drawLine(QLineF(8, 12, 8, 14));
+        painter.drawLine(QLineF(5, 14, 11, 14));
+    }
+    else
+    {
+        painter.setPen(QPen(QColor(255, 149, 133), 1.5, Qt::SolidLine, Qt::RoundCap));
+        painter.drawLine(QLineF(4, 4, 12, 12));
+        painter.drawLine(QLineF(4, 12, 12, 4));
+    }
     painter.end();
     return QIcon(image);
 }
@@ -281,16 +292,16 @@ ApplicationCoordinator::ApplicationCoordinator(const InstanceSlot& launcherSlot,
     tray_.setIcon(QApplication::windowIcon());
     tray_.setToolTip(QStringLiteral("DSEF"));
     trayMenu_.setStyleSheet(QStringLiteral(R"(
-        QMenu { background: #f5f2e9; color: #24251f; border: 1px solid #bcbfae;
-                padding: 4px; font-family: "Segoe UI"; font-size: 13px; }
-        QMenu::item { padding: 5px 23px 5px 8px; border-left: 2px solid transparent; }
-        QMenu::item:selected { background: #d8dfca; border-left-color: #bd442a; }
-        QMenu::item:disabled { color: #818477; }
-        QMenu::separator { height: 1px; background: #cbcabe; margin: 3px 5px; }
+        QMenu { background: #182128; color: #eef4f5; border: 1px solid #30404a;
+                padding: 4px; font-family: "Segoe UI Variable", "Microsoft YaHei UI"; font-size: 13px; }
+        QMenu::item { padding: 5px 23px 5px 8px; border-left: 2px solid transparent; border-radius: 6px; }
+        QMenu::item:selected { background: #293941; color: #96e6ce; border-left-color: #96e6ce; }
+        QMenu::item:disabled { color: #80959e; }
+        QMenu::separator { height: 1px; background: #30404a; margin: 3px 5px; }
     )"));
 
     closeAllSeparator_ = trayMenu_.addSeparator();
-    closeAllAction_ = trayMenu_.addAction(QString{});
+    closeAllAction_ = trayMenu_.addAction(trayMenuIcon(TrayGlyph::Close), QString{});
     connect(closeAllAction_, &QAction::triggered, this, [this] { closeAll(); });
     closeAllStatus_ = trayMenu_.addAction(QString{});
     closeAllStatus_->setEnabled(false);
@@ -363,9 +374,13 @@ std::vector<LauncherRegisteredSession> ApplicationCoordinator::verifiedRegistere
         const auto id = DisplayId::parseCanonicalRepresentation(record->identity.toStdString());
         // Preserve an impossible identity as invalid input to the strict shared
         // serializer, which surfaces projection failure rather than dropping it.
+        // Windows caches top-level captions. Read only the registered Main window,
+        // without asking the session to open or serialize its document.
+        wchar_t caption[512];
+        const int length = GetWindowTextW(reinterpret_cast<HWND>(record->window), caption, std::size(caption));
         result.push_back({id.value_or(DisplayId{}), record->incarnation,
             record->control && record->control->state() == QLocalSocket::ConnectedState,
-            record->closeOperation});
+            record->closeOperation, QString::fromWCharArray(caption, length)});
     }
     return result;
 }
@@ -997,7 +1012,7 @@ void ApplicationCoordinator::refreshRoleMenu()
         for (const auto& role : menuRoles_)
         {
             auto* submenu = new QMenu(role.label, &trayMenu_);
-            submenu->setIcon(role.launcher ? tray_.icon() : displayMenuIcon());
+            submenu->setIcon(role.launcher ? tray_.icon() : trayMenuIcon(TrayGlyph::Display));
             submenu->menuAction()->setData(role.incarnation);
             auto* show = submenu->addAction(QCoreApplication::translate("ApplicationCoordinator", "Show"));
             connect(show, &QAction::triggered, this, [this, incarnation = role.incarnation] { showRole(incarnation); });
