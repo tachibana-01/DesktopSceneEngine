@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+    <path d="M29 128a99 99 0 0 1 198 0" id="arc"/>
+  </defs>
+  <g fill="none">
+    <circle cx="128" cy="128" r="116" stroke="#353a47" stroke-width="1"/>
+    <circle cx="128" cy="128" r="93" stroke="#fccc0a" stroke-width="3"/>
+    <circle cx="128" cy="128" r="83" stroke="#55596a" stroke-width="2"/>
+    <circle cx="128" cy="128" r="75" stroke="#161821" stroke-width="6"/>
+  </g>
+  <g fill="#fccc0a" font-size="17" text-anchor="middle" font-family="Arial" font-weight="1000" font-style="italic">
+    <text><textPath href="#arc" startOffset="50%" textLength="90" lengthAdjust="spacingAndGlyphs">P ZERO</textPath></text>
+  </g>
+  <g transform="rotate(180 128 128)"><g transform="translate(89 14) scale(1.885880)" fill="#fccc0a"><g>
+      <path d="M14.17,5.18h-1.27v1.11h1.27c.31,0,.55-.25.55-.55s-.25-.55-.55-.55M10.37,4.2h5.37c.87,0,1.58.71,1.58,1.58,0,.67-.41,1.24-.99,1.47l1.11,1.6h-3.06l-.79-1.49h-.69v1.49h-2.53v-4.65Z"/>
+      <polygon points="28.74 7.82 31.35 7.82 31.35 8.85 26.11 8.85 26.11 4.2 28.74 4.2 28.74 7.82"/>
+      <polygon points="21.44 7.82 24.65 7.82 24.65 8.85 18.77 8.85 18.77 4.2 24.36 4.2 24.36 5.22 21.44 5.22 21.44 6.01 24.36 6.01 24.36 7.03 21.44 7.03 21.44 7.82"/>
+      <polygon points="34.73 7.82 37.33 7.82 37.33 8.85 32.1 8.85 32.1 4.2 34.73 4.2 34.73 7.82"/>
+      <path d="M34.85,1.07H4.43v1.09h30.42c.3,0,.54-.24.54-.54s-.24-.54-.54-.54M0,0h39.74c.9,0,1.63.73,1.63,1.62s-.73,1.62-1.63,1.62H4.43v5.6H0V0Z"/>
+      <rect x="6.13" y="4.2" width="2.53" height="4.65"/>
+      <rect x="38.07" y="4.2" width="2.53" height="4.65"/>
+    </g></g></g>
+  <path fill="#fccc0a" d="M24 121l-6 8h12Z"/>
+</svg>

@@ -17,12 +17,6 @@
   --t-seam:linear-gradient(90deg,#00deca 0 21%,#d9e4e5 21%,#52676e);
   --t-label:"MERCEDES-AMG"; --t-art-bg:#080c0e;
 }
-:root[data-theme=redbull] {
-  --t-bg:#070f25; --t-panel:#0f1d3a; --t-raised:#192d50; --t-text:#f6f8ff; --t-muted:#afc1df; --t-rule:#31496f;
-  --t-accent:#ffcf29; --t-action:#ffcf29; --t-on-action:#08142d; --t-selected:#223e73; --t-radius:6px; --t-warm:#ff848b;
-  --t-seam:linear-gradient(115deg,#e80e42 0 40%,#ffc625 40% 60%,#345fff 60%);
-  --t-label:"ORACLE RED BULL RACING"; --t-art-bg:#060f27;
-}
 :root:where([data-theme]) {
   --t-head:"Bahnschrift","Segoe UI Variable","Microsoft YaHei UI",sans-serif;
   --t-type:"Segoe UI Variable","Microsoft YaHei UI",sans-serif;
@@ -53,13 +47,13 @@
   content:var(--t-label); margin-left:18px; font:650 11px var(--t-head);letter-spacing:.13em; color:var(--t-accent)
 }
 :root[data-theme=marlboro] .title-bar .fl-role::after{font:bold 18px Georgia;letter-spacing:-.06em;color:var(--t-text)}
-:root[data-theme=ferrari] .title-bar .fl-role::after,:root[data-theme=redbull] .title-bar .fl-role::after{font-style:italic}
+:root[data-theme=ferrari] .title-bar .fl-role::after{font-style:italic}
 @media(max-width:600px){:root[data-theme] .title-bar .fl-role::after{display:none}}
 
 [data-art=marlboro] {--art:url('./art/marlboro.png');--spot:63% 40%}
 [data-art=ferrari]  {--art:url('./art/ferrari.png');--spot:56% 54%}
 [data-art=mercedes] {--art:url('./art/mercedes.png');--spot:50% 51%}
-[data-art=redbull]  {--art:url('./art/redbull.png');--spot:55% 52%}
+[data-art=redbull]  {--art:url('./art/rb19/bahrain.jpg');--spot:65% bottom}
 [data-art=dusk]     {--art:url('./art/dusk.svg');--spot:center}
 .theme-art,.choice-art {background:var(--art) var(--spot) / cover no-repeat}
 .theme-art {
@@ -73,7 +67,6 @@
 [data-art=marlboro]:is(.art-preview,.art-display)::after {
   background:linear-gradient(17deg,var(--t-panel) 0%,transparent 43%);
 }
-.art-music[data-art=redbull]{background-position:48% center}
 .art-music[data-art=marlboro]{background-position:78% 50%}
 
 /* Appearance and language share Apply / OK / Cancel. */

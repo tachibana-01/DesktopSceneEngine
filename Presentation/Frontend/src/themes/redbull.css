@@ -1,0 +1,282 @@
+/* 2023 livery. Keep the signal yellow for the sun, the playhead and primary actions. */
+:root[data-theme=redbull] {
+  --t-bg:#070c17; --t-panel:#101a30; --t-raised:#1b2a47; --t-rule:#30405b;
+  --t-text:#f6f8ff; --t-muted:#aebbd1; --t-selected:#24375d; --t-over:#263654;
+  --t-accent:#ffcc04; --t-action:#ffcc04; --t-on-action:#0a1021; --t-warm:#ff8995;
+  --t-radius:3px; --t-art-bg:#080e1e; --rb-red:#f00b35;
+  --t-seam:linear-gradient(112deg,var(--rb-red) 0 65%,var(--t-accent) 65% 80%,#3b5797 80%);
+  --rb-carbon:repeating-linear-gradient(117deg,#ffffff03 0 2px,transparent 2px 5px);
+  --rb-crew:url('./art/rb19/partners.svg') center / contain no-repeat;
+  --rb-team:url('./art/rb19/team.svg') center / contain no-repeat;
+  --rb-model:url('./art/rb19/model.svg') center / contain no-repeat;
+
+  .title-bar[data-product-chrome] {background:#0a1020;border-color:#29334b}
+  .title-bar .fieldwork-brand img {content:url('./art/rb19/model.svg');width:52px;height:21px;filter:none}
+  .title-bar .fl-role::after {content:none}
+  :is(.production-launcher .fl-footer,.field-main .ed-footer,.bgm-production .bgm-footer) {
+    background:#080e1c;border-color:#27334a
+  }
+  .fl-footer::before {width:28px;height:4px;transform:skewX(-16deg)}
+}
+
+/* Launcher – an uninterrupted car profile over a three-part display selector. */
+:root[data-theme=redbull] .production-launcher {
+  .fl-atlas .fl-plate {
+    container-type:size;border:0;border-radius:0;box-shadow:none;
+    background:url('./art/rb19/aero.svg') center / 100% 100% no-repeat,
+      radial-gradient(ellipse at 66% 66%,#3a538a 0,#172849 45%,#0a142a 75%,#070d1c);
+  }
+  .fl-plate .art-display {
+    background:radial-gradient(circle closest-side,#ffdb0c,#ffbf00 99.4%,transparent 100%)
+      calc(62cqw - min(10cqw,19cqh)) 33% / min(35cqw,72cqh) min(35cqw,72cqh) no-repeat;
+  }
+  .fl-plate .art-display::before {
+    content:"";position:absolute;left:3.5%;top:9%;width:min(24cqw,69cqh);height:33%;
+    background:var(--rb-team);
+  }
+  .fl-plate .art-display::after {
+    background:url('./art/rb19/rb19.png') center / contain no-repeat;
+    inset:50% auto auto 62%;transform:translate(-50%,-61%);
+    width:min(74cqw,171cqh);aspect-ratio:1;
+  }
+  .fl-studio {justify-content:flex-end;gap:14px;padding:clamp(9px,3.5cqh,25px) 3%}
+  .fl-plate .fl-plate-ref {font-size:11px}
+  .fl-plate .fl-identify {border-radius:2px;background:#0b142b90}
+  .fl-plate figcaption {padding:0 3.6% min(4cqw,8cqh);max-width:36%}
+  .fl-plate .fl-hardware-name {font-size:clamp(23px,min(4.1cqw,10cqh),64px);letter-spacing:-.04em}
+  .fl-plate .fl-spec {font-size:clamp(11px,1.3vw,18px);font-weight:bold}
+  .fl-plate .fl-caption-state {background:var(--rb-red);border:none;font-weight:700}
+  .fl-plate::after {
+    content:"";position:absolute;right:3.6%;bottom:6%;width:32%;height:8%;
+    background:var(--rb-crew);background-position:right;opacity:.92;pointer-events:none;
+  }
+
+  .fl-atlas .fl-display-row {
+    border:0;border-left:3px solid transparent;border-radius:0;background:#172440;gap:4px 10px;padding:9px 13px;
+  }
+  .fl-atlas .fl-display-row[aria-pressed=true] {
+    background:linear-gradient(100deg,#293f6c,#1d2f50);box-shadow:none;border-color:var(--rb-red);
+  }
+  .fl-display-number {
+    border:none;font:italic 900 24px/1 Arial;letter-spacing:-1.4px;align-self:start;margin:6px 0 0
+  }
+  .fl-display-number::after {content:none}
+  .fl-display-name small {margin-top:3px}
+  .fl-atlas .fl-workspace .fl-subhead {color:white;font-size:13px}
+  .fl-workspace .fl-subhead::before {content:"";width:5px;height:13px;background:var(--rb-red);transform:skewX(-18deg)}
+  .fl-workspace h2 {font-weight:750}
+  .fl-workspace .fl-action-primary {justify-content:space-between;padding-inline:16px}
+
+  @container (max-height:355px) {
+    .fl-plate .fl-plate-ref {display:none}
+    .fl-plate .fl-identify {padding:5px 9px}
+    .fl-plate figcaption {bottom:0;padding-bottom:6cqh}
+  }
+  @media(min-width:641px) {
+    .fl-atlas:has(.fl-plate) {
+      grid-template:"art art art" minmax(215px,1fr) "heading list work" auto /
+        minmax(142px,22%) minmax(250px,1fr) minmax(216px,33%);
+      background:var(--rb-carbon),linear-gradient(111deg,#0a1224,#121f39);
+      --space:clamp(14px,2.5vw,38px);
+    }
+    .fl-atlas .fl-header {
+      display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+      gap:8px;padding:16px var(--space);
+    }
+    .fl-header .fl-header-actions {margin-top:8px}
+    .fl-atlas .fl-index {align-self:center;padding:18px 0}
+    .fl-display-list {gap:4px;max-height:clamp(148px,23vh,210px)}
+    .fl-index .fl-subhead {border:0;padding:0 0 9px}
+    .fl-atlas .fl-workspace {
+      display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px;
+      margin:20px 0 20px var(--space);padding:0 var(--space);border-left:1px solid var(--t-rule);
+    }
+    .fl-atlas .fl-workspace .fl-action-primary {margin-top:8px}
+  }
+  @media(max-height:610px) {
+    .fl-atlas .fl-header,.fl-atlas .fl-index {padding-block:10px}
+    .fl-atlas .fl-workspace {margin-block:10px}
+    .fl-display-list {max-height:151px}
+  }
+}
+
+/* Main – the left-hand controls share one axis. The native preview stays transparent. */
+:root[data-theme=redbull] .field-main {
+  --monitor:#101a30; --work-pad:12px; --title-height:51px;
+  --thumb-height:clamp(61px,10vh,96px);
+  .ed-document h1,.ed-block-title h2,.ed-seq-head h2 {font-weight:700}
+  .ed-tools .fw-btn.accent {padding-inline:16px}
+  @media(min-width:1030px) {
+    .title-bar-space::after {
+      content:"";flex:none;width:clamp(176px,18vw,280px);height:29px;
+      margin-left:auto;margin-right:1vw;border-left:20px solid transparent;
+      background:var(--rb-crew);opacity:.88;
+    }
+  }
+  .ed-page .ed-index {padding-top:10px;background:linear-gradient(#0e1830,#0d1528 28%,#101b33);container-type:inline-size}
+  .ed-index .ed-list-row {margin:0;min-height:33px}
+  .ed-pick-list {padding-block:4px}
+  .ed-index>.ed-block-title {margin-bottom:5px}
+  @container (max-width:164px) {
+    .ed-index>.ed-block-title h2 {gap:3px;font-size:13px}
+    .ed-index>.ed-block-title h2 svg {display:none}
+  }
+  @container (min-width:204px) {
+    .ed-inspect .ed-volume {margin:5px 0 6px;padding:4px 0 0;display:flex;align-items:center;gap:8px;min-width:0}
+    .ed-volume>div:first-child {flex:none;gap:5px}
+    .ed-volume>div:last-child {flex:1;min-width:0}
+  }
+  .rb-sidepod {
+    flex:none;height:min(calc(var(--ed-index-width) * .55),clamp(88px,16vh,166px));margin:-10px -12px 4px;
+    background:url('./art/rb19/sidepod.svg') center / auto 100% no-repeat;
+    pointer-events:none;
+  }
+  .ed-page :is(.ed-block-title h2,.ed-seq-name) .fw-icon {color:#d5dff1}
+  .ed-page :is(.ed-block-title h2 small,.ed-seq-name small) {font:bold italic 12px Arial;color:var(--t-accent)}
+  .ed-list-row .ed-cover,.ed-identity .ed-photo {border-radius:2px}
+  .ed-index .ed-list-row.chosen {
+    background:linear-gradient(107deg,#2b406a,#1c2c49);box-shadow:inset 3px 0 var(--rb-red)
+  }
+  .ed-index .ed-list-row.chosen .ed-cover {box-shadow:none}
+  .ed-page :is(.ed-scope,.ed-switch) button[aria-pressed=true] {background:#30456c;color:white}
+  .ed-page .ed-inspector-head {
+    display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:10px;
+  }
+  .ed-inspector-head :is(.ed-block-title,.ed-scope) {margin:0}
+  .ed-page .ed-inspector-head .ed-scope {flex:1 1 96px;max-width:152px}
+  .ed-facts {margin:11px 0;gap:7px}
+  .ed-inspect {margin-top:11px;padding-top:11px}
+  .ed-page .ed-monitor {border:0;border-radius:0}
+  .ed-page .ed-monitor-head {
+    background:linear-gradient(110deg,#111b31,#131f37);height:35px;overflow:hidden;
+  }
+  .ed-monitor-name {color:white;font-weight:700;position:relative;isolation:isolate;padding-right:16px}
+  .ed-monitor-name::before {
+    content:"";position:absolute;inset:-14px -1px -14px -23px;transform:skewX(-23deg);
+    background:#223355;border-right:5px solid var(--rb-red);z-index:-1;
+  }
+  .ed-monitor .ed-slate {border:none;padding-left:6px}
+  .ed-page .ed-transport {min-height:44px;border-top:0}
+  .ed-page .ed-transport .ed-play {border-radius:4px;min-width:37px;height:27px}
+  .ed-transport .timeline-thumb {height:11px;width:5px;border-radius:1px}
+  .ed-monitor .ed-empty {
+    background:#060b18;padding:clamp(19px,2.3vw,38px);
+  }
+  .ed-empty .art-preview {
+    background-position:center bottom;
+  }
+  .ed-empty .art-preview::before {
+    content:"";position:absolute;inset:11% auto auto 4%;width:23%;height:18%;
+    background:var(--rb-model);z-index:1;
+  }
+  .ed-empty .art-preview::after {
+    background:linear-gradient(72deg,#020719d9,transparent 53%),linear-gradient(177deg,#040a1faa,transparent 44%);
+  }
+  .ed-empty .ed-start .fw-btn {min-height:34px}
+  .ed-page .ed-sequence {background:var(--rb-carbon),#0c1426;border-color:#29364e}
+  .ed-page .ed-cell {border-color:transparent;background:#19253c}
+  .ed-page .ed-cell.chosen {border-color:var(--t-accent);box-shadow:none;background:#25365a}
+  .ed-cell .ed-frame-id {
+    padding:3px 6px 3px 5px;top:0;left:0;border-radius:0;
+    font:italic 800 12px/1 Arial;clip-path:polygon(0 0,100% 0,83% 100%,0 100%);
+  }
+  .ed-page .ed-seq-actions>.fw-btn {color:white}
+  .ed-page .ed-blank {border-color:#334158}
+  .ed-page .ed-blank .fw-icon {color:var(--t-muted)}
+  .ed-page.ed-grid .ed-monitor-head {background:var(--monitor)}
+  .ed-grid .ed-monitor .ed-slate {padding-left:0}
+  .ed-grid .ed-empty .art-preview::before {content:none}
+
+  @media(min-width:671px) {
+    .ed-page:not(.ed-focus,.ed-grid) {
+      .ed-layout {--ed-default-index:clamp(230px,21vw,317px)}
+      .ed-index,.ed-divider {grid-row:1/2}
+      .ed-work {padding:0}
+      .ed-sequence {
+        grid-area:2/1/3/3;display:grid;grid-template-columns:var(--ed-index-width) minmax(0,1fr);
+        padding:0;
+      }
+      .ed-seq-head {
+        display:grid;align-content:center;grid-template-columns:minmax(0,1fr);
+        gap:9px;margin:0;padding:10px 12px;
+        background:linear-gradient(112deg,#162540,#101c32);
+        border-right:1px solid var(--t-rule);
+      }
+      .ed-seq-name small {margin-left:auto}
+      .ed-seq-actions {
+        display:grid;grid-template-columns:1fr auto 1fr;gap:6px 2px;
+      }
+      .ed-seq-actions>.fw-ib {justify-self:start}
+      .ed-seq-actions .ed-switch {grid-column:2;grid-row:1}
+      .ed-seq-actions .ed-switch button {padding-inline:5px;font-size:0;gap:0}
+      .ed-seq-actions .ed-mode {justify-self:end}
+      .ed-seq-actions>.fw-btn {
+        grid-column:1/-1;border-color:#3a4b6a;background:#243858;
+        font-size:12px;
+      }
+      .ed-filmstrip {padding:10px 12px;align-items:center;gap:9px}
+      .ed-filmstrip .ed-blank {height:100%}
+    }
+  }
+  @media(max-height:690px) {
+    .rb-sidepod {height:77px;margin-bottom:1px}
+    .ed-inspect {margin-top:7px;padding-top:7px}
+    .ed-facts {margin-block:7px;gap:5px}
+    .ed-list-row .ed-cover {height:22px}
+    .ed-index .ed-list-row {min-height:30px}
+    .ed-pick-list {padding-block:3px}
+  }
+}
+
+/* Music – the record becomes the tyre. Only the existing playing state spins it. */
+:root[data-theme=redbull] .bgm-production {
+  .fm-room {padding:0;gap:0;grid-template-columns:clamp(214px,32vw,380px) minmax(0,1fr)}
+  .fm-screen {
+    border:0;border-right:1px solid var(--t-rule);border-radius:0;
+    background:radial-gradient(ellipse 120% 60% at 68% 30%,#273961,#111c34 70%,#0d152a);
+    overflow:hidden;
+  }
+  .fm-screen h1::after {
+    content:"TEAM RADIO";margin-left:auto;color:var(--t-muted);
+    font:italic 800 10px Arial;letter-spacing:.08em;
+  }
+  .fm-library {padding:clamp(10px,2vw,26px)}
+  .fm-tabs>div>button[aria-pressed=true] {color:white}
+  .fm-tabs>div>button[aria-pressed=true]::after {height:3px;background:var(--rb-red)}
+  .fm-tabs>div>button[aria-pressed=true] span {color:var(--t-accent)}
+  .fm-deck {width:min(100%,max(112px,calc(54vh - 162px)));aspect-ratio:1}
+  .fm-deck::before {
+    content:"";position:absolute;inset:-23% -100% 0;
+    background:url('./art/rb19/aero.svg') center/100% 100% no-repeat;
+    mask-image:linear-gradient(#000 71%,transparent 100%);
+  }
+  .fm-record {
+    inset:0;width:100%;border:0;box-shadow:0 5px 16px #0009,0 0 0 1px #607498;
+    background:url('./art/rb19/tyre.svg') center/contain,
+      radial-gradient(circle,#151b28 40%,#070a10 48%,transparent 49%),
+      conic-gradient(#0b0e14,#242734,#090b12,#232634,#0b0e14);
+  }
+  .fm-record i {display:none}
+  .fm-sleeve {
+    background:#0d1529;width:55%;inset:22.5%;border-radius:50%;box-shadow:0 0 0 2px #343b4a;
+  }
+  .fm-sleeve .art-music {inset:11%;background:var(--rb-team)}
+  .fm-playing h2 {font-weight:750}
+  .fm-level {
+    height:9px;background:linear-gradient(90deg,transparent var(--level),#384563 var(--level)),
+      linear-gradient(90deg,#dce6ff 60%,#ffcc04 60% 86%,var(--rb-red) 86%);
+  }
+  .fm-room .fm-track.chosen {box-shadow:inset 3px 0 var(--rb-red)}
+  .fm-track .fm-num {font:italic 800 14px Arial}
+  .fm-track.chosen .fm-num {color:var(--t-accent)}
+  .fm-table {border-top:2px solid #475b7f}
+  .fm-rows {background:var(--rb-carbon),#0e172b}
+  .fm-tools .fm-control--use:enabled {color:#fff;background:#273e66}
+  @media(min-width:710px) {
+    .title-bar-space {display:flex;align-items:center}
+    .title-bar-space::after {
+      content:"";display:block;width:205px;height:24px;margin-inline:auto;
+      background:var(--rb-crew);opacity:.85;
+    }
+  }
+}

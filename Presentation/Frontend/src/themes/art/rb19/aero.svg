@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ink" x1="0" y1=".85" x2=".95" y2=".25">
+      <stop stop-color="#1c2d53" stop-opacity="0"/><stop offset=".5" stop-color="#364c83"/><stop offset="1" stop-color="#121f42"/>
+    </linearGradient>
+    <linearGradient id="lip" x1=".03" y1="1" x2="1" y2=".25">
+      <stop stop-color="#192545"/><stop offset=".44" stop-color="#ee0b36"/><stop offset=".85" stop-color="#d60632"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ink)" d="M0 423C442 300 596 264 1200 51V385Q684 386 0 500Z"/>
+  <path fill="#050a16" opacity=".52" d="M0 490C382 330 880 283 1200 173V395Q675 380 0 530Z"/>
+  <path fill="url(#lip)" d="M0 409C323 342 862 173 1200 39V67C825 216 298 350 0 409Z"/>
+  <path fill="#ffcb00" d="M815 187Q1006 119 1200 49V53Q998 127 815 187"/>
+  <path fill="url(#lip)" d="M190 478Q1012 281 1200 240V261Z"/>
+  <path fill="url(#ink)" d="M340 500L1200 276V500Z"/>
+  <path fill="#0b1226" d="M307 500L1200 344V500Z"/>
+  <path fill="#657cb3" opacity=".58" d="M385 487L1200 343V345Z"/>
+</svg>
