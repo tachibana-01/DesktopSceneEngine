@@ -118,7 +118,7 @@
 .field-main .ed-mat .preview-viewport{height:100%;width:100%;min-width:0;min-height:0}
 .field-main .ed-empty{
   position:absolute;inset:0;display:flex;align-items:end;justify-content:start;
-  background:linear-gradient(15deg,#081620cc,transparent 58%),url('./dusk.webp') center 48%/cover;
+  isolation:isolate;background:#0c1926;
   padding:clamp(16px,2.2vw,40px)
 }
 .field-main .ed-transport .ed-play{color:#112925;background:#96e6ce;min-width:30px;height:30px;border-radius:50%}
@@ -228,7 +228,7 @@
 .production-session.session-entry-shell .session-entry-status h1{font:600 20px "Segoe UI",sans-serif}
 .production-session.session-entry-shell .session-entry-status p{color:#a0b1ba}
 
-.field-main .ed-divider{grid-area:1/1/3/2;z-index:1;justify-self:end;width:9px;transform:translateX(50%);position:relative;cursor:col-resize;touch-action:none;user-select:none}
+.field-main .ed-divider{grid-area:1/1/3/2;z-index:1;justify-self:end;width:9px;transform:translateX(50%);position:relative;cursor:ew-resize;touch-action:none;user-select:none}
 .field-main .ed-divider:focus-visible{outline:none}
 .field-main .ed-divider:is(:hover,:active,:focus-visible)::after{
   content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--accent);
@@ -300,8 +300,6 @@
 
 
 .field-main .ed-filmstrip>.ed-blank{flex:1;grid-column:1/-1}
-.field-main :is(.ed-card-pick,.ed-pick-list):enabled{cursor:grab}
-.field-main .ed-cell:has(.ed-hit-list) .ed-card-pick{cursor:pointer}
 .field-main :is(.ed-cell,.ed-list-row)[data-insert]::after{
   content:'';position:absolute;inset:0 0 0 auto;width:4px;background:var(--accent);pointer-events:none;
 }
@@ -394,7 +392,6 @@
 .field-main .ed-grid .ed-list{min-height:70px}
 .field-main .ed-grid .ed-layout{--ed-index-width:clamp(264px,var(--ed-chosen-width,var(--ed-default-index)),min(44vw,600px))}
 .field-main :is(.ed-card-pick,.ed-pick-list){touch-action:none;user-select:none}
-.field-main .ed-sorting *{cursor:grabbing}
 .field-main .ed-sorting .ed-hover-actions{visibility:hidden}
 .ed-sort-label{
   position:fixed;left:0;top:0;z-index:10;pointer-events:none;padding:6px 11px;

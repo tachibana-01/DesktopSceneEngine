@@ -4,6 +4,7 @@ import {useSessionText} from './sessionLanguage.tsx';
 import {ProductTitleBar} from './ProductTitleBar.tsx';
 import {useNativeRangeDrag} from './useNativeRangeDrag.ts';
 import type {BgmEdit,BgmQueue,BgmRuntimeState,BgmScope,BgmSnapshot} from './ProductionBgmFacade.ts';
+import { DuskArt } from './DuskArt.tsx';
 import './fieldMusic.css';
 
 export function BgmText({text,className=''}:{text:string;className?:string}){
@@ -121,13 +122,16 @@ function SourceMonitor({snapshot, playlist, item, outputMute}:{
 }) {
   const t=useSessionText();
   const transport=playlist?.playbackState??item?.playbackState;
+  const sleeve = [playlist?.currentTrackId, item?.currentTrackId].join('') || snapshot.playlist.id;
   const turning=[playlist,item].some(r=>r?.playbackState==='playing' && r.active && r.phase==='playing' && r.currentTrackId);
   const sceneState=transport==='playing'?'Scene playing':transport==='paused'?'Scene paused':transport==='stopped'?'Scene stopped':'Connecting…';
   return <section className="fm-screen" aria-label={t('Source monitor')}>
     <h1><Glyph name="levels"/>{t('Source monitor')}</h1>
     <div className="fm-album"><div className="fm-deck" aria-hidden="true">
       <div className={'fm-record'+(turning?' is-turning':'')}><i/></div>
-      <div className="fm-sleeve"/>
+      <div className="fm-sleeve">
+        <DuskArt kind="music" source={sleeve}/>
+      </div>
     </div>
     <div className="fm-playing">
       <h2 title={snapshot.playlist.alias}>{snapshot.playlist.alias}</h2>

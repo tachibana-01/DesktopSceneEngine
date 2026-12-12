@@ -60,10 +60,9 @@
 .fl-plate{
   grid-area:1/2/3/3;position:relative;overflow:hidden;margin:var(--space) var(--space) 0;
   border-radius:15px;min-height:242px;isolation:isolate;color:white;
-  background:linear-gradient(0deg,#081320eb,transparent 48%),url('./dusk.webp') 58% 48%/cover;
+  background:#0c1926;
   box-shadow:inset 0 0 0 1px #ffffff14;
 }
-.fl-plate[data-primary=false]{background-image:linear-gradient(0deg,#081320eb,transparent 48%),url('./polar.webp')}
 .fl-studio{display:flex;align-items:center;justify-content:space-between;padding:18px 22px}
 .fl-plate-ref{display:flex;align-items:center;gap:10px;font:600 12px var(--mono);letter-spacing:.08em}
 .fl-plate .fl-identify{color:white;background:#0d1a2b75;border:1px solid #ffffff47;border-radius:7px;padding:7px 11px}

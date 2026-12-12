@@ -58,7 +58,7 @@
     width: 556px;
     & > header { align-items: center; padding-right: 8px; background: #1c272f; }
     & > header button { margin: 0; }
-    .ed-property-grip { padding: 11px 0 11px 16px; cursor: move; }
+    .ed-property-grip { padding: 11px 0 11px 16px; }
     .ed-property-grip small { margin-bottom: 3px; font: 600 10.5px var(--sans); letter-spacing: .07em; }
     .ed-property-heading span { font-size: 12px; }
     .ed-property-body { padding: 14px 16px 16px; }

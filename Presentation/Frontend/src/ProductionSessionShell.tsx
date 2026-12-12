@@ -29,6 +29,7 @@ import { documentShortcut } from './sessionShortcuts.ts';
 import {LatestUnsentAudioScalar,UnsentAudioMuteParity,type ScalarDispatch} from './LatestUnsentAudioScalar.ts';
 import {audioEffectPending} from './ProductionAudioEffects.ts';
 import {useProductPresentation,useSessionHide} from './productWindowHost.ts';
+import { DuskArt } from './DuskArt.tsx';
 import './session.css';
 import './sessionPhaseA.css';
 import './sessionRemaining.css';
@@ -505,14 +506,15 @@ function ProductionSessionView({snapshot,runtimeSample,runtimeFacade,runtimeFail
             </div>{activeFrame&&<Tool glyph="locate" label={t('Show playing item in sequence')} iconOnly run={locate} disabled={!authoredAllowed}/>}
             <span className="ed-source-info">{state.project.canvasAspect.join('∶')}</span>
             <Tool glyph="focus" label={t(focused?'Exit focus view':'Focus preview')} iconOnly pressed={focused} run={toggleFocus}/></div>,
-          empty:<div className="ed-start">
+          empty:<><DuskArt kind="preview" source={editingList?.id ?? facts.descriptor?.displayNumber ?? 1}/>
+          <div className="ed-start">
             {cue ? <><strong title={cue.alias}>{cue.alias}</strong>
               <Tool glyph="play" label={t('Start preview')} disabled={!runtimeAllowed} run={()=>play('item',cue.id)}/></> :
               editingList?<Tool glyph="plus" label={t('Add Media')} disabled={!authoredAllowed}
                 run={()=>void requestAuthored({type:'AddMedia',payload:{playlistId:editingList.id}})}/>:
               <><Tool glyph="folder" label={t('Open project')} disabled={!documentAllowed} run={()=>void requestDocument({action:'open'})}/>
                 <Tool glyph="plus" label={t('Add Playlist')} disabled={!authoredAllowed} run={()=>void requestAuthored({type:'AddPlaylist',payload:{}})}/></>}
-          </div>,
+          </div></>,
         }}>
         <div className="ed-transport"><div className="ed-transport-keys">
           <Tool label={t('Previous')} glyph="prev" iconOnly disabled={!runtimeAllowed||!runtimeSample?.canPrevious||runtimePendingTypes.has('Previous')}
