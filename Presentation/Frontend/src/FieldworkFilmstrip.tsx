@@ -1,4 +1,4 @@
-import {useEffect, useState, useRef, useSyncExternalStore} from 'react';
+import {useEffect, useState, useRef, useSyncExternalStore, type CSSProperties} from 'react';
 import type {SessionItem} from './sessionTypes';
 import type {SessionTransport} from './ProductionSessionFacade';
 import {useSessionText} from './sessionLanguage';
@@ -70,6 +70,21 @@ export function FilmstripDuration({documentId, items, activeId, activeSeconds, p
     return total ? formatRuntimeTime(total) + (partial ? '+' : '') : '—';
   });
   return label.endsWith('+') ? <span title={t('Some video durations are unknown. Only known durations are included.')}>{label}</span> : label;
+}
+
+// Use the filmstrip's existing poster, even when another playlist is being edited.
+export function PreviewLight({item, documentId, width}: {item:SessionItem;documentId:string;width:number}) {
+  const [src,setSrc]=useState('');
+  useEffect(()=>{
+    let active=true;
+    void load(documentId,item).then(frame=>{if(active)setSrc(frame.src);});
+    return ()=>{active=false;};
+  },[documentId,item.id,item.source]);
+  return src ? <div className="ed-light" aria-hidden="true" data-media-kind={item.kind}
+    style={{'--light-width':width+'px',opacity:Math.min(1,width/65)} as CSSProperties}>
+    <div><img src={src} alt=""/></div>
+    <div><img src={src} alt=""/></div>
+  </div> : null;
 }
 
 export function FilmstripPhoto({item, documentId, ordinal, active, metadata = false}: {

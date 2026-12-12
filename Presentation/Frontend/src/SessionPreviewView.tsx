@@ -14,7 +14,7 @@ export function SessionPreviewView({ state, facts, highlighted, background, lang
   onIdentify?:()=>void; onDeploy?:()=>void; children?:ReactNode; viewportOverride?:{width:number;height:number}; identifyStatus?:string;
   deploymentPending?:'deploy'|'undeploy'; actionFeedback?:string;
   diagnostics?:Record<string,string|number|boolean>;
-  monitor?:{header:ReactNode;empty:ReactNode};
+  monitor?:{header:ReactNode;empty:ReactNode;light?:(width:number)=>ReactNode};
   nativePreviewSurfaceRef?:Ref<HTMLDivElement>; nativePreviewState?:NativePreviewState;
   onNativePreviewLayout?:()=>void;
 }) {
@@ -83,6 +83,7 @@ export function SessionPreviewView({ state, facts, highlighted, background, lang
   const presentationLabel=deploymentPending==='deploy'?'Deploying…':deploymentPending==='undeploy'?'Undeploying…'
     :facts.presentation==='preview-only'?'PREVIEW ONLY':facts.presentation==='deployed'?'DEPLOYED':'CLEANUP REQUIRED';
   const surface = (<div ref={viewport} className="preview-viewport" data-native-region="future-child-hwnd" style={viewportStyle}>
+        {geometry.frame.x>0&&monitor?.light?.(geometry.frame.x)}
         <div className="preview-canvas preview-chrome-frame" data-preview-visible={geometry.visible} data-native-bounds={JSON.stringify(geometry.native)} hidden={!geometry.visible} style={frameStyle}>
           <div ref={nativePreviewSurfaceRef} className="preview-placeholder preview-native-surface" data-preview-fit-width={size.width} data-preview-fit-height={size.height} data-native-preview-state={nativePreviewState?.status} {...presentationFacts} style={nativeStyle} role="img" aria-label={t(nativePreviewState ? 'Production Engine native Preview target' : readOnly ? 'Native Preview integration pending' : 'Native Preview surface placeholder, Canvas %1, mock only').replace('%1',aspect.join(' by '))} />
         </div>

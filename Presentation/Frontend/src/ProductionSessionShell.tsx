@@ -3,6 +3,7 @@ import { ProductionSessionController, ProductionSessionFacade, SessionReadFailur
 import { snapshotDisplayFacts } from './ProductionSessionProjection.ts';
 import { ProductTitleBar } from './ProductTitleBar';
 import {FieldworkMain, Tool, FIcon} from './FieldworkMain';
+import {PreviewLight} from './FieldworkFilmstrip';
 import { SessionPreviewView } from './SessionPreviewView';
 import {ProductionRuntimeFacade,type RuntimePlaybackSample,type RuntimeIntent,type RuntimeResult} from './ProductionRuntimeFacade.ts';
 import {runtimeSessionProjection} from './ProductionRuntimeProjection.ts';
@@ -496,6 +497,7 @@ function ProductionSessionView({snapshot,runtimeSample,runtimeFacade,runtimeFail
         diagnostics={{'data-host-owned':snapshot.desktop.hostOwned,'data-target-registered':snapshot.desktop.targetRegistered,'data-desired':snapshot.desktop.desired,
           'data-background-persisted':snapshot.preferences.persistedBackground??'unavailable','data-preference-read-status':snapshot.preferences.readStatus}}
         monitor={{
+          light:width=>activeFrame&&<PreviewLight width={width} key={activeFrame.item.id} item={activeFrame.item} documentId={documentIncarnation}/>,
           header:<div className="ed-monitor-head"><span className="ed-monitor-name"><FIcon name="monitor" size={15}/>{t('Preview')}</span>
             <div className="ed-slate">
               {activeFrame&&<span className="ed-source-cue"><span className="ed-active-playlist" title={activeFrame.playlist.alias}>{activeFrame.playlist.alias}</span> / {String(activeFrame.playlist.items.indexOf(activeFrame.item)+1).padStart(2,'0')}</span>}

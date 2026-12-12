@@ -515,3 +515,31 @@
     }
   }
 }
+
+/* Two separate washes outside the native preview. The four-pixel canvas gutter stays clear. */
+.ed-light {
+  position:absolute; inset:0; pointer-events:none;
+  display:flex; justify-content:space-between;
+}
+.ed-light>div {
+  position:relative; width:var(--light-width); overflow:hidden; container-type:inline-size;
+  background:linear-gradient(90deg,#0d1924,#1c3442);
+}
+.ed-light>div:last-child { transform:scaleX(-1) }
+.ed-light img {
+  width:100%; height:100%; display:block; object-fit:cover; object-position:left;
+  transform:scale(-1.32,1.28); filter:blur(clamp(9px,20cqw,32px)) saturate(var(--light-saturation,1.2)); opacity:var(--light-intensity,.78);
+}
+.ed-light[data-media-kind=video] { --light-intensity:.5; --light-saturation:.72 }
+.ed-light>div:last-child img { object-position:right; transform:scale(1.32,1.28) }
+.ed-light>div::before {
+  content:"";position:absolute;inset:0;z-index:1;
+  background:url('./contours.svg') 14% 68% / 910px 91% no-repeat;
+  mask-image:linear-gradient(to right,#000b,transparent 90%);
+}
+.ed-light>div:last-child::before {background-position:32% 60%;transform:scaleY(-1)}
+.ed-light>div::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,#09131edb,#0b17261a 84%,#09111b49),
+             linear-gradient(0deg,#0d172171,transparent 36% 67%,#0d172160);
+}
