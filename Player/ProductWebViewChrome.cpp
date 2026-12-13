@@ -28,8 +28,18 @@ void checked(HRESULT result, const char* operation)
         + std::to_string(static_cast<unsigned long>(result)));
 }
 
-void sendTheme(ICoreWebView2* web, const QString& generation, const QString& theme, bool failed = false)
+QColor borderColor(const QString& theme)
 {
+    if (theme == "miku" || theme == "miku-orbit") return QColor(0xc9d5da);
+    if (theme == "marlboro") return QColor(0xd8d8d8);
+    if (theme == "ferrari") return QColor(0x323236);
+    if (theme == "redbull") return QColor(0x29334b);
+    return QColor(0x2a343d);
+}
+
+void sendTheme(ProductWindowHost* frame, ICoreWebView2* web, const QString& generation, const QString& theme, bool failed = false)
+{
+    if (frame) frame->setProductBorderColor(borderColor(theme));
     QJsonObject state{{"kind", "shell-theme-state"}, {"version", 1}, {"generation", generation}, {"theme", theme}};
     if (failed) state.insert("error", true);
     const auto json = QString::fromUtf8(QJsonDocument(state).toJson(QJsonDocument::Compact));
@@ -234,9 +244,10 @@ QString ProductWebViewChrome::documentScript()
         .arg(currentProductTheme());
 }
 
-void ProductWebViewChrome::publishTheme(ICoreWebView2* web, const QString& generation)
+void ProductWebViewChrome::publishTheme(QWidget* input, ICoreWebView2* web, const QString& generation)
 {
-    sendTheme(web, generation, currentProductTheme());
+    auto* frame = input ? dynamic_cast<ProductWindowHost*>(input->window()) : nullptr;
+    sendTheme(frame, web, generation, currentProductTheme());
 }
 
 void ProductWebViewChrome::reset()
@@ -300,15 +311,15 @@ bool ProductWebViewChrome::receive(const QByteArray& packet, const QString& gene
     {
         if (object.size() == 3)
         {
-            publishTheme(web, generation);
+            publishTheme(input, web, generation);
             return true;
         }
-        const auto* frame = input ? dynamic_cast<ProductWindowHost*>(input->window()) : nullptr;
+        auto* frame = input ? dynamic_cast<ProductWindowHost*>(input->window()) : nullptr;
         if (!productReady || !frame || frame->productRole() != ProductWindowRole::Launcher) return true;
 
         const auto requested = object.value("theme").toString();
         const bool failed = object.size() != 4 || !setProductTheme(requested);
-        sendTheme(web, generation, failed ? currentProductTheme() : requested, failed);
+        sendTheme(frame, web, generation, failed ? currentProductTheme() : requested, failed);
         return true;
     }
     if (geometry)

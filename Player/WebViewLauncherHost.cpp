@@ -819,7 +819,7 @@ bool WebViewLauncherHost::nativeEvent(const QByteArray& type, void* message, qin
     if (settingsMessage && type == "windows_generic_MSG" && static_cast<const MSG*>(message)->message == settingsMessage)
     {
         QMetaObject::invokeMethod(this, [this] {
-            if (isWebViewReady()) ProductWebViewChrome::publishTheme(state_->web.Get(), pageGeneration());
+            if (isWebViewReady()) ProductWebViewChrome::publishTheme(this, state_->web.Get(), pageGeneration());
         }, Qt::QueuedConnection);
         if (result) *result = 0;
         return true;

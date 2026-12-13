@@ -1777,7 +1777,7 @@ void WebViewSessionHost::publishBgmEditorState() { state_->publishBgmEditorState
 void WebViewSessionHost::publishTheme()
 {
     if (state_->active() && state_->ready && state_->web)
-        ProductWebViewChrome::publishTheme(state_->web.Get(), state_->page.generation());
+        ProductWebViewChrome::publishTheme(this, state_->web.Get(), state_->page.generation());
 }
 bool WebViewSessionHost::sharesEnvironmentWith(const WebViewSessionHost& other) const
 {

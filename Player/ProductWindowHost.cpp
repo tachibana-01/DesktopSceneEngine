@@ -59,10 +59,15 @@ Qt::WindowFlags productWindowFlags()
     return Qt::Window | Qt::FramelessWindowHint;
 }
 
-void applyDwmFrame(HWND hwnd)
+void applyDwmFrame(HWND hwnd, COLORREF border)
 {
-    const BOOL dark = !highContrast();
+    const bool contrast = highContrast();
+    const BOOL dark = !contrast;
+    if (contrast) border = DWMWA_COLOR_DEFAULT;
+    constexpr auto corners = DWMWCP_ROUNDSMALL;
     DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
+    DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof(corners));
+    DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &border, sizeof(border));
 
     // Keep the full client area while letting Windows draw the border and drop shadow.
     constexpr MARGINS frame{1, 1, 1, 1};
@@ -126,6 +131,7 @@ struct ProductWindowHost::NativeChrome
 
     ProductWindowHost& owner;
     HWND root = nullptr;
+    COLORREF border = DWMWA_COLOR_DEFAULT;
     std::vector<HWND> inputChain;
     std::optional<ProductChromeGeometry> geometry;
     QRect admittedClient;
@@ -340,10 +346,10 @@ struct ProductWindowHost::NativeChrome
             break;
         case WM_DPICHANGED:
             self.clearGeometry();
-            applyDwmFrame(hwnd);
+            applyDwmFrame(hwnd, self.border);
             break;
         case WM_THEMECHANGED: case WM_DWMCOMPOSITIONCHANGED:
-            applyDwmFrame(hwnd);
+            applyDwmFrame(hwnd, self.border);
             break;
         case WM_ACTIVATE:
             if (LOWORD(wp) == WA_INACTIVE) self.cancelPointer();
@@ -594,6 +600,14 @@ bool ProductWindowHost::setProductChromeGeometry(WId inputHost, const ProductChr
 void ProductWindowHost::clearProductChromeGeometry() { chrome_->clearGeometry(); }
 ProductChromeState ProductWindowHost::productChromeState() const { return chrome_->state(); }
 
+void ProductWindowHost::setProductBorderColor(const QColor& color)
+{
+    const auto border = RGB(color.red(), color.green(), color.blue());
+    if (chrome_->border == border) return;
+    chrome_->border = border;
+    if (chrome_->root) applyDwmFrame(chrome_->root, border);
+}
+
 void ProductWindowHost::setProductChromeStateSink(std::function<void(ProductChromeState)> sink)
 {
     chrome_->sink = std::move(sink);
@@ -637,7 +651,7 @@ void ProductWindowHost::attachWindowFrame()
     SetPropW(hwnd, RoleProperty, reinterpret_cast<HANDLE>(static_cast<INT_PTR>(role_)));
     const auto style = GetWindowLongPtrW(hwnd, GWL_STYLE);
     SetWindowLongPtrW(hwnd, GWL_STYLE, (style & ~static_cast<LONG_PTR>(WS_POPUP)) | WS_OVERLAPPEDWINDOW);
-    applyDwmFrame(hwnd);
+    applyDwmFrame(hwnd, chrome_->border);
     SetWindowPos(hwnd, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     chrome_->publish();
 }

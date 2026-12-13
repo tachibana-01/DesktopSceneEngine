@@ -39,6 +39,7 @@ public:
     bool setProductChromeGeometry(WId inputHost, const ProductChromeGeometry& rootPhysical);
     void clearProductChromeGeometry();
     [[nodiscard]] ProductChromeState productChromeState() const;
+    void setProductBorderColor(const QColor& color);
     void setProductChromeStateSink(std::function<void(ProductChromeState)> sink);
     void requestProductChromeAction(ProductChromeControl control);
     [[nodiscard]] bool hasProductCaptionCapture() const;
