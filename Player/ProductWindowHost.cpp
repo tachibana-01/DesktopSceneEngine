@@ -59,10 +59,14 @@ Qt::WindowFlags productWindowFlags()
     return Qt::Window | Qt::FramelessWindowHint;
 }
 
-void applyTitleTheme(HWND hwnd)
+void applyDwmFrame(HWND hwnd)
 {
     const BOOL dark = !highContrast();
     DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
+
+    // Keep the full client area while letting Windows draw the border and drop shadow.
+    constexpr MARGINS frame{1, 1, 1, 1};
+    DwmExtendFrameIntoClientArea(hwnd, &frame);
 }
 
 bool eraseProductFrame(HWND hwnd, HDC target)
@@ -336,10 +340,10 @@ struct ProductWindowHost::NativeChrome
             break;
         case WM_DPICHANGED:
             self.clearGeometry();
-            applyTitleTheme(hwnd);
+            applyDwmFrame(hwnd);
             break;
         case WM_THEMECHANGED: case WM_DWMCOMPOSITIONCHANGED:
-            applyTitleTheme(hwnd);
+            applyDwmFrame(hwnd);
             break;
         case WM_ACTIVATE:
             if (LOWORD(wp) == WA_INACTIVE) self.cancelPointer();
@@ -633,7 +637,7 @@ void ProductWindowHost::attachWindowFrame()
     SetPropW(hwnd, RoleProperty, reinterpret_cast<HANDLE>(static_cast<INT_PTR>(role_)));
     const auto style = GetWindowLongPtrW(hwnd, GWL_STYLE);
     SetWindowLongPtrW(hwnd, GWL_STYLE, (style & ~static_cast<LONG_PTR>(WS_POPUP)) | WS_OVERLAPPEDWINDOW);
-    applyTitleTheme(hwnd);
+    applyDwmFrame(hwnd);
     SetWindowPos(hwnd, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     chrome_->publish();
 }
